@@ -41,7 +41,6 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
   void initState() {
     super.initState();
     _subscription = _controller.barcodes.listen(_onDetect);
-    unawaited(_controller.start());
   }
 
   @override
@@ -100,8 +99,9 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
     unawaited(_controller.start());
   }
 
-  /// Opens the regular food detail so the user picks how many grams they
-  /// had (the product's values are per 100 g) and the meal to add it to.
+  /// Opens the regular food detail so the user picks how many servings they
+  /// had and the meal to add it to. Open Food Facts products use 100 g;
+  /// bundled and custom foods can have a different serving label.
   void _chooseAmount(FoodItem product) {
     Navigator.of(context)
         .pushReplacement(AppRoutes.pushFoodDetail(
@@ -554,7 +554,8 @@ class _ProductFoundSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          const Text('Değerler 100 g içindir', style: muted, textAlign: TextAlign.center),
+          Text('Değerler ${product.servingLabel} içindir',
+              style: muted, textAlign: TextAlign.center),
           const SizedBox(height: 12),
           Row(
             children: [
