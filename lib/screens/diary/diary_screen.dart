@@ -395,8 +395,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     _macroDot(colors.protein, 'P ${summary.proteinG.round()} g', theme),
                     _macroDot(colors.carbs, 'K ${summary.carbsG.round()} g', theme),

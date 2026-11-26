@@ -16,16 +16,20 @@ import '../../widgets/water_animations.dart';
 /// calorie ring card, macro bars, water tracker, weekly streak strip and
 /// today's meals summary.
 ///
-/// This screen is one of [MainShell]'s tabs, so it intentionally has no
-/// bottom nav / floating action button of its own — those are provided by
-/// the shell. The streak pill and avatar are static (non-navigating): in
-/// the design they link to sibling tabs (Progress / Profile), but this
-/// screen has no way to switch MainShell's tab index without shared state,
-/// so per the porting brief they're left as visually-correct, non-tappable
-/// elements. Likewise the meal rows / "Günlüğe git" link are static except
-/// the unlogged dinner row's "+" button, which opens food search.
+/// This screen is one of [MainShell]'s tabs, so the shell provides the
+/// bottom navigation and floating action button. Its shortcuts use callbacks
+/// from the shell to select the corresponding sibling tab.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    this.onOpenDiary,
+    this.onOpenProgress,
+    this.onOpenProfile,
+  });
+
+  final VoidCallback? onOpenDiary;
+  final VoidCallback? onOpenProgress;
+  final VoidCallback? onOpenProfile;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -74,8 +78,11 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Su kaydı kaydedilemedi, lütfen tekrar dene.')));
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Su kaydı kaydedilemedi, lütfen tekrar dene.'),
+          ),
+        );
     }
   }
 
@@ -102,11 +109,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final scheme = theme.colorScheme;
     final colors = context.dengeColors;
     final state = context.watch<AppState>();
-    final now = DateTime.now();
+    final now = state.clock();
     final dateLabel =
         '${_weekdayNames[now.weekday - 1]}, ${now.day} ${_monthNames[now.month - 1]}';
-    final firstName =
-        state.user.name.isEmpty ? '' : state.user.name.split(' ').first;
+    final firstName = state.user.name.isEmpty
+        ? ''
+        : state.user.name.split(' ').first;
     final greeting = firstName.isEmpty ? 'Günaydın' : 'Günaydın, $firstName';
 
     return Scaffold(
@@ -133,40 +141,51 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        color: colors.streakContainer,
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.local_fire_department_rounded,
-                              size: 20, color: colors.streak),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${state.streakDays}',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: colors.streakOnContainer,
+                    InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: widget.onOpenProgress,
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: colors.streakContainer,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.local_fire_department_rounded,
+                              size: 20,
+                              color: colors.streak,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            Text(
+                              '${state.streakDays}',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: colors.streakOnContainer,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
-                    CircleAvatar(
-                      radius: 24,
-                      backgroundColor: scheme.primaryContainer,
-                      child: Text(
-                        state.user.initials,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: scheme.onPrimaryContainer,
+                    InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: widget.onOpenProfile,
+                      child: CircleAvatar(
+                        radius: 24,
+                        backgroundColor: scheme.primaryContainer,
+                        child: Text(
+                          state.user.initials,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: scheme.onPrimaryContainer,
+                          ),
                         ),
                       ),
                     ),
@@ -210,8 +229,10 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           children: [
             Expanded(
-              child: Text('Bugünkü kaloriler',
-                  style: theme.textTheme.titleMedium),
+              child: Text(
+                'Bugünkü kaloriler',
+                style: theme.textTheme.titleMedium,
+              ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -261,8 +282,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: theme.textTheme.bodyLarge?.color,
                       ),
                     ),
-                    Text('/ ${_thousands(goal)} kcal',
-                        style: theme.textTheme.bodyMedium),
+                    Text(
+                      '/ ${_thousands(goal)} kcal',
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   ],
                 ),
               ],
@@ -270,11 +293,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 16,
+          runSpacing: 8,
           children: [
             _legendDot(context, ringColor, 'Alınan', consumed),
-            const SizedBox(width: 24),
             _legendDot(context, colors.trackBackground, 'Kalan', remaining),
           ],
         ),
@@ -315,7 +339,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _legendDot(BuildContext context, Color dotColor, String label, int value) {
+  Widget _legendDot(
+    BuildContext context,
+    Color dotColor,
+    String label,
+    int value,
+  ) {
     final theme = Theme.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -354,7 +383,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: colors.waterContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(Icons.water_drop_rounded, color: colors.water, size: 22),
+              child: Icon(
+                Icons.water_drop_rounded,
+                color: colors.water,
+                size: 22,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -363,8 +396,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text('Su', style: theme.textTheme.titleMedium),
-                  Text('Bardağa dokunarak ekle · 250 ml',
-                      style: theme.textTheme.bodySmall),
+                  Text(
+                    'Bardağa dokunarak ekle · 250 ml',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
@@ -373,8 +408,10 @@ class _HomeScreenState extends State<HomeScreen> {
               transitionBuilder: (child, animation) => FadeTransition(
                 opacity: animation,
                 child: SlideTransition(
-                  position: Tween(begin: const Offset(0, 0.3), end: Offset.zero)
-                      .animate(animation),
+                  position: Tween(
+                    begin: const Offset(0, 0.3),
+                    end: Offset.zero,
+                  ).animate(animation),
                   child: child,
                 ),
               ),
@@ -390,8 +427,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     TextSpan(text: _litresLabel(waterGlasses)),
                     TextSpan(
                       text: ' / ${_litresLabel(MockData.waterGlassesGoal)} L',
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -436,8 +475,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final colors = context.dengeColors;
     const dayInitials = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'];
-    // 0 = completed, 1 = today (in progress), 2 = upcoming/empty.
-    const dayStates = [0, 0, 1, 2, 2, 2, 2];
+    final now = state.clock();
+    final monday = DateTime(now.year, now.month, now.day - now.weekday + 1);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -451,8 +490,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: colors.streakContainer,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(Icons.local_fire_department_rounded,
-                  color: colors.streak, size: 26),
+              child: Icon(
+                Icons.local_fire_department_rounded,
+                color: colors.streak,
+                size: 26,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -460,10 +502,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('${state.streakDays} günlük seri!',
-                      style: theme.textTheme.titleMedium),
-                  Text('Bugünü de kaydet, seriyi koru.',
-                      style: theme.textTheme.bodyMedium),
+                  Text(
+                    '${state.streakDays} günlük seri!',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Text(
+                    'Bugünü de kaydet, seriyi koru.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 ],
               ),
             ),
@@ -473,44 +519,69 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: List.generate(7, (i) {
-            final state = dayStates[i];
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(dayInitials[i],
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                if (state == 0)
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration:
-                        BoxDecoration(color: colors.streak, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded,
-                        color: Colors.white, size: 14),
-                  )
-                else if (state == 1)
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colors.streak, width: 2),
-                    ),
-                    child: Icon(Icons.local_fire_department_rounded,
-                        color: colors.streak, size: 14),
-                  )
-                else
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: colors.trackBackground,
-                      shape: BoxShape.circle,
+            final day = DateTime(monday.year, monday.month, monday.day + i);
+            final logged = state.hasFoodLogOn(day);
+            final isToday =
+                day.year == now.year &&
+                day.month == now.month &&
+                day.day == now.day;
+            return Semantics(
+              label:
+                  '${day.day} ${_monthNames[day.month - 1]}: '
+                  '${logged
+                      ? 'kayıt var'
+                      : isToday
+                      ? 'bugün, kayıt yok'
+                      : 'kayıt yok'}',
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    dayInitials[i],
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-              ],
+                  const SizedBox(height: 4),
+                  if (logged)
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: colors.streak,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                    )
+                  else if (isToday)
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: colors.streak, width: 2),
+                      ),
+                      child: Icon(
+                        Icons.local_fire_department_rounded,
+                        color: colors.streak,
+                        size: 14,
+                      ),
+                    )
+                  else
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: colors.trackBackground,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
+              ),
             );
           }),
         ),
@@ -530,13 +601,15 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           children: [
             Expanded(
-              child: Text('Bugünkü öğünler', style: theme.textTheme.titleMedium),
+              child: Text(
+                'Bugünkü öğünler',
+                style: theme.textTheme.titleMedium,
+              ),
             ),
-            Text('Günlüğe git',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.primaryText(theme.brightness),
-                )),
+            TextButton(
+              onPressed: widget.onOpenDiary,
+              child: const Text('Günlüğe git'),
+            ),
           ],
         ),
         for (var i = 0; i < meals.length; i++)
@@ -594,7 +667,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         TextSpan(text: '${meals[i].calories}'),
                         TextSpan(
                           text: ' kcal',
-                          style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -605,13 +680,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: () => Navigator.of(context)
-                          .push(AppRoutes.pushSearch(initialMeal: meals[i].type)),
+                      onTap: () => Navigator.of(
+                        context,
+                      ).push(AppRoutes.pushSearch(initialMeal: meals[i].type)),
                       child: SizedBox(
                         width: 48,
                         height: 48,
-                        child: Icon(Icons.add_rounded,
-                            color: scheme.onPrimary, size: 22),
+                        child: Icon(
+                          Icons.add_rounded,
+                          color: scheme.onPrimary,
+                          size: 22,
+                        ),
                       ),
                     ),
                   ),
@@ -654,9 +733,17 @@ class _MacroBar extends StatelessWidget {
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             const SizedBox(width: 6),
-            Text(label,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(fontSize: 12, fontWeight: FontWeight.w800)),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -690,4 +777,3 @@ class _MacroBar extends StatelessWidget {
     );
   }
 }
-

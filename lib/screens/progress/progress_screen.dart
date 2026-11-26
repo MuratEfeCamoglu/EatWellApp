@@ -111,11 +111,13 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.start,
+                      spacing: 12,
+                      runSpacing: 12,
                       children: [
-                        Expanded(
-                          child: Column(
+                        Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('Kilo', style: theme.textTheme.titleSmall),
@@ -164,7 +166,6 @@ class _ProgressScreenState extends State<ProgressScreen> {
                                 ],
                               ),
                             ],
-                          ),
                         ),
                         ElevatedButton.icon(
                           onPressed: () => _logWeight(context, currentWeight),
@@ -202,8 +203,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         Text('Hedefe ilerleme',
                             style: theme.textTheme.titleSmall),
@@ -229,8 +232,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         _GoalStat(
                           label: 'Başlangıç',

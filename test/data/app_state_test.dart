@@ -270,13 +270,17 @@ void main() {
       final state = await loaded(db: db);
       expect(state.streakDays, 3, reason: 'today not logged yet');
       expect(state.loggedDaysCount, 3);
+      expect(state.hasFoodLogOn(DateTime(2026, 10, 6)), isTrue);
+      expect(state.hasFoodLogOn(DateTime(2026, 10, 7)), isFalse);
 
       await state.addFoodToMeal(MealType.breakfast, menemen, 1);
       expect(state.streakDays, 4);
       expect(state.loggedDaysCount, 4);
+      expect(state.hasFoodLogOn(DateTime(2026, 10, 7)), isTrue);
 
       await state.deleteEntry(state.todayEntries.single.id);
       expect(state.streakDays, 3);
+      expect(state.hasFoodLogOn(DateTime(2026, 10, 7)), isFalse);
     });
 
     test('a skipped day resets the streak', () async {

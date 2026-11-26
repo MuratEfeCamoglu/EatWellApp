@@ -627,6 +627,9 @@ class AppState extends ChangeNotifier {
   /// Current logging streak, always derived from the diary (never stored).
   int get streakDays => currentStreak(_datesForStats, clock());
 
+  /// Whether the diary has a food entry on this local calendar day.
+  bool hasFoodLogOn(DateTime day) => _datesForStats.contains(dateKey(day));
+
   /// Number of distinct days with at least one diary entry.
   int get loggedDaysCount => _datesForStats.length;
 

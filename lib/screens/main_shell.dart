@@ -27,15 +27,13 @@ class _MainShellState extends State<MainShell> {
   /// startup doesn't pay for the recipe grid, charts, etc. up front.
   late final Set<int> _visited = {widget.initialIndex};
 
-  static const _tabs = [
-    HomeScreen(),
-    DiaryScreen(),
-    ProgressScreen(),
-    RecipesScreen(),
-    ProfileScreen(),
+  static const _labels = [
+    'Ana Sayfa',
+    'Günlük',
+    'İlerleme',
+    'Tarifler',
+    'Profil',
   ];
-
-  static const _labels = ['Ana Sayfa', 'Günlük', 'İlerleme', 'Tarifler', 'Profil'];
   static const _icons = [
     Icons.home_rounded,
     Icons.menu_book_rounded,
@@ -44,19 +42,35 @@ class _MainShellState extends State<MainShell> {
     Icons.person_rounded,
   ];
 
+  void _selectTab(int index) => setState(() {
+    _index = index;
+    _visited.add(index);
+  });
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final tabs = [
+      HomeScreen(
+        onOpenDiary: () => _selectTab(1),
+        onOpenProgress: () => _selectTab(2),
+        onOpenProfile: () => _selectTab(4),
+      ),
+      const DiaryScreen(),
+      const ProgressScreen(),
+      const RecipesScreen(),
+      const ProfileScreen(),
+    ];
     return Scaffold(
       extendBody: true,
       body: IndexedStack(
         index: _index,
         children: [
-          for (var i = 0; i < _tabs.length; i++)
+          for (var i = 0; i < tabs.length; i++)
             // Pause animations (e.g. the water wave) in hidden tabs.
             TickerMode(
               enabled: i == _index,
-              child: _visited.contains(i) ? _tabs[i] : const SizedBox.shrink(),
+              child: _visited.contains(i) ? tabs[i] : const SizedBox.shrink(),
             ),
         ],
       ),
@@ -67,20 +81,19 @@ class _MainShellState extends State<MainShell> {
               child: FloatingActionButton(
                 heroTag: 'addFood',
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22)),
+                  borderRadius: BorderRadius.circular(22),
+                ),
                 backgroundColor: scheme.primary,
                 foregroundColor: scheme.onPrimary,
-                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.search),
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.search),
                 child: const Icon(Icons.add_rounded, size: 28),
               ),
             )
           : null,
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _index,
-        onTap: (i) => setState(() {
-          _index = i;
-          _visited.add(i);
-        }),
+        onTap: _selectTab,
         items: List.generate(
           _labels.length,
           (i) => BottomNavigationBarItem(
