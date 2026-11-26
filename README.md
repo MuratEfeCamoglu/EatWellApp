@@ -13,7 +13,9 @@ Flutter ile geliştirilmiştir.
 ## Neler yapabilir?
 
 ### Kişiye özel plan
-Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hedefini (kilo vermek, korumak ya da almak) sorar. Haftalık tempoyu sen seçersin. Denge, Mifflin-St Jeor formülüyle bazal metabolizmanı hesaplar, aktivite düzeyine göre günlük enerji ihtiyacını bulur ve buna göre günlük kalori, protein, karbonhidrat ve yağ hedeflerini belirler. Hedef kilona tahminen hangi tarihte ulaşacağını da gösterir.
+Kayıt formunda alerjenlerini seçebilirsin. Yanıtların sağlık verisi onayında özetlenir; gerekirse düzenleyebilirsin. Yalnızca açık rıza verdikten sonra kaydedilir.
+
+Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hedefini (kilo vermek, korumak ya da almak) sorar. Kilo verme veya alma hedefinde hedef kilonu ve haftalık tempoyu seçersin; koruma hedefinde mevcut kilon kullanılır. Denge, Mifflin-St Jeor formülüyle bazal metabolizmanı hesaplar, aktivite düzeyine göre günlük enerji ihtiyacını bulur ve buna göre günlük kalori, protein, karbonhidrat ve yağ hedeflerini belirler. Kilo verme veya alma hedefinde hedef kilona tahminen hangi tarihte ulaşacağını da gösterir.
 
 <p align="center">
   <img src="docs/screenshots/setup_goal.png" width="240" alt="Hedef seçimi">
@@ -22,7 +24,7 @@ Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hede
 </p>
 
 ### Günlük ve kalori takibi
-- Ana sayfada o gün aldığın ve kalan kaloriyi bir halka grafikte, makroları ilerleme çubuklarında görürsün.
+- Ana sayfada o gün aldığın ve kalan kaloriyi bir halka grafikte, makroları ilerleme çubuklarında görürsün. Haftalık seri işaretleri gerçek günlük kayıtlarına göre değişir; Günlük, İlerleme ve Profil kısayolları ilgili sekmeyi açar.
 - **Günlük** ekranında kahvaltı, öğle yemeği, akşam yemeği ve ara öğün ayrı ayrı listelenir. Her öğündeki yiyecekler porsiyonu ve kalorisiyle tek tek görünür.
 - Yanlış eklediğin bir yiyeceği **sola kaydırarak silersin**; 4 saniye boyunca **"Geri al"** ile geri getirebilirsin. Bir yiyeceğe dokunarak porsiyonunu ya da öğününü değiştirirsin, kalori ve makrolar buna göre yeniden hesaplanır.
 - Geçmiş günler arasında gezinince o günün kayıtlarını görürsün. Bütün kayıtlar cihazdaki veritabanında saklanır; uygulamayı kapatıp açınca hiçbir şey kaybolmaz.
@@ -64,8 +66,8 @@ Hepsi fotoğraflı 51 sağlıklı Türk tarifi var. Tarifleri kahvaltı, çorba,
 - Dört kademeli yazı boyutu (Küçük, Normal, Büyük, Çok büyük)
 - Animasyonları azaltma seçeneği
 - Profilin, hedeflerin, tercihlerin ve favori tariflerin cihazda saklanır; uygulama yeniden açıldığında kaldığın yerden devam edersin.
-- **Tüm verilerimi sil:** Onay verdiğinde günlük, su, kilo, kendi yiyeceklerin, profilin ve ayarların cihazdan kalıcı olarak silinir ve uygulama karşılama ekranına döner. Sildiğin kayıtlar 30 gün sonra veritabanından da tamamen temizlenir.
-- Bütün sağlık ve beslenme verilerin yalnızca senin cihazında durur, hiçbir sunucuya gönderilmez.
+- **Tüm verilerimi sil:** Yerel kayıtları ve ayarları temizler. Oturum açıkken bulut hesabını ve buluttaki verileri silme akışı henüz geliştirme aşamasındadır.
+- Hesap açmadan kullandığında sağlık ve beslenme verilerin cihazda kalır. Hesap açıp ayrıca bulut rızası verirsen profil ve yerel kayıtların Supabase'e yedeklenir. Kayıtların başka cihazdan geri çekilmesi henüz geliştirme aşamasındadır.
 
 ## Kullanılan teknolojiler
 
@@ -74,6 +76,7 @@ Hepsi fotoğraflı 51 sağlıklı Türk tarifi var. Tarifleri kahvaltı, çorba,
 | Durum yönetimi | `provider` |
 | Yerel veritabanı (günlük, su, kilo, kendi yiyeceklerin) | `drift` + SQLite (`drift_flutter`) |
 | Basit ayarlar ve profil | `shared_preferences` |
+| İsteğe bağlı hesap ve bulut yedekleme | `supabase_flutter` |
 | Grafikler | `fl_chart` |
 | Barkod tarama | `mobile_scanner` |
 | Fotoğraf çekme / seçme | `image_picker` |
@@ -90,6 +93,9 @@ flutter run
 Barkod tarama ve fotoğrafla tanıma kamera kullandığı için bu özellikleri gerçek bir Android ya da iOS cihazda denemen önerilir.
 
 ## Proje yapısı
+
+Güncel tablo ilişkileri, alan listeleri ve sunuma uygun görseller için
+[ER diyagramı ve veri sözlüğüne](docs/ER_DIYAGRAMI.md) bakabilirsin.
 
 ```
 lib/

@@ -1,0 +1,65 @@
+erDiagram
+    %% Complete physical Drift/SQLite v2 tables; no foreign keys.
+    FoodLogEntries["food_log_entries"] {
+        text id PK
+        integer created_at
+        integer updated_at
+        integer_null deleted_at
+        integer_null synced_at
+        integer_null server_updated_at
+        text date
+        text meal
+        text food_name
+        text brand
+        text serving_label
+        real amount
+        integer kcal
+        real protein_g
+        real carbs_g
+        real fat_g
+        text source
+        text_null source_ref
+        integer logged_at
+    }
+    WaterLogs["water_logs"] {
+        text id PK
+        integer created_at
+        integer updated_at
+        integer_null deleted_at
+        integer_null synced_at
+        integer_null server_updated_at
+        text date UK
+        integer glasses
+    }
+    WeightEntries["weight_entries"] {
+        text id PK
+        integer created_at
+        integer updated_at
+        integer_null deleted_at
+        integer_null synced_at
+        integer_null server_updated_at
+        text date
+        real kg
+        integer measured_at
+    }
+    CustomFoods["custom_foods"] {
+        text id PK
+        integer created_at
+        integer updated_at
+        integer_null deleted_at
+        integer_null synced_at
+        integer_null server_updated_at
+        text name
+        text brand
+        text serving_label
+        integer kcal_per_serving
+        real protein_g
+        real carbs_g
+        real fat_g
+        text category
+        text_null barcode
+    }
+    SyncState["sync_state"] {
+        text entity PK
+        integer pulled_until
+    }

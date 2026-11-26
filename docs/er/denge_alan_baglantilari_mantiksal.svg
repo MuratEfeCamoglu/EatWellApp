@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="5200" height="2780" viewBox="0 0 5200 2780">
+<rect width="5200" height="2780" fill="#F5F8F4"/>
+<text x="95" y="100" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="68" font-weight="700" fill="#15241C">Denge | Kod ve depolama arasındaki eşleşmeler</text>
+<text x="95" y="180" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="35" font-weight="400" fill="#52665A">Kesik çizgiler veri kopyası veya isim eşleşmesidir; SQL yabancı anahtarı değildir</text>
+<rect x="95" y="340" width="1680" height="325" rx="26" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="135" y="405" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#1C7849">public.custom_foods</text>
+<text x="135" y="485" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#15241C">id · UUID (PK)</text>
+<text x="135" y="575" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Kullanıcının oluşturduğu yiyeceğin kimliği</text>
+<rect x="3425" y="340" width="1680" height="325" rx="26" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="3465" y="405" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#1C7849">public.food_log_entries</text>
+<text x="3465" y="485" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#15241C">source_ref · TEXT?</text>
+<text x="3465" y="575" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Yalnız source=&#x27;custom&#x27; iken UUID metni yazılır</text>
+<polyline points="1775,487 3425,487" fill="none" stroke="#A96536" stroke-width="6" stroke-dasharray="24 16" stroke-linejoin="round"/>
+<circle cx="1775" cy="487" r="9" fill="#FFFFFF" stroke="#A96536" stroke-width="4"/>
+<circle cx="3425" cy="487" r="9" fill="#FFFFFF" stroke="#A96536" stroke-width="4"/>
+<rect x="2210" y="385" width="770" height="72" rx="10" fill="#F5F8F4"/>
+<text x="2595" y="421" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#895332">koşullu kimlik kopyası</text>
+<rect x="95" y="790" width="1680" height="325" rx="26" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="135" y="855" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#1C7849">FoodCategory (Dart enum)</text>
+<text x="135" y="935" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#15241C">name · string değer</text>
+<text x="135" y="1025" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Kodda tanımlı 12 kategori; SQL tablosu değil</text>
+<rect x="3425" y="790" width="1680" height="325" rx="26" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="3465" y="855" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#1C7849">public.custom_foods</text>
+<text x="3465" y="935" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#15241C">category · TEXT</text>
+<text x="3465" y="1025" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Enum adı metin olarak saklanır</text>
+<polyline points="1775,937 3425,937" fill="none" stroke="#A96536" stroke-width="6" stroke-dasharray="24 16" stroke-linejoin="round"/>
+<circle cx="1775" cy="937" r="9" fill="#FFFFFF" stroke="#A96536" stroke-width="4"/>
+<circle cx="3425" cy="937" r="9" fill="#FFFFFF" stroke="#A96536" stroke-width="4"/>
+<rect x="2210" y="835" width="770" height="72" rx="10" fill="#F5F8F4"/>
+<text x="2595" y="871" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#895332">kategori adı</text>
+<rect x="95" y="1240" width="1680" height="325" rx="26" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="135" y="1305" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#1C7849">Recipe (Dart statik liste)</text>
+<text x="135" y="1385" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#15241C">title · string değer</text>
+<text x="135" y="1475" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">lib/data/recipes.dart içinde tanımlı</text>
+<rect x="3425" y="1240" width="1680" height="325" rx="26" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="3465" y="1305" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#1C7849">SharedPreferences</text>
+<text x="3465" y="1385" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#15241C">favorite_recipes · StringList</text>
+<text x="3465" y="1475" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Favoriler tarif başlıklarıyla tutulur</text>
+<polyline points="1775,1387 3425,1387" fill="none" stroke="#A96536" stroke-width="6" stroke-dasharray="24 16" stroke-linejoin="round"/>
+<circle cx="1775" cy="1387" r="9" fill="#FFFFFF" stroke="#A96536" stroke-width="4"/>
+<circle cx="3425" cy="1387" r="9" fill="#FFFFFF" stroke="#A96536" stroke-width="4"/>
+<rect x="2210" y="1285" width="770" height="72" rx="10" fill="#F5F8F4"/>
+<text x="2595" y="1321" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#895332">başlık eşleşmesi</text>
+<rect x="95" y="1690" width="1680" height="325" rx="26" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="135" y="1755" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#1C7849">FoodItem / Recipe (Dart)</text>
+<text x="135" y="1835" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#15241C">ad · porsiyon · besin değerleri</text>
+<text x="135" y="1925" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Katalog veya tariften seçilen anlık veri</text>
+<rect x="3425" y="1690" width="1680" height="325" rx="26" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="3465" y="1755" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#1C7849">public.food_log_entries</text>
+<text x="3465" y="1835" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#15241C">food_name · serving_label · kcal · makrolar</text>
+<text x="3465" y="1925" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Değerler kayıt anında kopyalanır; tarif FK&#x27;si yok</text>
+<polyline points="1775,1837 3425,1837" fill="none" stroke="#A96536" stroke-width="6" stroke-dasharray="24 16" stroke-linejoin="round"/>
+<circle cx="1775" cy="1837" r="9" fill="#FFFFFF" stroke="#A96536" stroke-width="4"/>
+<circle cx="3425" cy="1837" r="9" fill="#FFFFFF" stroke="#A96536" stroke-width="4"/>
+<rect x="2210" y="1735" width="770" height="72" rx="10" fill="#F5F8F4"/>
+<text x="2595" y="1771" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#895332">günlük anlık görüntüsü</text>
+<rect x="95" y="2140" width="1680" height="325" rx="26" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="135" y="2205" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#1C7849">SharedPreferences</text>
+<text x="135" y="2285" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#15241C">profil · hedefler · alerjenler</text>
+<text x="135" y="2375" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Cihazda anahtar-değer verisi; SQL tablosu değil</text>
+<rect x="3425" y="2140" width="1680" height="325" rx="26" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="3465" y="2205" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="42" font-weight="700" fill="#1C7849">public.profiles</text>
+<text x="3465" y="2285" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="700" fill="#15241C">name · goals · allergies · consent</text>
+<text x="3465" y="2375" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Bulut izniyle profil senkronizasyonu yapılır</text>
+<polyline points="1775,2287 3425,2287" fill="none" stroke="#A96536" stroke-width="6" stroke-dasharray="24 16" stroke-linejoin="round"/>
+<circle cx="1775" cy="2287" r="9" fill="#FFFFFF" stroke="#A96536" stroke-width="4"/>
+<circle cx="3425" cy="2287" r="9" fill="#FFFFFF" stroke="#A96536" stroke-width="4"/>
+<rect x="2210" y="2185" width="770" height="72" rx="10" fill="#F5F8F4"/>
+<text x="2595" y="2221" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#895332">profil kopyası</text>
+<text x="100" y="2660" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#52665A">Yerel SQLite tablolarında user_id veya tanımlı FK yok; sync_state yalnız cihazdaki çekme imlecidir.</text>
+</svg>

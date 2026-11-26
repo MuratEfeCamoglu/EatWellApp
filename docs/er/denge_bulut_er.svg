@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3400" height="1800" viewBox="0 0 3400 1800">
+<rect width="3400" height="1800" fill="#F5F8F4"/>
+<text x="100" y="110" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="68" font-weight="700" fill="#15241C">Denge | Bulut ER diyagramı</text>
+<text x="100" y="185" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="34" font-weight="400" fill="#52665A">Uygulama migration şeması + Supabase Auth (seçilmiş alanlar)</text>
+<rect x="1325" y="230" width="750" height="360" rx="28" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="3"/>
+<rect x="1325" y="230" width="750" height="100" rx="28" fill="#15241C"/>
+<rect x="1325" y="288" width="750" height="42" rx="0" fill="#15241C"/>
+<text x="1359" y="279" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="43" font-weight="700" fill="#FFFFFF">auth.users</text>
+<text x="1359" y="384" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">id  [PK]</text>
+<text x="2043" y="384" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">UUID</text>
+<text x="1359" y="437" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">email</text>
+<text x="2043" y="437" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">VARCHAR(255)?</text>
+<text x="1359" y="490" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">encrypted_password  [HASH]</text>
+<text x="2043" y="490" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">VARCHAR(255)?</text>
+<text x="1359" y="543" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">created_at</text>
+<text x="2043" y="543" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TIMESTAMPTZ?</text>
+<polyline points="1700,590 1700,610" fill="none" stroke="#1C7849" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,610 2930,610" fill="none" stroke="#1C7849" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="370,610 370,710" fill="none" stroke="#1C7849" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="430" y="666" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="29" font-weight="700" fill="#1C7849">0..1</text>
+<rect x="100" y="720" width="540" height="740" rx="28" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="3"/>
+<rect x="100" y="720" width="540" height="100" rx="28" fill="#1C7849"/>
+<rect x="100" y="778" width="540" height="42" rx="0" fill="#1C7849"/>
+<text x="134" y="769" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="43" font-weight="700" fill="#FFFFFF">profiles</text>
+<text x="134" y="874" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">user_id  [PK/FK]</text>
+<text x="608" y="874" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">UUID</text>
+<text x="134" y="927" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">name</text>
+<text x="608" y="927" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="134" y="980" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">email</text>
+<text x="608" y="980" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="134" y="1033" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">weight_kg</text>
+<text x="608" y="1033" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">DOUBLE PRECISION?</text>
+<text x="134" y="1086" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">weight_goal</text>
+<text x="608" y="1086" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT?</text>
+<text x="134" y="1139" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">calorie_goal</text>
+<text x="608" y="1139" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">INTEGER?</text>
+<text x="134" y="1192" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">allergies</text>
+<text x="608" y="1192" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT[]</text>
+<text x="134" y="1245" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">consent_version</text>
+<text x="608" y="1245" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT?</text>
+<text x="134" y="1298" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">updated_at</text>
+<text x="608" y="1298" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">BIGINT</text>
+<text x="134" y="1351" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">server_updated_at</text>
+<text x="608" y="1351" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">BIGINT</text>
+<polyline points="1010,610 1010,710" fill="none" stroke="#1C7849" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1070" y="666" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="29" font-weight="700" fill="#1C7849">0..N</text>
+<rect x="740" y="720" width="540" height="740" rx="28" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="3"/>
+<rect x="740" y="720" width="540" height="100" rx="28" fill="#1C7849"/>
+<rect x="740" y="778" width="540" height="42" rx="0" fill="#1C7849"/>
+<text x="774" y="769" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="43" font-weight="700" fill="#FFFFFF">food_log_entries</text>
+<text x="774" y="874" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">id  [PK]</text>
+<text x="1248" y="874" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">UUID</text>
+<text x="774" y="927" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">user_id  [FK]</text>
+<text x="1248" y="927" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">UUID</text>
+<text x="774" y="980" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">date</text>
+<text x="1248" y="980" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="774" y="1033" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">meal</text>
+<text x="1248" y="1033" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="774" y="1086" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">food_name</text>
+<text x="1248" y="1086" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="774" y="1139" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">amount</text>
+<text x="1248" y="1139" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">DOUBLE PRECISION</text>
+<text x="774" y="1192" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">kcal</text>
+<text x="1248" y="1192" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">INTEGER</text>
+<text x="774" y="1245" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">source</text>
+<text x="1248" y="1245" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="774" y="1298" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">source_ref</text>
+<text x="1248" y="1298" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT?</text>
+<text x="774" y="1351" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">deleted_at</text>
+<text x="1248" y="1351" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">BIGINT?</text>
+<polyline points="1650,610 1650,710" fill="none" stroke="#1C7849" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1710" y="666" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="29" font-weight="700" fill="#1C7849">0..N</text>
+<rect x="1380" y="720" width="540" height="740" rx="28" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="3"/>
+<rect x="1380" y="720" width="540" height="100" rx="28" fill="#1C7849"/>
+<rect x="1380" y="778" width="540" height="42" rx="0" fill="#1C7849"/>
+<text x="1414" y="769" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="43" font-weight="700" fill="#FFFFFF">water_logs</text>
+<text x="1414" y="874" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">id  [PK]</text>
+<text x="1888" y="874" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">UUID</text>
+<text x="1414" y="927" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">user_id  [FK]</text>
+<text x="1888" y="927" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">UUID</text>
+<text x="1414" y="980" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">date</text>
+<text x="1888" y="980" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="1414" y="1033" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">glasses</text>
+<text x="1888" y="1033" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">INTEGER</text>
+<text x="1414" y="1086" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">updated_at</text>
+<text x="1888" y="1086" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">BIGINT</text>
+<text x="1414" y="1139" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">deleted_at</text>
+<text x="1888" y="1139" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">BIGINT?</text>
+<text x="1414" y="1192" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">server_updated_at</text>
+<text x="1888" y="1192" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">BIGINT</text>
+<polyline points="2290,610 2290,710" fill="none" stroke="#1C7849" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="2350" y="666" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="29" font-weight="700" fill="#1C7849">0..N</text>
+<rect x="2020" y="720" width="540" height="740" rx="28" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="3"/>
+<rect x="2020" y="720" width="540" height="100" rx="28" fill="#1C7849"/>
+<rect x="2020" y="778" width="540" height="42" rx="0" fill="#1C7849"/>
+<text x="2054" y="769" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="43" font-weight="700" fill="#FFFFFF">weight_entries</text>
+<text x="2054" y="874" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">id  [PK]</text>
+<text x="2528" y="874" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">UUID</text>
+<text x="2054" y="927" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">user_id  [FK]</text>
+<text x="2528" y="927" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">UUID</text>
+<text x="2054" y="980" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">date</text>
+<text x="2528" y="980" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="2054" y="1033" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">kg</text>
+<text x="2528" y="1033" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">DOUBLE PRECISION</text>
+<text x="2054" y="1086" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">measured_at</text>
+<text x="2528" y="1086" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">BIGINT</text>
+<text x="2054" y="1139" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">updated_at</text>
+<text x="2528" y="1139" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">BIGINT</text>
+<text x="2054" y="1192" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">deleted_at</text>
+<text x="2528" y="1192" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">BIGINT?</text>
+<polyline points="2930,610 2930,710" fill="none" stroke="#1C7849" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="2990" y="666" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="29" font-weight="700" fill="#1C7849">0..N</text>
+<rect x="2660" y="720" width="540" height="740" rx="28" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="3"/>
+<rect x="2660" y="720" width="540" height="100" rx="28" fill="#1C7849"/>
+<rect x="2660" y="778" width="540" height="42" rx="0" fill="#1C7849"/>
+<text x="2694" y="769" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="43" font-weight="700" fill="#FFFFFF">custom_foods</text>
+<text x="2694" y="874" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">id  [PK]</text>
+<text x="3168" y="874" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">UUID</text>
+<text x="2694" y="927" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="700" fill="#15241C">user_id  [FK]</text>
+<text x="3168" y="927" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">UUID</text>
+<text x="2694" y="980" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">name</text>
+<text x="3168" y="980" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="2694" y="1033" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">serving_label</text>
+<text x="3168" y="1033" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="2694" y="1086" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">kcal_per_serving</text>
+<text x="3168" y="1086" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">INTEGER</text>
+<text x="2694" y="1139" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">category</text>
+<text x="3168" y="1139" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT</text>
+<text x="2694" y="1192" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">barcode</text>
+<text x="3168" y="1192" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">TEXT?</text>
+<text x="2694" y="1245" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#15241C">deleted_at</text>
+<text x="3168" y="1245" text-anchor="end" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">BIGINT?</text>
+<text x="100" y="1552" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="34" font-weight="700" fill="#1C7849">İlişki: child.user_id → auth.users.id  |  ON DELETE CASCADE</text>
+<text x="100" y="1620" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#52665A">PK = birincil anahtar    FK = yabancı anahtar    ? = NULL olabilir</text>
+<text x="100" y="1680" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#52665A">water_logs: UNIQUE(user_id, date). source_ref: metin alanı, FK değil.</text>
+<text x="100" y="1740" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#52665A">auth.users Supabase Auth tarafından yönetilir; encrypted_password düz şifre değil, şifre özetidir.</text>
+</svg>

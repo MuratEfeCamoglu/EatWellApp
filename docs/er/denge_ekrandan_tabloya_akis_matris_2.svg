@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7600" height="3100" viewBox="0 0 7600 3100">
+<rect width="7600" height="3100" fill="#F5F8F4"/>
+<text x="80" y="105" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="74" font-weight="700" fill="#15241C">Denge | Ekran → tablo eşleştirmesi (07-12)</text>
+<text x="80" y="190" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="36" font-weight="400" fill="#52665A">Satırı soldan sağa oku: ekrandaki işlem → kullanılan gerçek tablo ve alanlar</text>
+<rect x="80" y="305" width="1050" height="125" rx="19" fill="#15241C"/>
+<text x="110" y="367" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="35" font-weight="700" fill="#FFFFFF">MOCKUP / EKRAN</text>
+<rect x="1160" y="305" width="880" height="125" rx="19" fill="#1C7849"/>
+<text x="1187" y="367" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF">auth.users</text>
+<rect x="2060" y="305" width="880" height="125" rx="19" fill="#1C7849"/>
+<text x="2087" y="367" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF">profiles¹</text>
+<rect x="2960" y="305" width="880" height="125" rx="19" fill="#1C7849"/>
+<text x="2987" y="367" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF">food_log_entries</text>
+<rect x="3860" y="305" width="880" height="125" rx="19" fill="#1C7849"/>
+<text x="3887" y="367" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF">water_logs</text>
+<rect x="4760" y="305" width="880" height="125" rx="19" fill="#1C7849"/>
+<text x="4787" y="367" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF">weight_entries</text>
+<rect x="5660" y="305" width="880" height="125" rx="19" fill="#1C7849"/>
+<text x="5687" y="367" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF">custom_foods</text>
+<rect x="6560" y="305" width="880" height="125" rx="19" fill="#1C7849"/>
+<text x="6587" y="367" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="32" font-weight="700" fill="#FFFFFF">Kod / tercihler</text>
+<rect x="80" y="485" width="1050" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="112" y="573" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">07 Tarif detayı</text>
+<text x="112" y="653" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#52665A">→ sağdaki ilgili kaynaklar</text>
+<polyline points="1128,650 1132,650" fill="none" stroke="#376A9A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1152,650 1124,633 1124,667" fill="#376A9A"/>
+<rect x="1160" y="485" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="1600" y="650" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="2060" y="485" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="2500" y="650" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="2960" y="485" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="2986" y="563" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">YAZ</text>
+<text x="2986" y="651" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">source=&#x27;recipe&#x27;</text>
+<text x="2986" y="713" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">ad, porsiyon, besinler</text>
+<rect x="3860" y="485" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="4300" y="650" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="4760" y="485" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="5200" y="650" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="5660" y="485" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="6100" y="650" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="6560" y="485" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="6586" y="563" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#A96536">KOD/PREF</text>
+<text x="6586" y="651" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">Recipe: statik liste</text>
+<text x="6586" y="713" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Favori: SharedPreferences</text>
+<rect x="80" y="850" width="1050" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="112" y="938" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">08 İlerleme</text>
+<text x="112" y="1018" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#52665A">→ sağdaki ilgili kaynaklar</text>
+<polyline points="1128,1015 1132,1015" fill="none" stroke="#376A9A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1152,1015 1124,998 1124,1032" fill="#376A9A"/>
+<rect x="1160" y="850" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="1600" y="1015" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="2060" y="850" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="2086" y="928" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="2086" y="1016" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">goal_weight_kg</text>
+<text x="2086" y="1078" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Hedef</text>
+<rect x="2960" y="850" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="2986" y="928" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="2986" y="1016" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">date</text>
+<text x="2986" y="1078" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Seri hesabı</text>
+<rect x="3860" y="850" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="3886" y="928" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="3886" y="1016" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">glasses</text>
+<text x="3886" y="1078" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Su ilerlemesi</text>
+<rect x="4760" y="850" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="4786" y="928" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="4786" y="1016" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">date, kg, measured_at</text>
+<text x="4786" y="1078" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Kilo grafiği</text>
+<rect x="5660" y="850" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="6100" y="1015" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="6560" y="850" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="7000" y="1015" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="80" y="1215" width="1050" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="112" y="1303" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">09 Profil</text>
+<text x="112" y="1383" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#52665A">→ sağdaki ilgili kaynaklar</text>
+<polyline points="1128,1380 1132,1380" fill="none" stroke="#376A9A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1152,1380 1124,1363 1124,1397" fill="#376A9A"/>
+<rect x="1160" y="1215" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="1186" y="1293" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="1186" y="1381" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">Oturum / e-posta</text>
+<text x="1186" y="1443" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Auth tarafından yönetilir</text>
+<rect x="2060" y="1215" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="2086" y="1293" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="2086" y="1381" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">name, email</text>
+<text x="2086" y="1443" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">weight_kg, hedefler</text>
+<rect x="2960" y="1215" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="2986" y="1293" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="2986" y="1381" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">date</text>
+<text x="2986" y="1443" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Seri / rozet hesabı</text>
+<rect x="3860" y="1215" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="3886" y="1293" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="3886" y="1381" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">glasses</text>
+<text x="3886" y="1443" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">İstatistik</text>
+<rect x="4760" y="1215" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="4786" y="1293" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="4786" y="1381" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">date, kg</text>
+<text x="4786" y="1443" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Ölçüm geçmişi</text>
+<rect x="5660" y="1215" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="6100" y="1380" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="6560" y="1215" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="6586" y="1293" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#A96536">PREF</text>
+<text x="6586" y="1381" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">Ayarlar</text>
+<text x="6586" y="1443" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">SharedPreferences</text>
+<rect x="80" y="1580" width="1050" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="112" y="1668" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">10 Yiyecek arama</text>
+<text x="112" y="1748" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#52665A">→ sağdaki ilgili kaynaklar</text>
+<polyline points="1128,1745 1132,1745" fill="none" stroke="#376A9A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1152,1745 1124,1728 1124,1762" fill="#376A9A"/>
+<rect x="1160" y="1580" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="1600" y="1745" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="2060" y="1580" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="2500" y="1745" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="2960" y="1580" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="2986" y="1658" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">EKLERSE</text>
+<text x="2986" y="1746" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">Hızlı ekleme</text>
+<text x="2986" y="1808" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">source, source_ref</text>
+<rect x="3860" y="1580" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="4300" y="1745" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="4760" y="1580" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="5200" y="1745" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="5660" y="1580" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="5686" y="1658" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="5686" y="1746" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">name, brand, category</text>
+<text x="5686" y="1808" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Besin değerleri</text>
+<rect x="6560" y="1580" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="6586" y="1658" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#A96536">KOD</text>
+<text x="6586" y="1746" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">Hazır katalog</text>
+<text x="6586" y="1808" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">SQL tablosu değil</text>
+<rect x="80" y="1945" width="1050" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="112" y="2033" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">11 Barkod okuma</text>
+<text x="112" y="2113" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#52665A">→ sağdaki ilgili kaynaklar</text>
+<polyline points="1128,2110 1132,2110" fill="none" stroke="#376A9A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1152,2110 1124,2093 1124,2127" fill="#376A9A"/>
+<rect x="1160" y="1945" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="1600" y="2110" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="2060" y="1945" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="2500" y="2110" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="2960" y="1945" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="3400" y="2110" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="3860" y="1945" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="4300" y="2110" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="4760" y="1945" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="5200" y="2110" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="5660" y="1945" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="5686" y="2023" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#376A9A">OKU</text>
+<text x="5686" y="2111" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">barcode</text>
+<text x="5686" y="2173" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Kayıtlı özel ürün</text>
+<rect x="6560" y="1945" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="6586" y="2023" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#A96536">KOD/HARİCİ</text>
+<text x="6586" y="2111" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">Örnek katalog / OFF</text>
+<text x="6586" y="2173" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Tarama kayıt yazmaz</text>
+<rect x="80" y="2310" width="1050" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="112" y="2398" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">12 Porsiyon + öğün</text>
+<text x="112" y="2478" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#52665A">→ sağdaki ilgili kaynaklar</text>
+<polyline points="1128,2475 1132,2475" fill="none" stroke="#376A9A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="1152,2475 1124,2458 1124,2492" fill="#376A9A"/>
+<rect x="1160" y="2310" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="1600" y="2475" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="2060" y="2310" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="2500" y="2475" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="2960" y="2310" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="2986" y="2388" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">YAZ</text>
+<text x="2986" y="2476" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">date, meal, food_name</text>
+<text x="2986" y="2538" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">amount, kcal, source_ref</text>
+<rect x="3860" y="2310" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="4300" y="2475" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="4760" y="2310" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="5200" y="2475" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="5660" y="2310" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="2"/>
+<text x="6100" y="2475" text-anchor="middle" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="400" fill="#A5B5AA">—</text>
+<rect x="6560" y="2310" width="880" height="330" rx="20" fill="#FFFFFF" stroke="#1C7849" stroke-width="4"/>
+<text x="6586" y="2388" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#A96536">BELLEK</text>
+<text x="6586" y="2476" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="400" fill="#15241C">Barkod sonucu</text>
+<text x="6586" y="2538" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="400" fill="#52665A">Eklemede satır oluşur</text>
+<rect x="80" y="2750" width="7440" height="260" rx="24" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<text x="120" y="2810" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">¹ Profil cihazda SharedPreferences; profiles bulut kopyasıdır ve izin gerektirir.</text>
+<text x="120" y="2880" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#52665A">Diğer kullanıcı tabloları önce yerel SQLite&#x27;a yazılır; buluta gönderme giriş ve izne bağlıdır.</text>
+<text x="120" y="2950" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#52665A">YAZ* = yerel profil yazımı + izinli bulut kopyası. Boş hücre o ekranın tabloyu kullanmadığını belirtir.</text>
+</svg>

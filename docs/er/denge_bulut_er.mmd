@@ -1,0 +1,59 @@
+erDiagram
+    direction LR
+    AuthUsers["auth.users"] {
+        uuid id PK
+        varchar_255 email
+        varchar_255 encrypted_password "password hash, not plaintext"
+        timestamptz created_at
+    }
+    Profiles["public.profiles"] {
+        uuid user_id PK, FK
+        bigint created_at
+        bigint updated_at
+        bigint server_updated_at
+        text name
+        text email
+        double_precision weight_kg
+        integer calorie_goal
+    }
+    FoodLogEntries["public.food_log_entries"] {
+        uuid id PK
+        uuid user_id FK
+        text date
+        text meal
+        text food_name
+        integer kcal
+        text source
+        text source_ref
+        bigint deleted_at
+    }
+    WaterLogs["public.water_logs"] {
+        uuid id PK
+        uuid user_id FK
+        text date "unique with user_id"
+        integer glasses
+        bigint deleted_at
+        bigint server_updated_at
+    }
+    WeightEntries["public.weight_entries"] {
+        uuid id PK
+        uuid user_id FK
+        text date
+        double_precision kg
+        bigint measured_at
+        bigint deleted_at
+    }
+    CustomFoods["public.custom_foods"] {
+        uuid id PK
+        uuid user_id FK
+        text name
+        integer kcal_per_serving
+        text category
+        text barcode
+        bigint deleted_at
+    }
+    AuthUsers ||--o| Profiles : "has"
+    AuthUsers ||--o{ FoodLogEntries : "owns"
+    AuthUsers ||--o{ WaterLogs : "owns"
+    AuthUsers ||--o{ WeightEntries : "owns"
+    AuthUsers ||--o{ CustomFoods : "owns"

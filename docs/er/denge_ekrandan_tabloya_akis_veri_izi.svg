@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7600" height="3630" viewBox="0 0 7600 3630">
+<rect width="7600" height="3630" fill="#F5F8F4"/>
+<text x="80" y="100" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="75" font-weight="700" fill="#15241C">Denge | Bir veri nereye yazılır, nerede okunur?</text>
+<text x="80" y="188" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="400" fill="#52665A">Soldan sağa: ekran → saklandığı yer → veriyi kullanan ekranlar</text>
+<text x="100" y="330" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">1  HESAP VE KİŞİSELLEŞTİRME</text>
+<rect x="100" y="390" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="100" y="390" width="2060" height="80" rx="25" fill="#376A9A"/>
+<rect x="100" y="437" width="2060" height="33" rx="0" fill="#376A9A"/>
+<text x="134" y="430" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">02 Kayıt</text>
+<text x="135" y="535" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Ad, e-posta, parola</text>
+<text x="135" y="597" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Alerjen ve sağlık rızası</text>
+<text x="135" y="659" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Önce yerel profil / Auth</text>
+<rect x="2770" y="390" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="2770" y="390" width="2060" height="80" rx="25" fill="#1C7849"/>
+<rect x="2770" y="437" width="2060" height="33" rx="0" fill="#1C7849"/>
+<text x="2804" y="430" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">auth.users → profiles</text>
+<text x="2805" y="535" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">auth.users.id → profiles.user_id</text>
+<text x="2805" y="597" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">name, email, allergies</text>
+<text x="2805" y="659" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">consent_version / consent_at*</text>
+<rect x="5440" y="390" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="5440" y="390" width="2060" height="80" rx="25" fill="#A96536"/>
+<rect x="5440" y="437" width="2060" height="33" rx="0" fill="#A96536"/>
+<text x="5474" y="430" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">04 Ana sayfa / 09 Profil</text>
+<text x="5475" y="535" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">İsim ve hedefleri okur</text>
+<text x="5475" y="597" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Alerjenler profil verisidir</text>
+<text x="5475" y="659" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">* Bulut kopyası izne bağlı</text>
+<polyline points="2170,600 2730,600" fill="none" stroke="#376A9A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="2750,600 2722,583 2722,617" fill="#376A9A"/>
+<polyline points="4840,600 5400,600" fill="none" stroke="#1C7849" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="5420,600 5392,583 5392,617" fill="#1C7849"/>
+<text x="100" y="980" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">2  HEDEF VE ÖLÇÜM</text>
+<rect x="100" y="1040" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="100" y="1040" width="2060" height="80" rx="25" fill="#376A9A"/>
+<rect x="100" y="1087" width="2060" height="33" rx="0" fill="#376A9A"/>
+<text x="134" y="1080" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">03 Hedef belirleme</text>
+<text x="135" y="1185" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Yön, hedef kilo, tempo</text>
+<text x="135" y="1247" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Kalori ve makro hesabı</text>
+<text x="135" y="1309" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">İlk kilo ölçümü</text>
+<rect x="2770" y="1040" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="2770" y="1040" width="2060" height="80" rx="25" fill="#1C7849"/>
+<rect x="2770" y="1087" width="2060" height="33" rx="0" fill="#1C7849"/>
+<text x="2804" y="1080" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">profil + weight_entries</text>
+<text x="2805" y="1185" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Hedefler: profil alanları</text>
+<text x="2805" y="1247" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Kilo: date / kg / measured_at</text>
+<text x="2805" y="1309" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">İki tablo arasında FK yok</text>
+<rect x="5440" y="1040" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="5440" y="1040" width="2060" height="80" rx="25" fill="#A96536"/>
+<rect x="5440" y="1087" width="2060" height="33" rx="0" fill="#A96536"/>
+<text x="5474" y="1080" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">04 / 08 / 09</text>
+<text x="5475" y="1185" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Ana: kalori hedefini okur</text>
+<text x="5475" y="1247" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">İlerleme: grafiği hesaplar</text>
+<text x="5475" y="1309" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Profil: hedef ve geçmiş</text>
+<polyline points="2170,1250 2730,1250" fill="none" stroke="#376A9A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="2750,1250 2722,1233 2722,1267" fill="#376A9A"/>
+<polyline points="4840,1250 5400,1250" fill="none" stroke="#1C7849" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="5420,1250 5392,1233 5392,1267" fill="#1C7849"/>
+<text x="100" y="1630" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">3  YİYECEKTEN GÜNLÜĞE</text>
+<rect x="100" y="1690" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="100" y="1690" width="2060" height="80" rx="25" fill="#376A9A"/>
+<rect x="100" y="1737" width="2060" height="33" rx="0" fill="#376A9A"/>
+<text x="134" y="1730" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">10 / 11 / 06 / 07 / 12</text>
+<text x="135" y="1835" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Arama, barkod, özel yiyecek</text>
+<text x="135" y="1897" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Tarif veya porsiyon seçimi</text>
+<text x="135" y="1959" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Önce kaynağı belirler</text>
+<rect x="2770" y="1690" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="2770" y="1690" width="2060" height="80" rx="25" fill="#1C7849"/>
+<rect x="2770" y="1737" width="2060" height="33" rx="0" fill="#1C7849"/>
+<text x="2804" y="1730" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">food_log_entries</text>
+<text x="2805" y="1835" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">date / meal / food_name / amount</text>
+<text x="2805" y="1897" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">kcal / protein_g / carbs_g / fat_g</text>
+<text x="2805" y="1959" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">source; source_ref koşullu, FK değil</text>
+<rect x="5440" y="1690" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="5440" y="1690" width="2060" height="80" rx="25" fill="#A96536"/>
+<rect x="5440" y="1737" width="2060" height="33" rx="0" fill="#A96536"/>
+<text x="5474" y="1730" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">05 / 04 / 08</text>
+<text x="5475" y="1835" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Günlük: öğün satırlarını okur</text>
+<text x="5475" y="1897" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Ana: günlük toplamı hesaplar</text>
+<text x="5475" y="1959" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">İlerleme: tarihleri kullanır</text>
+<polyline points="2170,1900 2730,1900" fill="none" stroke="#376A9A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="2750,1900 2722,1883 2722,1917" fill="#376A9A"/>
+<polyline points="4840,1900 5400,1900" fill="none" stroke="#1C7849" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="5420,1900 5392,1883 5392,1917" fill="#1C7849"/>
+<text x="100" y="2280" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">4  SU TAKİBİ</text>
+<rect x="100" y="2340" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="100" y="2340" width="2060" height="80" rx="25" fill="#376A9A"/>
+<rect x="100" y="2387" width="2060" height="33" rx="0" fill="#376A9A"/>
+<text x="134" y="2380" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">04 Ana sayfa</text>
+<text x="135" y="2485" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Bardak ekle veya azalt</text>
+<text x="135" y="2547" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Seçilen yerel gün</text>
+<text x="135" y="2609" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Ayrı ekran mockupu yok</text>
+<rect x="2770" y="2340" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="2770" y="2340" width="2060" height="80" rx="25" fill="#1C7849"/>
+<rect x="2770" y="2387" width="2060" height="33" rx="0" fill="#1C7849"/>
+<text x="2804" y="2380" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">water_logs</text>
+<text x="2805" y="2485" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">date / glasses</text>
+<text x="2805" y="2547" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Yerel: date UNIQUE</text>
+<text x="2805" y="2609" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Bulut: UNIQUE(user_id, date)</text>
+<rect x="5440" y="2340" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="5440" y="2340" width="2060" height="80" rx="25" fill="#A96536"/>
+<rect x="5440" y="2387" width="2060" height="33" rx="0" fill="#A96536"/>
+<text x="5474" y="2380" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">04 Ana / 08 İlerleme</text>
+<text x="5475" y="2485" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Günlük su miktarını okur</text>
+<text x="5475" y="2547" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">İlerleme yüzdesini hesaplar</text>
+<text x="5475" y="2609" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Hedef 10 bardak: kod sabiti</text>
+<polyline points="2170,2550 2730,2550" fill="none" stroke="#376A9A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="2750,2550 2722,2533 2722,2567" fill="#376A9A"/>
+<polyline points="4840,2550 5400,2550" fill="none" stroke="#1C7849" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="5420,2550 5392,2533 5392,2567" fill="#1C7849"/>
+<text x="100" y="2930" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">5  ÖZEL YİYECEK BAĞLANTISI</text>
+<rect x="100" y="2990" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="100" y="2990" width="2060" height="80" rx="25" fill="#376A9A"/>
+<rect x="100" y="3037" width="2060" height="33" rx="0" fill="#376A9A"/>
+<text x="134" y="3030" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">06 Özel yiyecek</text>
+<text x="135" y="3135" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Ad, porsiyon, besin değerleri</text>
+<text x="135" y="3197" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Gerekirse barkod da kaydedilir</text>
+<text x="135" y="3259" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">custom_foods satırı oluşturur</text>
+<rect x="2770" y="2990" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="2770" y="2990" width="2060" height="80" rx="25" fill="#1C7849"/>
+<rect x="2770" y="3037" width="2060" height="33" rx="0" fill="#1C7849"/>
+<text x="2804" y="3030" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">custom_foods → food_log_entries</text>
+<text x="2805" y="3135" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">id → source_ref yalnız source=&#x27;custom&#x27;</text>
+<text x="2805" y="3197" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Kimlik TEXT olarak kopyalanır</text>
+<text x="2805" y="3259" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Bu ilişki SQL FK değildir</text>
+<rect x="5440" y="2990" width="2060" height="420" rx="25" fill="#FFFFFF" stroke="#CCDCD0" stroke-width="3"/>
+<rect x="5440" y="2990" width="2060" height="80" rx="25" fill="#A96536"/>
+<rect x="5440" y="3037" width="2060" height="33" rx="0" fill="#A96536"/>
+<text x="5474" y="3030" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="39" font-weight="700" fill="#FFFFFF">05 Günlük / 04 Ana</text>
+<text x="5475" y="3135" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Kayıt anındaki değerleri okur</text>
+<text x="5475" y="3197" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Özel yiyecek sonradan değişse de</text>
+<text x="5475" y="3259" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Eski günlük satırı değişmez</text>
+<polyline points="2170,3200 2730,3200" fill="none" stroke="#376A9A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="2750,3200 2722,3183 2722,3217" fill="#376A9A"/>
+<polyline points="4840,3200 5400,3200" fill="none" stroke="#1C7849" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="5420,3200 5392,3183 5392,3217" fill="#1C7849"/>
+</svg>

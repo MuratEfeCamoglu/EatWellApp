@@ -1,0 +1,97 @@
+erDiagram
+    %% Complete public tables from migration SQL.
+    %% Supabase-managed auth.users has selected account fields only.
+    AuthUsers["auth.users (selected fields)"] {
+        uuid id PK
+        varchar_255_null email
+        varchar_255_null encrypted_password "password hash"
+        timestamptz_null created_at
+    }
+    Profiles["public.profiles"] {
+        uuid user_id PK, FK
+        bigint created_at
+        bigint updated_at
+        bigint server_updated_at
+        text name
+        text email
+        text_null gender
+        integer_null age
+        double_precision_null height_cm
+        text_null activity_level
+        text_null weight_goal
+        double_precision_null goal_weight_kg
+        double_precision_null weekly_pace_kg
+        integer_null calorie_goal
+        integer_null protein_goal_g
+        integer_null carbs_goal_g
+        integer_null fat_goal_g
+        text_array allergies
+        text allergy_note
+        text_null consent_version
+        bigint_null consent_at
+        double_precision_null weight_kg
+    }
+    FoodLogEntries["public.food_log_entries"] {
+        uuid id PK
+        uuid user_id FK
+        bigint created_at
+        bigint updated_at
+        bigint_null deleted_at
+        bigint server_updated_at
+        text date
+        text meal
+        text food_name
+        text brand
+        text serving_label
+        double_precision amount
+        integer kcal
+        double_precision protein_g
+        double_precision carbs_g
+        double_precision fat_g
+        text source
+        text_null source_ref
+        bigint logged_at
+    }
+    WaterLogs["public.water_logs"] {
+        uuid id PK
+        uuid user_id FK
+        bigint created_at
+        bigint updated_at
+        bigint_null deleted_at
+        bigint server_updated_at
+        text date
+        integer glasses
+    }
+    WeightEntries["public.weight_entries"] {
+        uuid id PK
+        uuid user_id FK
+        bigint created_at
+        bigint updated_at
+        bigint_null deleted_at
+        bigint server_updated_at
+        text date
+        double_precision kg
+        bigint measured_at
+    }
+    CustomFoods["public.custom_foods"] {
+        uuid id PK
+        uuid user_id FK
+        bigint created_at
+        bigint updated_at
+        bigint_null deleted_at
+        bigint server_updated_at
+        text name
+        text brand
+        text serving_label
+        integer kcal_per_serving
+        double_precision protein_g
+        double_precision carbs_g
+        double_precision fat_g
+        text category
+        text_null barcode
+    }
+    AuthUsers ||--o| Profiles : "profiles.user_id -> auth.users.id"
+    AuthUsers ||--o{ FoodLogEntries : "food_log_entries.user_id -> auth.users.id"
+    AuthUsers ||--o{ WaterLogs : "water_logs.user_id -> auth.users.id"
+    AuthUsers ||--o{ WeightEntries : "weight_entries.user_id -> auth.users.id"
+    AuthUsers ||--o{ CustomFoods : "custom_foods.user_id -> auth.users.id"

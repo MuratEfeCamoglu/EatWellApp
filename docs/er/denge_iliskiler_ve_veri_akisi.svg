@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="5200" height="2860" viewBox="0 0 5200 2860">
+<rect width="5200" height="2860" fill="#F5F8F4"/>
+<text x="100" y="110" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="68" font-weight="700" fill="#15241C">Denge | Tablo bağlantıları ve veri akışı</text>
+<text x="100" y="185" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="34" font-weight="400" fill="#52665A">Kaynak: Supabase migration SQL + uygulamanın kayıt ve hesaplama kodu</text>
+<text x="105" y="300" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="43" font-weight="700" fill="#1C7849">1  GERÇEK SQL YABANCI ANAHTARLARI</text>
+<text x="105" y="370" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="700" fill="#52665A">Kaynak sütun (FK)</text>
+<text x="1770" y="370" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="700" fill="#52665A">Hedef sütun (PK)</text>
+<text x="3070" y="370" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="700" fill="#52665A">Çokluk / anlam</text>
+<rect x="95" y="420" width="5005" height="122" rx="18" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="2"/>
+<text x="135" y="481" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">profiles.user_id</text>
+<polyline points="1570,481 1680,481" fill="none" stroke="#1C7849" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1715" y="481" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">auth.users.id</text>
+<text x="3070" y="481" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="35" font-weight="400" fill="#15241C">1 kullanıcı → 0..1 profil</text>
+<rect x="95" y="564" width="5005" height="122" rx="18" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="2"/>
+<text x="135" y="625" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">food_log_entries.user_id</text>
+<polyline points="1570,625 1680,625" fill="none" stroke="#1C7849" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1715" y="625" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">auth.users.id</text>
+<text x="3070" y="625" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="35" font-weight="400" fill="#15241C">1 kullanıcı → 0..N yemek kaydı</text>
+<rect x="95" y="708" width="5005" height="122" rx="18" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="2"/>
+<text x="135" y="769" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">water_logs.user_id</text>
+<polyline points="1570,769 1680,769" fill="none" stroke="#1C7849" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1715" y="769" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">auth.users.id</text>
+<text x="3070" y="769" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="35" font-weight="400" fill="#15241C">1 kullanıcı → 0..N günlük su kaydı</text>
+<rect x="95" y="852" width="5005" height="122" rx="18" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="2"/>
+<text x="135" y="913" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">weight_entries.user_id</text>
+<polyline points="1570,913 1680,913" fill="none" stroke="#1C7849" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1715" y="913" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">auth.users.id</text>
+<text x="3070" y="913" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="35" font-weight="400" fill="#15241C">1 kullanıcı → 0..N kilo ölçümü</text>
+<rect x="95" y="996" width="5005" height="122" rx="18" fill="#FFFFFF" stroke="#D4E3D8" stroke-width="2"/>
+<text x="135" y="1057" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700" fill="#15241C">custom_foods.user_id</text>
+<polyline points="1570,1057 1680,1057" fill="none" stroke="#1C7849" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1715" y="1057" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">auth.users.id</text>
+<text x="3070" y="1057" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="35" font-weight="400" fill="#15241C">1 kullanıcı → 0..N özel yiyecek</text>
+<text x="105" y="1195" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="700" fill="#1C7849">Her çocuk satır bir kullanıcıya aittir. Beş FK de ON DELETE CASCADE kullanır.</text>
+<text x="105" y="1247" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#52665A">water_logs için ayrıca UNIQUE(user_id, date): kullanıcı başına günde en çok bir satır.</text>
+<text x="105" y="1360" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="43" font-weight="700" fill="#1C7849">2  UYGULAMA VERİ AKIŞI — SQL FK DEĞİL</text>
+<rect x="95" y="1420" width="5005" height="257" rx="20" fill="#FFFFFF" stroke="#B9D5C1" stroke-width="3" stroke-dasharray="18 12"/>
+<text x="135" y="1471" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">custom_foods → food_log_entries</text>
+<text x="135" y="1541" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Özel yiyecek günlüğe eklenince ad, marka, porsiyon ve besin değerleri kopyalanır.</text>
+<text x="135" y="1609" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#52665A">source=&#x27;custom&#x27;; source_ref=custom_foods.id (TEXT). FK kısıtı yok.</text>
+<rect x="95" y="1710" width="5005" height="257" rx="20" fill="#FFFFFF" stroke="#B9D5C1" stroke-width="3" stroke-dasharray="18 12"/>
+<text x="135" y="1761" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">Barkod → custom_foods / food_log_entries</text>
+<text x="135" y="1831" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Önce custom_foods.barcode ile özel yiyecek aranır; bulunmazsa ürün çevrim içi sorgulanır.</text>
+<text x="135" y="1899" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#52665A">Kayıtta source=&#x27;custom&#x27; + özel yiyecek id veya source=&#x27;barcode&#x27; + barkod metni.</text>
+<rect x="95" y="2000" width="5005" height="257" rx="20" fill="#FFFFFF" stroke="#B9D5C1" stroke-width="3" stroke-dasharray="18 12"/>
+<text x="135" y="2051" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">weight_entries.kg → profiles.weight_kg</text>
+<text x="135" y="2121" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Kilo eklenince ölçüm kaydı açılır; güncel kilo ayrıca profil değerine yazılır.</text>
+<text x="135" y="2189" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#52665A">Uygulama kodu kopyalar; tablolar arasında FK veya SQL trigger bağlantısı yok.</text>
+<rect x="95" y="2290" width="5005" height="257" rx="20" fill="#FFFFFF" stroke="#B9D5C1" stroke-width="3" stroke-dasharray="18 12"/>
+<text x="135" y="2341" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="37" font-weight="700" fill="#1C7849">profiles hedefleri + food_log_entries toplamları</text>
+<text x="135" y="2411" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#15241C">Ana sayfa günlük kalori ve makroları yemek kayıtlarından hesaplayıp hedeflerle karşılaştırır.</text>
+<text x="135" y="2479" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="30" font-weight="400" fill="#52665A">Aynı kullanıcının verileri okunur; bu hesap için yeni bir tablo veya FK yok.</text>
+<text x="105" y="2652" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="33" font-weight="700" fill="#1C7849">Düz yeşil bağ = veritabanı FK. Kesik kutu = uygulama düzeyinde kopyalama / okuma.</text>
+<text x="105" y="2720" text-anchor="start" dominant-baseline="middle" font-family="Segoe UI,Arial,sans-serif" font-size="31" font-weight="400" fill="#52665A">Yerel Drift tablolarında user_id ve tanımlı FK yok; profil cihazda SharedPreferences&#x27;ta tutulur.</text>
+</svg>
