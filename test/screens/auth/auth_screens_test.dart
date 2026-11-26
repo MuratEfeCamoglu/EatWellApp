@@ -1,6 +1,8 @@
 import 'package:denge/data/app_state.dart';
 import 'package:denge/data/auth.dart';
+import 'package:denge/data/health_consent.dart';
 import 'package:denge/router.dart';
+import 'package:denge/screens/auth/health_consent_screen.dart';
 import 'package:denge/screens/auth/login_screen.dart';
 import 'package:denge/screens/auth/password_screens.dart';
 import 'package:denge/screens/auth/sign_up_screen.dart';
@@ -29,8 +31,11 @@ void main() {
     state = AppState.forTesting()..clock = (() => DateTime(2026, 10, 7, 12));
   });
 
-  Future<void> pump(WidgetTester tester, Widget home,
-      {bool withAuth = true}) async {
+  Future<void> pump(
+    WidgetTester tester,
+    Widget home, {
+    bool withAuth = true,
+  }) async {
     current = tester;
     // A phone-sized screen (360×800 logical) rather than the 800×600 default.
     tester.view
@@ -44,21 +49,23 @@ void main() {
     }
     await tester.runAsync(() => state.load());
     Widget stub(String name) => Scaffold(body: Text('→ $name'));
-    await tester.pumpWidget(ChangeNotifierProvider.value(
-      value: state,
-      child: MaterialApp(
-        theme: AppTheme.light(),
-        home: home,
-        routes: {
-          AppRoutes.login: (_) => const LoginScreen(),
-          AppRoutes.signUp: (_) => const SignUpScreen(),
-          AppRoutes.healthConsent: (_) => stub('onay'),
-          AppRoutes.setupGender: (_) => stub('kurulum'),
-          AppRoutes.main: (_) => stub('ana sayfa'),
-          AppRoutes.onboarding: (_) => stub('karşılama'),
-        },
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: state,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: home,
+          routes: {
+            AppRoutes.login: (_) => const LoginScreen(),
+            AppRoutes.signUp: (_) => const SignUpScreen(),
+            AppRoutes.healthConsent: (_) => stub('onay'),
+            AppRoutes.setupGender: (_) => stub('kurulum'),
+            AppRoutes.main: (_) => stub('ana sayfa'),
+            AppRoutes.onboarding: (_) => stub('karşılama'),
+          },
+        ),
       ),
-    ));
+    );
     await tester.pump();
   }
 
@@ -69,7 +76,8 @@ void main() {
     Element? best;
     var bestGap = double.infinity;
     for (final e in fields) {
-      final gap = current.getTopLeft(find.byElementPredicate((x) => x == e)).dy -
+      final gap =
+          current.getTopLeft(find.byElementPredicate((x) => x == e)).dy -
           labelTop;
       if (gap > 0 && gap < bestGap) {
         bestGap = gap;
@@ -91,8 +99,9 @@ void main() {
   }
 
   group('login', () {
-    testWidgets('signs in and continues to consent on a fresh device',
-        (tester) async {
+    testWidgets('signs in and continues to consent on a fresh device', (
+      tester,
+    ) async {
       auth.addUser('can@ornek.com', 'sifre123', name: 'Can');
       await pump(tester, const LoginScreen());
       await tester.enterText(field('E-posta'), 'can@ornek.com');
@@ -104,8 +113,9 @@ void main() {
       expect(find.text('→ onay'), findsOneWidget);
     });
 
-    testWidgets('goes to the main shell when the device has a profile',
-        (tester) async {
+    testWidgets('goes to the main shell when the device has a profile', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({'setup_complete': true});
       auth.addUser('can@ornek.com', 'sifre123');
       await pump(tester, const LoginScreen());
@@ -116,8 +126,9 @@ void main() {
       expect(find.text('→ ana sayfa'), findsOneWidget);
     });
 
-    testWidgets('wrong password shows a Turkish error and stays',
-        (tester) async {
+    testWidgets('wrong password shows a Turkish error and stays', (
+      tester,
+    ) async {
       auth.addUser('can@ornek.com', 'sifre123');
       await pump(tester, const LoginScreen());
       await tester.enterText(field('E-posta'), 'can@ornek.com');
@@ -135,12 +146,15 @@ void main() {
       await tester.enterText(field('E-posta'), 'can@ornek.com');
       await tester.enterText(field('Şifre'), 'sifre123');
       await tapVisible(tester, find.text('Giriş yap').first);
-      expect(find.text('İnternet bağlantısı yok. Bağlanıp tekrar dene.'),
-          findsOneWidget);
+      expect(
+        find.text('İnternet bağlantısı yok. Bağlanıp tekrar dene.'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('without Supabase it keeps the local-only behaviour',
-        (tester) async {
+    testWidgets('without Supabase it keeps the local-only behaviour', (
+      tester,
+    ) async {
       await pump(tester, const LoginScreen(), withAuth: false);
       await tester.enterText(field('E-posta'), 'can@ornek.com');
       await tester.enterText(field('Şifre'), 'x');
@@ -162,26 +176,28 @@ void main() {
   });
 
   group('sign up', () {
-    Future<void> fill(WidgetTester tester,
-        {String password = 'sifre123'}) async {
+    Future<void> fill(
+      WidgetTester tester, {
+      String password = 'sifre123',
+    }) async {
       await tester.enterText(field('Ad Soyad'), 'Ayşe Yılmaz');
       await tester.enterText(field('E-posta'), 'ayse@ornek.com');
       await tester.enterText(field('Şifre'), password);
     }
 
-    testWidgets('creates the account and continues to consent',
-        (tester) async {
+    testWidgets('creates the account and continues to consent', (tester) async {
       await pump(tester, const SignUpScreen());
       await fill(tester);
       await tapVisible(tester, find.text('Kayıt ol'));
       await tapVisible(tester, find.text('Şimdilik hayır'));
       expect(state.account?.email, 'ayse@ornek.com');
       expect(state.draft.name, 'Ayşe Yılmaz');
-      expect(find.text('→ onay'), findsOneWidget);
+      expect(find.byType(HealthConsentScreen), findsOneWidget);
     });
 
-    testWidgets('with e-mail confirmation it explains and goes to login',
-        (tester) async {
+    testWidgets('with e-mail confirmation it explains and goes to login', (
+      tester,
+    ) async {
       auth.requireConfirmation = true;
       await pump(tester, const SignUpScreen());
       await fill(tester);
@@ -197,8 +213,10 @@ void main() {
       await pump(tester, const SignUpScreen());
       await fill(tester);
       await tapVisible(tester, find.text('Kayıt ol'));
-      expect(find.text('Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.'),
-          findsOneWidget);
+      expect(
+        find.text('Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('password needs a digit', (tester) async {
@@ -213,9 +231,27 @@ void main() {
       await pump(tester, const SignUpScreen());
       await tester.enterText(field('Ad Soyad'), 'Misafir');
       await tapVisible(tester, find.text('Hesapsız devam et'));
-      expect(find.text('→ onay'), findsOneWidget);
+      expect(find.byType(HealthConsentScreen), findsOneWidget);
       expect(state.isSignedIn, isFalse);
       expect(state.draft.name, 'Misafir');
+    });
+
+    testWidgets('allergy answers reach consent without being stored first', (
+      tester,
+    ) async {
+      await pump(tester, const SignUpScreen());
+      await fill(tester);
+      await tapVisible(tester, find.text('Gluten'));
+      await tester.enterText(find.byType(TextField).last, 'çilek');
+      await tapVisible(tester, find.text('Kayıt ol'));
+      await tapVisible(tester, find.text('Şimdilik hayır'));
+
+      expect(find.text(Allergen.gluten.label), findsOneWidget);
+      expect(find.text('Diğer: çilek'), findsOneWidget);
+      expect(find.text('Düzenle'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getStringList('user_allergies'), isNull);
+      expect(prefs.getString('consent_version'), isNull);
     });
   });
 
@@ -238,7 +274,8 @@ void main() {
       auth.addUser('can@ornek.com', 'sifre123');
       await pump(tester, const SettingsScreen());
       await tester.runAsync(
-          () => state.signIn(email: 'can@ornek.com', password: 'sifre123'));
+        () => state.signIn(email: 'can@ornek.com', password: 'sifre123'),
+      );
       await tester.pump();
 
       await tapVisible(tester, find.text('Çıkış yap'));
@@ -263,20 +300,32 @@ void main() {
       await tapVisible(tester, find.text('Giriş yap').first);
     }
 
-    testWidgets('after login it asks; accepting pulls the cloud profile',
-        (tester) async {
+    testWidgets('after login it asks; accepting pulls the cloud profile', (
+      tester,
+    ) async {
       auth.addUser('can@ornek.com', 'sifre123');
       cloud.profile = const ProfileSnapshot(
-          createdAt: 1, updatedAt: 2, name: 'Can', calorieGoal: 2100,
-          consentVersion: 'v', consentAt: 1);
+        createdAt: 1,
+        updatedAt: 2,
+        name: 'Can',
+        calorieGoal: 2100,
+        consentVersion: 'v',
+        consentAt: 1,
+      );
       await pump(tester, const LoginScreen());
       await signInVia(tester);
 
       expect(find.byType(CloudConsentScreen), findsOneWidget);
       final accept = find.text('Kabul et ve yedekle');
-      expect(tester.widget<ElevatedButton>(
-              find.ancestor(of: accept, matching: find.byType(ElevatedButton)))
-          .onPressed, isNull, reason: 'needs the explicit tick first');
+      expect(
+        tester
+            .widget<ElevatedButton>(
+              find.ancestor(of: accept, matching: find.byType(ElevatedButton)),
+            )
+            .onPressed,
+        isNull,
+        reason: 'needs the explicit tick first',
+      );
       await tapVisible(tester, find.byType(CheckboxListTile));
       await tester.runAsync(() async {
         await tester.tap(accept);
@@ -308,11 +357,12 @@ void main() {
       await tapVisible(tester, find.text('Kayıt ol'));
       expect(find.byType(CloudConsentScreen), findsOneWidget);
       await tapVisible(tester, find.text('Şimdilik hayır'));
-      expect(find.text('→ onay'), findsOneWidget);
+      expect(find.byType(HealthConsentScreen), findsOneWidget);
     });
 
-    testWidgets('settings shows the status and lets the user turn it off',
-        (tester) async {
+    testWidgets('settings shows the status and lets the user turn it off', (
+      tester,
+    ) async {
       auth.addUser('can@ornek.com', 'sifre123');
       await pump(tester, const SettingsScreen());
       await tester.runAsync(() async {
@@ -328,8 +378,9 @@ void main() {
       expect(state.hasCloudConsent, isFalse);
     });
 
-    testWidgets('"Şimdi eşitle" runs a sync and shows when it happened',
-        (tester) async {
+    testWidgets('"Şimdi eşitle" runs a sync and shows when it happened', (
+      tester,
+    ) async {
       auth.addUser('can@ornek.com', 'sifre123');
       await pump(tester, const CloudConsentScreen());
       await tester.runAsync(() async {

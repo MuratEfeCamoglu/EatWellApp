@@ -4,13 +4,17 @@ import '../../data/app_state.dart';
 import '../../data/health_consent.dart';
 import '../../router.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/allergy_fields.dart';
 import '../../widgets/app_back_button.dart';
 
 /// Shown right after sign-up, before the setup wizard: asks about food
 /// allergies (F21) and collects KVKK explicit consent (F20). The wizard
 /// cannot be reached without ticking the consent box.
 class HealthConsentScreen extends StatefulWidget {
-  const HealthConsentScreen({super.key});
+  const HealthConsentScreen({super.key, this.initialAllergies});
+
+  /// Answers entered on sign-up, kept in memory until consent is given.
+  final AllergyProfile? initialAllergies;
 
   @override
   State<HealthConsentScreen> createState() => _HealthConsentScreenState();
@@ -18,13 +22,14 @@ class HealthConsentScreen extends StatefulWidget {
 
 class _HealthConsentScreenState extends State<HealthConsentScreen> {
   late final Set<Allergen> _selected = {
-    ...AppState.instance.allergies.allergens,
+    ...(widget.initialAllergies ?? AppState.instance.allergies).allergens,
   };
   late final _otherController = TextEditingController(
-    text: AppState.instance.allergies.otherNote,
+    text: (widget.initialAllergies ?? AppState.instance.allergies).otherNote,
   );
   bool _consentGiven = false;
   bool _saving = false;
+  bool _editingAllergies = false;
 
   @override
   void dispose() {
@@ -92,49 +97,57 @@ class _HealthConsentScreenState extends State<HealthConsentScreen> {
                     const AppBackButton(),
                     const SizedBox(height: 24),
                     Text(
-                      'Alerjin var mı?',
-                      style: textTheme.headlineLarge?.copyWith(fontSize: 28),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
                       'Alerjen içeren yiyecekleri ayırt edebilmen için '
-                      'kaydediyoruz. Birden fazla seçebilirsin.',
+                      'yanıtlarını sağlık onayından sonra kaydedeceğiz.',
                       style: textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 24),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        FilterChip(
-                          label: const Text('Alerjim yok'),
-                          selected: _selected.isEmpty,
-                          onSelected: (_) => setState(_selected.clear),
-                        ),
-                        for (final allergen in Allergen.values)
-                          FilterChip(
-                            label: Text(allergen.label),
-                            selected: _selected.contains(allergen),
-                            onSelected: (on) => setState(() {
-                              on
-                                  ? _selected.add(allergen)
-                                  : _selected.remove(allergen);
-                            }),
+                    if (widget.initialAllergies != null &&
+                        !_editingAllergies) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Alerji yanıtların',
+                              style: textTheme.titleMedium,
+                            ),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    Text('Diğer (isteğe bağlı)', style: textTheme.titleSmall),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _otherController,
-                      textCapitalization: TextCapitalization.sentences,
-                      maxLength: 100,
-                      decoration: const InputDecoration(
-                        hintText: 'Örn. çilek, kivi',
-                        prefixIcon: Icon(Icons.edit_note_rounded),
+                          TextButton(
+                            onPressed: () =>
+                                setState(() => _editingAllergies = true),
+                            child: const Text('Düzenle'),
+                          ),
+                        ],
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          if (_selected.isEmpty &&
+                              _otherController.text.trim().isEmpty)
+                            const Chip(label: Text('Alerjim yok')),
+                          for (final allergen in Allergen.values)
+                            if (_selected.contains(allergen))
+                              Chip(label: Text(allergen.label)),
+                          if (_otherController.text.trim().isNotEmpty)
+                            Chip(
+                              label: Text(
+                                'Diğer: ${_otherController.text.trim()}',
+                              ),
+                            ),
+                        ],
+                      ),
+                    ] else
+                      AllergyFields(
+                        selected: _selected,
+                        otherController: _otherController,
+                        onChanged: (next) => setState(() {
+                          _selected
+                            ..clear()
+                            ..addAll(next);
+                        }),
+                      ),
                     const SizedBox(height: 16),
                     _ConsentCard(
                       consentGiven: _consentGiven,

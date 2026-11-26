@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'data/custom_food.dart';
+import 'data/health_consent.dart';
 import 'data/models.dart';
 import 'screens/auth/cloud_consent_screen.dart';
 import 'screens/auth/health_consent_screen.dart';
@@ -59,22 +60,22 @@ class AppRoutes {
   static const languageAccessibility = '/settings/language-accessibility';
 
   static Map<String, WidgetBuilder> get routes => {
-        splash: (_) => const SplashScreen(),
-        onboarding: (_) => const OnboardingScreen(),
-        signUp: (_) => const SignUpScreen(),
-        login: (_) => const LoginScreen(),
-        healthConsent: (_) => const HealthConsentScreen(),
-        setupGender: (_) => const SetupGenderScreen(),
-        setupAge: (_) => const SetupAgeScreen(),
-        setupHeight: (_) => const SetupHeightScreen(),
-        setupWeight: (_) => const SetupWeightScreen(),
-        setupActivity: (_) => const SetupActivityScreen(),
-        setupGoal: (_) => const SetupGoalScreen(),
-        setupResult: (_) => const SetupResultScreen(),
-        main: (_) => const MainShell(),
-        search: (_) => const SearchScreen(),
-        barcode: (_) => const BarcodeScreen(),
-      };
+    splash: (_) => const SplashScreen(),
+    onboarding: (_) => const OnboardingScreen(),
+    signUp: (_) => const SignUpScreen(),
+    login: (_) => const LoginScreen(),
+    healthConsent: (_) => const HealthConsentScreen(),
+    setupGender: (_) => const SetupGenderScreen(),
+    setupAge: (_) => const SetupAgeScreen(),
+    setupHeight: (_) => const SetupHeightScreen(),
+    setupWeight: (_) => const SetupWeightScreen(),
+    setupActivity: (_) => const SetupActivityScreen(),
+    setupGoal: (_) => const SetupGoalScreen(),
+    setupResult: (_) => const SetupResultScreen(),
+    main: (_) => const MainShell(),
+    search: (_) => const SearchScreen(),
+    barcode: (_) => const BarcodeScreen(),
+  };
 
   /// Routes that require arguments are pushed with [Navigator.push] and a
   /// [MaterialPageRoute] directly (see [pushFoodDetail], [pushRecipeDetail])
@@ -156,18 +157,26 @@ class AppRoutes {
   }
 
   static Route<void> pushPersonalInfo() => MaterialPageRoute(
-        settings: const RouteSettings(name: personalInfo),
-        builder: (_) => const PersonalInfoScreen(),
-      );
+    settings: const RouteSettings(name: personalInfo),
+    builder: (_) => const PersonalInfoScreen(),
+  );
 
   static Route<void> pushGoals() => MaterialPageRoute(
-        settings: const RouteSettings(name: goals),
-        builder: (_) => const GoalsScreen(),
-      );
+    settings: const RouteSettings(name: goals),
+    builder: (_) => const GoalsScreen(),
+  );
 
   static Route<void> pushNotifications() => MaterialPageRoute(
-        settings: const RouteSettings(name: notifications),
-        builder: (_) => const NotificationsScreen(),
+    settings: const RouteSettings(name: notifications),
+    builder: (_) => const NotificationsScreen(),
+  );
+
+  /// Carries sign-up allergy answers in memory. The consent screen persists
+  /// them only after the user explicitly agrees.
+  static Route<void> pushHealthConsent({AllergyProfile? initialAllergies}) =>
+      MaterialPageRoute(
+        settings: const RouteSettings(name: healthConsent),
+        builder: (_) => HealthConsentScreen(initialAllergies: initialAllergies),
       );
 
   static Route<void> pushForgotPassword({String initialEmail = ''}) =>
@@ -178,14 +187,14 @@ class AppRoutes {
 
   /// Resolves to true when the cloud consent was given.
   static Route<bool> pushCloudConsent() => MaterialPageRoute<bool>(
-        settings: const RouteSettings(name: cloudConsent),
-        builder: (_) => const CloudConsentScreen(),
-      );
+    settings: const RouteSettings(name: cloudConsent),
+    builder: (_) => const CloudConsentScreen(),
+  );
 
   static Route<void> pushNewPassword() => MaterialPageRoute(
-        settings: const RouteSettings(name: newPassword),
-        builder: (_) => const NewPasswordScreen(),
-      );
+    settings: const RouteSettings(name: newPassword),
+    builder: (_) => const NewPasswordScreen(),
+  );
 
   static Route<void> pushSettings() {
     return MaterialPageRoute(

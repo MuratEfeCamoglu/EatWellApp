@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
 import '../../data/auth.dart';
+import '../../data/health_consent.dart';
 import '../../data/profile_validation.dart' show validateEmail;
 import '../../router.dart';
+import '../../widgets/allergy_fields.dart';
 import '../../widgets/app_back_button.dart';
 
 /// Port of project/SignUp.dc.html.
@@ -20,6 +22,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _otherAllergyController = TextEditingController();
+  final Set<Allergen> _selectedAllergens = {};
   bool _obscurePassword = true;
   bool _busy = false;
 
@@ -28,13 +32,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _otherAllergyController.dispose();
     super.dispose();
   }
+
+  AllergyProfile get _pendingAllergies => AllergyProfile(
+    allergens: _selectedAllergens,
+    otherNote: _otherAllergyController.text,
+  );
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final state = context.read<AppState>();
     if (!state.accountsAvailable) return _continueWithoutAccount();
+    final pendingAllergies = _pendingAllergies;
 
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -60,7 +71,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         await navigator.push(AppRoutes.pushCloudConsent());
         if (!mounted) return;
       }
-      navigator.pushNamed(AppRoutes.healthConsent);
+      navigator.push(
+        AppRoutes.pushHealthConsent(initialAllergies: pendingAllergies),
+      );
       return;
     }
     await showDialog<void>(
@@ -89,7 +102,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final draft = context.read<AppState>().draft;
     draft.name = _nameController.text.trim();
     draft.email = _emailController.text.trim();
-    Navigator.of(context).pushNamed(AppRoutes.healthConsent);
+    Navigator.of(
+      context,
+    ).push(AppRoutes.pushHealthConsent(initialAllergies: _pendingAllergies));
   }
 
   @override
@@ -104,7 +119,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
               padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
               child: Row(
                 children: [
-                  AppBackButton(onPressed: () => Navigator.of(context).maybePop()),
+                  AppBackButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
                 ],
               ),
             ),
@@ -113,11 +130,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Hesap oluştur', style: textTheme.headlineLarge?.copyWith(fontSize: 28)),
+                  Text(
+                    'Hesap oluştur',
+                    style: textTheme.headlineLarge?.copyWith(fontSize: 28),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Hedeflerine ulaşmak için ilk adımı at. Kayıt ücretsiz.',
-                    style: textTheme.bodyMedium?.copyWith(fontSize: 16, height: 1.5),
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontSize: 16,
+                      height: 1.5,
+                    ),
                   ),
                 ],
               ),
@@ -139,7 +162,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           prefixIcon: Icon(Icons.person_outline_rounded),
                         ),
                         validator: (value) =>
-                            (value == null || value.trim().isEmpty) ? 'Ad Soyad gerekli' : null,
+                            (value == null || value.trim().isEmpty)
+                            ? 'Ad Soyad gerekli'
+                            : null,
                       ),
                       const SizedBox(height: 24),
                       Text('E-posta', style: textTheme.titleSmall),
@@ -152,8 +177,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                         validator: (value) =>
                             (value == null || value.trim().isEmpty)
-                                ? 'E-posta gerekli'
-                                : validateEmail(value),
+                            ? 'E-posta gerekli'
+                            : validateEmail(value),
                       ),
                       const SizedBox(height: 24),
                       Text('Şifre', style: textTheme.titleSmall),
@@ -165,11 +190,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           hintText: 'Şifreni oluştur',
                           prefixIcon: const Icon(Icons.lock_outline_rounded),
                           suffixIcon: IconButton(
-                            icon: Icon(_obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined),
-                            onPressed: () =>
-                                setState(() => _obscurePassword = !_obscurePassword),
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
                           ),
                         ),
                         validator: (value) => validatePassword(value ?? ''),
@@ -177,6 +205,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       const SizedBox(height: 8),
                       Text(
                         'En az 8 karakter, bir rakam içermeli',
+                        style: textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 24),
+                      AllergyFields(
+                        selected: _selectedAllergens,
+                        otherController: _otherAllergyController,
+                        onChanged: (next) => setState(() {
+                          _selectedAllergens
+                            ..clear()
+                            ..addAll(next);
+                        }),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Alerji yanıtların sağlık verisi onayından sonra kaydedilir.',
                         style: textTheme.bodySmall,
                       ),
                       const SizedBox(height: 24),
@@ -202,12 +245,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       const SizedBox(height: 24),
                       Row(
                         children: [
-                          Expanded(child: Divider(color: Theme.of(context).dividerColor)),
+                          Expanded(
+                            child: Divider(
+                              color: Theme.of(context).dividerColor,
+                            ),
+                          ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text('veya', style: textTheme.bodyMedium),
                           ),
-                          Expanded(child: Divider(color: Theme.of(context).dividerColor)),
+                          Expanded(
+                            child: Divider(
+                              color: Theme.of(context).dividerColor,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 24),
@@ -229,11 +280,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
               child: Column(
                 children: [
                   TextButton(
-                    onPressed: () =>
-                        Navigator.of(context).pushReplacementNamed(AppRoutes.login),
+                    onPressed: () => Navigator.of(
+                      context,
+                    ).pushReplacementNamed(AppRoutes.login),
                     child: RichText(
                       text: TextSpan(
-                        style: textTheme.bodyMedium?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                         children: [
                           const TextSpan(text: 'Zaten hesabın var mı? '),
                           TextSpan(
@@ -250,7 +305,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   Text(
                     "Devam ederek Kullanım Koşulları ve Gizlilik Politikası'nı kabul etmiş olursun.",
                     textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(fontSize: 12, height: 1.5),
+                    style: textTheme.bodySmall?.copyWith(
+                      fontSize: 12,
+                      height: 1.5,
+                    ),
                   ),
                 ],
               ),
@@ -272,8 +330,18 @@ class _GoogleGlyph extends StatelessWidget {
       width: 24,
       height: 24,
       alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color, width: 2)),
-      child: Text('G', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: color)),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: 2),
+      ),
+      child: Text(
+        'G',
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w800,
+          color: color,
+        ),
+      ),
     );
   }
 }

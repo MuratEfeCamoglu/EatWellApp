@@ -11,6 +11,7 @@ Future<void> _pumpScreen(
   WidgetTester tester, {
   ThemeData? theme,
   double textScale = 1.0,
+  AllergyProfile? initialAllergies,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -20,7 +21,7 @@ Future<void> _pumpScreen(
           size: const Size(320, 640),
           textScaler: TextScaler.linear(textScale),
         ),
-        child: const HealthConsentScreen(),
+        child: HealthConsentScreen(initialAllergies: initialAllergies),
       ),
       routes: {
         AppRoutes.setupGender: (_) => const Scaffold(body: Text('setup')),
@@ -75,6 +76,63 @@ void main() {
     await state.load();
     expect(state.hasConsent, isTrue);
     expect(state.allergies.allergens, {Allergen.gluten});
+  });
+
+  testWidgets(
+    'saves answers carried from the registration form only after consent',
+    (tester) async {
+      await _pumpScreen(
+        tester,
+        initialAllergies: AllergyProfile(
+          allergens: {Allergen.gluten},
+          otherNote: 'çilek',
+        ),
+      );
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getStringList('user_allergies'), isNull);
+      await tester.ensureVisible(find.byType(CheckboxListTile));
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pump();
+      await tester.tap(find.text('Devam'));
+      await tester.pumpAndSettle();
+
+      expect(AppState.instance.allergies.allergens, {Allergen.gluten});
+      expect(AppState.instance.allergies.otherNote, 'çilek');
+      expect(prefs.getStringList('user_allergies'), ['gluten']);
+      expect(prefs.getString('user_allergy_note'), 'çilek');
+    },
+  );
+
+  testWidgets('registration answers can be reviewed and edited', (
+    tester,
+  ) async {
+    await _pumpScreen(
+      tester,
+      initialAllergies: AllergyProfile(
+        allergens: {Allergen.gluten},
+        otherNote: 'çilek',
+      ),
+    );
+
+    expect(find.text('Alerji yanıtların'), findsOneWidget);
+    expect(find.text('Gluten'), findsOneWidget);
+    expect(find.text('Diğer: çilek'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.text('Düzenle'));
+    await tester.pump();
+
+    expect(find.byType(TextField), findsOneWidget);
+    expect(
+      tester
+          .widget<FilterChip>(find.widgetWithText(FilterChip, 'Gluten'))
+          .selected,
+      isTrue,
+    );
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      'çilek',
+    );
   });
 
   testWidgets('"Alerjim yok" clears selected allergens', (tester) async {
