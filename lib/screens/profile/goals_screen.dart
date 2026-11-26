@@ -27,12 +27,15 @@ class _GoalsScreenState extends State<GoalsScreen> {
   late final AppState _state = context.read<AppState>();
   late WeightGoal _goal = _state.effectiveGoal;
   late double _pace = _state.weeklyPaceKg;
-  late final _goalWeight =
-      TextEditingController(text: _fmt(_state.user.goalWeightKg));
-  late final _calories =
-      TextEditingController(text: '${_state.user.calorieGoal}');
-  late final _protein =
-      TextEditingController(text: '${_state.user.proteinGoalG}');
+  late final _goalWeight = TextEditingController(
+    text: _fmt(_state.user.goalWeightKg),
+  );
+  late final _calories = TextEditingController(
+    text: '${_state.user.calorieGoal}',
+  );
+  late final _protein = TextEditingController(
+    text: '${_state.user.proteinGoalG}',
+  );
   late final _carbs = TextEditingController(text: '${_state.user.carbsGoalG}');
   late final _fat = TextEditingController(text: '${_state.user.fatGoalG}');
   bool _saving = false;
@@ -54,12 +57,13 @@ class _GoalsScreenState extends State<GoalsScreen> {
   }
 
   void _setGoal(WeightGoal goal) {
+    if (goal == _goal) return;
     setState(() {
       _goal = goal;
-      // Maintaining always targets the current weight, like the wizard.
-      if (goal == WeightGoal.maintain) {
-        _goalWeight.text = _fmt(_state.user.weightKg);
-      }
+      _goalWeight.text = _fmt(
+        _state.suggestedGoalWeightKg(goal, _state.user.weightKg),
+      );
+      if (goal != WeightGoal.maintain && _pace <= 0) _pace = 0.5;
     });
   }
 
@@ -95,7 +99,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
       await _state.updateGoals(
         goal: _goal,
         goalWeightKg: parseNutritionNumber(_goalWeight.text)!,
-        weeklyPaceKg: _pace,
+        weeklyPaceKg: _goal == WeightGoal.maintain ? 0 : _pace,
         calorieGoal: int.parse(_calories.text.trim()),
         proteinG: int.parse(_protein.text.trim()),
         carbsG: int.parse(_carbs.text.trim()),
@@ -103,12 +107,16 @@ class _GoalsScreenState extends State<GoalsScreen> {
       );
     } catch (_) {
       if (mounted) setState(() => _saving = false);
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Hedefler kaydedilemedi, lütfen tekrar dene.')));
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Hedefler kaydedilemedi, lütfen tekrar dene.'),
+        ),
+      );
       return;
     }
     messenger.showSnackBar(
-        const SnackBar(content: Text('Hedeflerin güncellendi')));
+      const SnackBar(content: Text('Hedeflerin güncellendi')),
+    );
     navigator.pop();
   }
 
@@ -131,8 +139,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
     final theme = Theme.of(context);
     final state = context.watch<AppState>();
     final suggestion = state.suggestedTargets(
-        goal: _goal,
-        weeklyPaceKg: _goal == WeightGoal.maintain ? 0 : _pace);
+      goal: _goal,
+      weeklyPaceKg: _goal == WeightGoal.maintain ? 0 : _pace,
+    );
     final check = _macroCheck();
     final paces = {..._paceOptions, _pace}.toList()..sort();
     void refresh(String _) => setState(() {});
@@ -153,7 +162,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       ChoiceChipGroup<WeightGoal>(
                         label: 'Hedefin',
                         options: [
-                          for (final g in WeightGoal.values) (g, g.label)
+                          for (final g in WeightGoal.values) (g, g.label),
                         ],
                         selected: _goal,
                         onSelected: _setGoal,
@@ -178,8 +187,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         onApply: suggestion == null
                             ? null
                             : () => _applySuggestion(suggestion),
-                        onCompleteProfile: () => Navigator.of(context)
-                            .push(AppRoutes.pushPersonalInfo()),
+                        onCompleteProfile: () => Navigator.of(
+                          context,
+                        ).push(AppRoutes.pushPersonalInfo()),
                       ),
                       const SizedBox(height: 20),
                       LabeledTextField(
@@ -218,10 +228,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         Text(
                           check.$2.abs() > 10
                               ? 'Makroların toplamı ${check.$1} kcal; kalori '
-                                  'hedefinden %${check.$2.abs()} '
-                                  '${check.$2 > 0 ? 'fazla' : 'az'}.'
+                                    'hedefinden %${check.$2.abs()} '
+                                    '${check.$2 > 0 ? 'fazla' : 'az'}.'
                               : 'Makroların toplamı ${check.$1} kcal, '
-                                  'kalori hedefinle uyumlu.',
+                                    'kalori hedefinle uyumlu.',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: check.$2.abs() > 10
                                 ? theme.colorScheme.error
@@ -240,7 +250,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 icon: const Icon(Icons.check_rounded),
                 label: const Text('Kaydet'),
                 style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56)),
+                  minimumSize: const Size.fromHeight(56),
+                ),
               ),
             ),
           ],
@@ -287,8 +298,9 @@ class _SuggestionCard extends StatelessWidget {
             Text(
               '${s.calories} kcal · P ${s.proteinG} g · K ${s.carbsG} g · '
               'Y ${s.fatG} g',
-              style: theme.textTheme.bodyLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 4),
             Text(

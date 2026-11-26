@@ -6,8 +6,18 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 
 const _months = [
-  'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-  'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
+  'Ocak',
+  'Şubat',
+  'Mart',
+  'Nisan',
+  'Mayıs',
+  'Haziran',
+  'Temmuz',
+  'Ağustos',
+  'Eylül',
+  'Ekim',
+  'Kasım',
+  'Aralık',
 ];
 
 /// Port of project/SetupResult.dc.html — the final "here's your plan"
@@ -26,14 +36,18 @@ class SetupResultScreen extends StatelessWidget {
     final colors = context.dengeColors;
     final textTheme = Theme.of(context).textTheme;
     final user = AppState.instance.user;
+    final goal = AppState.instance.effectiveGoal;
 
     final weeklyPaceKg = AppState.instance.draft.weeklyPaceKg;
     final weightToLoseKg = (user.weightKg - user.goalWeightKg).abs();
     final weeksToGoal = weeklyPaceKg > 0
         ? (weightToLoseKg / weeklyPaceKg).ceil()
         : 0;
-    final targetDate = DateTime.now().add(Duration(days: weeksToGoal * 7));
-    final targetDateLabel = '${targetDate.day} ${_months[targetDate.month - 1]}';
+    final targetDate = AppState.instance.clock().add(
+      Duration(days: weeksToGoal * 7),
+    );
+    final targetDateLabel =
+        '${targetDate.day} ${_months[targetDate.month - 1]}';
     final firstName = user.name.split(' ').first;
 
     final proteinPct = (user.proteinGoalG * 4 * 100 / user.calorieGoal).round();
@@ -60,7 +74,10 @@ class SetupResultScreen extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: scheme.surface,
                             shape: BoxShape.circle,
-                            border: Border.all(color: scheme.primaryContainer, width: 8),
+                            border: Border.all(
+                              color: scheme.primaryContainer,
+                              width: 8,
+                            ),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.04),
@@ -89,9 +106,12 @@ class SetupResultScreen extends StatelessWidget {
                                 color: AppTheme.primaryText(scheme.brightness),
                               ),
                             ),
-                            Text('kcal',
-                                style: textTheme.bodyMedium
-                                    ?.copyWith(fontWeight: FontWeight.w800)),
+                            Text(
+                              'kcal',
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ],
                         ),
                       ],
@@ -106,20 +126,37 @@ class SetupResultScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text.rich(
                     TextSpan(
-                      style: textTheme.bodyMedium?.copyWith(fontSize: 16, height: 1.5),
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontSize: 16,
+                        height: 1.5,
+                      ),
                       children: [
-                        TextSpan(
-                          text: 'Bu hedefle haftada '
-                              '${weeklyPaceKg.toString().replaceAll('.', ',')} kg vererek ',
-                        ),
-                        TextSpan(
-                          text: targetDateLabel,
-                          style: TextStyle(
-                              fontWeight: FontWeight.w800, color: scheme.onSurface),
-                        ),
-                        TextSpan(
-                          text: ' civarında ${user.goalWeightKg.round()} kg’a ulaşabilirsin.',
-                        ),
+                        if (goal == WeightGoal.maintain)
+                          const TextSpan(
+                            text:
+                                'Günlük hedeflerin mevcut kilonu korumana '
+                                'göre hesaplandı.',
+                          )
+                        else ...[
+                          TextSpan(
+                            text:
+                                'Bu hedefle haftada '
+                                '${weeklyPaceKg.toString().replaceAll('.', ',')} kg '
+                                '${goal == WeightGoal.lose ? 'vererek' : 'alarak'} ',
+                          ),
+                          TextSpan(
+                            text: targetDateLabel,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                          TextSpan(
+                            text:
+                                ' civarında ${user.goalWeightKg.round()} kg’a '
+                                'ulaşabilirsin.',
+                          ),
+                        ],
                       ],
                     ),
                     textAlign: TextAlign.center,
@@ -167,8 +204,11 @@ class SetupResultScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      onPressed: () => Navigator.of(context)
-                          .pushNamedAndRemoveUntil(AppRoutes.main, (route) => false),
+                      onPressed: () =>
+                          Navigator.of(context).pushNamedAndRemoveUntil(
+                            AppRoutes.main,
+                            (route) => false,
+                          ),
                       icon: const Icon(Icons.auto_awesome_rounded, size: 20),
                       label: const Text('Hadi başlayalım'),
                     ),
@@ -247,14 +287,19 @@ class _MacroCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800),
+                  style: textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 2),
           Text(percent, style: textTheme.bodySmall),
         ],
