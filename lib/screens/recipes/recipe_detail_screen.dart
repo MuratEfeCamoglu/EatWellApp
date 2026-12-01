@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/liquid_glass_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
@@ -9,6 +11,7 @@ import '../../widgets/app_back_button.dart';
 import '../../widgets/section_card.dart';
 import '../search/search_screen.dart' show defaultMealForNow;
 import 'recipes_screen.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 const _mealLabels = {
   MealType.breakfast: 'Kahvaltı',
@@ -39,7 +42,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   Recipe get recipe => widget.recipe;
 
   Future<void> _addToDiary() async {
-    final meal = await showModalBottomSheet<MealType>(
+    final meal = await showLiquidGlassBottomSheet<MealType>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
@@ -48,14 +51,18 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text('Hangi öğüne eklensin?',
-                  style: Theme.of(context).textTheme.titleMedium),
+              child: Text(
+                'Hangi öğüne eklensin?',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
             for (final type in MealType.values)
               ListTile(
-                leading: Icon(type == defaultMealForNow()
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_unchecked_rounded),
+                leading: Icon(
+                  type == defaultMealForNow()
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                ),
                 title: Text(_mealLabels[type]!),
                 onTap: () => Navigator.of(context).pop(type),
               ),
@@ -67,20 +74,31 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     if (meal == null || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await context
-          .read<AppState>()
-          .addFoodToMeal(meal, recipe.asServing, 1, source: FoodLogSource.recipe);
+      await context.read<AppState>().addFoodToMeal(
+        meal,
+        recipe.asServing,
+        1,
+        source: FoodLogSource.recipe,
+      );
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Tarif kaydedilemedi, lütfen tekrar dene.')));
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Tarif kaydedilemedi, lütfen tekrar dene.'),
+          ),
+        );
       return;
     }
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-          content: Text('1 porsiyon ${recipe.title} ${_mealLabels[meal]} listesine eklendi')));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            '1 porsiyon ${recipe.title} ${_mealLabels[meal]} listesine eklendi',
+          ),
+        ),
+      );
   }
 
   @override
@@ -107,10 +125,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 const AppBackButton(),
                 const Spacer(),
                 _CircleIconButton(
-                  icon: favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  icon: favorite
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
                   color: colors.streak,
                   tooltip: favorite ? 'Favorilerden çıkar' : 'Favorilere ekle',
-                  onTap: () => context.read<AppState>().toggleFavoriteRecipe(recipe),
+                  onTap: () =>
+                      context.read<AppState>().toggleFavoriteRecipe(recipe),
                 ),
               ],
             ),
@@ -124,13 +145,24 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, 120),
+                AppSpacing.xl,
+                AppSpacing.xl,
+                AppSpacing.xl,
+                120,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(recipeTagIcon(recipe), size: 16, color: recipeTagColor(recipe)),
+                      Icon(
+                        recipeTagIcon(recipe),
+                        size: 16,
+                        color: recipeTagColor(
+                          recipe,
+                          brightness: theme.brightness,
+                        ),
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         recipe.tag.toUpperCase(),
@@ -138,7 +170,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                           fontSize: 12,
                           letterSpacing: 0.8,
                           fontWeight: FontWeight.w900,
-                          color: recipeTagColor(recipe),
+                          color: recipeTagColor(
+                            recipe,
+                            brightness: theme.brightness,
+                          ),
                         ),
                       ),
                     ],
@@ -148,23 +183,31 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     recipe.description,
-                    style: theme.textTheme.bodyMedium?.copyWith(fontSize: 15, height: 1.4),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: 15,
+                      height: 1.4,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Row(
                     children: [
                       _StatTile(
-                          icon: Icons.schedule_rounded, value: '${recipe.minutes}', unit: 'dk'),
+                        icon: Icons.schedule_rounded,
+                        value: '${recipe.minutes}',
+                        unit: 'dk',
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       _StatTile(
-                          icon: Icons.people_alt_rounded,
-                          value: '${recipe.servings}',
-                          unit: 'porsiyon'),
+                        icon: Icons.people_alt_rounded,
+                        value: '${recipe.servings}',
+                        unit: 'porsiyon',
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       _StatTile(
-                          icon: Icons.signal_cellular_alt_rounded,
-                          value: recipe.difficulty.label,
-                          unit: 'zorluk'),
+                        icon: Icons.signal_cellular_alt_rounded,
+                        value: recipe.difficulty.label,
+                        unit: 'zorluk',
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -174,22 +217,34 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       children: [
                         Row(
                           children: [
-                            Text('Besin değerleri', style: theme.textTheme.titleMedium),
+                            Text(
+                              'Besin değerleri',
+                              style: theme.textTheme.titleMedium,
+                            ),
                             const Spacer(),
-                            Text('1 porsiyon', style: theme.textTheme.bodySmall),
+                            Text(
+                              '1 porsiyon',
+                              style: theme.textTheme.bodySmall,
+                            ),
                           ],
                         ),
                         const SizedBox(height: AppSpacing.md),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text('${recipe.calories}',
-                                style: theme.textTheme.headlineMedium
-                                    ?.copyWith(fontWeight: FontWeight.w900)),
+                            Text(
+                              '${recipe.calories}',
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
                             const SizedBox(width: 4),
                             Padding(
                               padding: const EdgeInsets.only(bottom: 4),
-                              child: Text('kcal', style: theme.textTheme.bodyMedium),
+                              child: Text(
+                                'kcal',
+                                style: theme.textTheme.bodyMedium,
+                              ),
                             ),
                           ],
                         ),
@@ -198,9 +253,21 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         const SizedBox(height: AppSpacing.md),
                         Row(
                           children: [
-                            _MacroLegend(label: 'Protein', grams: recipe.proteinG, color: colors.protein),
-                            _MacroLegend(label: 'Karb.', grams: recipe.carbsG, color: colors.carbs),
-                            _MacroLegend(label: 'Yağ', grams: recipe.fatG, color: colors.fat),
+                            _MacroLegend(
+                              label: 'Protein',
+                              grams: recipe.proteinG,
+                              color: colors.protein,
+                            ),
+                            _MacroLegend(
+                              label: 'Karb.',
+                              grams: recipe.carbsG,
+                              color: colors.carbs,
+                            ),
+                            _MacroLegend(
+                              label: 'Yağ',
+                              grams: recipe.fatG,
+                              color: colors.fat,
+                            ),
                           ],
                         ),
                       ],
@@ -209,11 +276,17 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   const SizedBox(height: AppSpacing.xxl),
                   Row(
                     children: [
-                      Text('Malzemeler',
-                          style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
+                      Text(
+                        'Malzemeler',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontSize: 20,
+                        ),
+                      ),
                       const Spacer(),
-                      Text('${_checkedIngredients.length}/${recipe.ingredients.length}',
-                          style: theme.textTheme.bodySmall),
+                      Text(
+                        '${_checkedIngredients.length}/${recipe.ingredients.length}',
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -225,16 +298,24 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                             text: recipe.ingredients[i],
                             checked: _checkedIngredients.contains(i),
                             onTap: () => setState(() {
-                              if (!_checkedIngredients.remove(i)) _checkedIngredients.add(i);
+                              if (!_checkedIngredients.remove(i)) {
+                                _checkedIngredients.add(i);
+                              }
                             }),
                           ),
                       ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxl),
-                  Text('Hazırlanışı', style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
+                  Text(
+                    'Hazırlanışı',
+                    style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
+                  ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text('Tamamladığın adıma dokun', style: theme.textTheme.bodySmall),
+                  Text(
+                    'Tamamladığın adıma dokun',
+                    style: theme.textTheme.bodySmall,
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   for (var i = 0; i < recipe.steps.length; i++)
                     _StepRow(
@@ -270,7 +351,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.icon, required this.value, required this.unit});
+  const _StatTile({
+    required this.icon,
+    required this.value,
+    required this.unit,
+  });
 
   final IconData icon;
   final String value;
@@ -280,20 +365,23 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        decoration: BoxDecoration(
-          color: context.dengeColors.trackBackground,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, size: 20, color: theme.colorScheme.primary),
-            const SizedBox(height: 4),
-            Text(value,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
-            Text(unit, style: theme.textTheme.bodySmall),
-          ],
+      child: LiquidGlassSurface(
+        borderRadius: 14,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Column(
+            children: [
+              Icon(icon, size: 20, color: theme.colorScheme.primary),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              Text(unit, style: theme.textTheme.bodySmall),
+            ],
+          ),
         ),
       ),
     );
@@ -312,24 +400,32 @@ class _MacroBar extends StatelessWidget {
     final p = recipe.proteinG * 4, c = recipe.carbsG * 4, f = recipe.fatG * 9;
     final total = p + c + f;
     if (total == 0) return const SizedBox.shrink();
-    Widget part(double kcal, Color color) =>
-        Expanded(flex: (kcal / total * 1000).round(), child: Container(color: color));
+    Widget part(double kcal, Color color) => Expanded(
+      flex: (kcal / total * 1000).round(),
+      child: Container(color: color),
+    );
     return ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: SizedBox(
         height: 10,
-        child: Row(children: [
-          part(p, colors.protein),
-          part(c, colors.carbs),
-          part(f, colors.fat),
-        ]),
+        child: Row(
+          children: [
+            part(p, colors.protein),
+            part(c, colors.carbs),
+            part(f, colors.fat),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _MacroLegend extends StatelessWidget {
-  const _MacroLegend({required this.label, required this.grams, required this.color});
+  const _MacroLegend({
+    required this.label,
+    required this.grams,
+    required this.color,
+  });
 
   final String label;
   final double grams;
@@ -349,13 +445,15 @@ class _MacroLegend extends StatelessWidget {
           const SizedBox(width: 6),
           Flexible(
             child: Text.rich(
-              TextSpan(children: [
-                TextSpan(text: '$label '),
-                TextSpan(
-                  text: '${grams.round()} g',
-                  style: const TextStyle(fontWeight: FontWeight.w900),
-                ),
-              ]),
+              TextSpan(
+                children: [
+                  TextSpan(text: '$label '),
+                  TextSpan(
+                    text: '${grams.round()} g',
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                ],
+              ),
               style: theme.textTheme.bodySmall,
             ),
           ),
@@ -366,7 +464,11 @@ class _MacroLegend extends StatelessWidget {
 }
 
 class _CheckRow extends StatelessWidget {
-  const _CheckRow({required this.text, required this.checked, required this.onTap});
+  const _CheckRow({
+    required this.text,
+    required this.checked,
+    required this.onTap,
+  });
 
   final String text;
   final bool checked;
@@ -391,7 +493,9 @@ class _CheckRow extends StatelessWidget {
                 color: checked ? scheme.primary : Colors.transparent,
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                    color: checked ? scheme.primary : context.dengeColors.divider, width: 2),
+                  color: checked ? scheme.primary : context.dengeColors.divider,
+                  width: 2,
+                ),
               ),
               child: checked
                   ? Icon(Icons.check_rounded, size: 16, color: scheme.onPrimary)
@@ -401,11 +505,12 @@ class _CheckRow extends StatelessWidget {
             Expanded(
               child: AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 180),
-                style: (theme.textTheme.bodyLarge ?? const TextStyle()).copyWith(
-                  fontSize: 16,
-                  decoration: checked ? TextDecoration.lineThrough : null,
-                  color: checked ? theme.textTheme.bodySmall?.color : null,
-                ),
+                style: (theme.textTheme.bodyLarge ?? const TextStyle())
+                    .copyWith(
+                      fontSize: 16,
+                      decoration: checked ? TextDecoration.lineThrough : null,
+                      color: checked ? theme.textTheme.bodySmall?.color : null,
+                    ),
                 child: Text(text),
               ),
             ),
@@ -472,7 +577,10 @@ class _StepRow extends StatelessWidget {
                   opacity: done ? 0.5 : 1,
                   child: Text(
                     text,
-                    style: theme.textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.5),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontSize: 16,
+                      height: 1.5,
+                    ),
                   ),
                 ),
               ),
@@ -499,13 +607,10 @@ class _CircleIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: tooltip,
-      child: Material(
-        color: scheme.surface,
-        shape: const CircleBorder(),
-        elevation: 2,
+      child: LiquidGlassSurface(
+        borderRadius: 100,
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,

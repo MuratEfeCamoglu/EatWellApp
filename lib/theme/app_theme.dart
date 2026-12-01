@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import '../widgets/liquid_glass_surface.dart';
 
 /// Shared radii used throughout Denge's cards, fields and buttons.
 class AppRadius {
-  static const card = 16.0;
-  static const field = 16.0;
-  static const button = 16.0;
+  static const card = 24.0;
+  static const field = 18.0;
+  static const button = 100.0;
   static const pill = 24.0;
   static const iconBoxSmall = 12.0;
   static const iconBoxMedium = 14.0;
@@ -56,25 +57,47 @@ class AppTheme {
     return base
         .copyWith(
           displayLarge: base.displayLarge?.copyWith(
-              fontWeight: FontWeight.w800, letterSpacing: -1, color: primary),
+            fontWeight: FontWeight.w800,
+            letterSpacing: -1,
+            color: primary,
+          ),
           headlineLarge: base.headlineLarge?.copyWith(
-              fontWeight: FontWeight.w800, letterSpacing: -0.4, color: primary),
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+            color: primary,
+          ),
           headlineMedium: base.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800, color: primary),
-          titleLarge: base.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w800, color: primary),
-          titleMedium: base.titleMedium
-              ?.copyWith(fontWeight: FontWeight.w800, color: primary),
-          titleSmall: base.titleSmall
-              ?.copyWith(fontWeight: FontWeight.w800, color: primary),
-          bodyLarge: base.bodyLarge
-              ?.copyWith(fontWeight: FontWeight.w600, color: primary),
-          bodyMedium: base.bodyMedium
-              ?.copyWith(fontWeight: FontWeight.w600, color: secondary),
-          bodySmall: base.bodySmall
-              ?.copyWith(fontWeight: FontWeight.w700, color: secondary),
-          labelLarge: base.labelLarge
-              ?.copyWith(fontWeight: FontWeight.w800, color: primary),
+            fontWeight: FontWeight.w800,
+            color: primary,
+          ),
+          titleLarge: base.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: primary,
+          ),
+          titleMedium: base.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: primary,
+          ),
+          titleSmall: base.titleSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: primary,
+          ),
+          bodyLarge: base.bodyLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: primary,
+          ),
+          bodyMedium: base.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: secondary,
+          ),
+          bodySmall: base.bodySmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: secondary,
+          ),
+          labelLarge: base.labelLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: primary,
+          ),
         )
         .apply(fontFamily: _fontFamily);
   }
@@ -105,8 +128,14 @@ class AppTheme {
       onError: Colors.white,
       outline: Color(0xFFE1E9E3),
     );
-    return _build(scheme, _lightBackground, _lightTextPrimary,
-        _lightTextSecondary, DengeColors.light, reduceMotion);
+    return _build(
+      scheme,
+      _lightBackground,
+      _lightTextPrimary,
+      _lightTextSecondary,
+      DengeColors.light,
+      reduceMotion,
+    );
   }
 
   static ThemeData _buildDark(bool reduceMotion) {
@@ -123,13 +152,24 @@ class AppTheme {
       onError: Color(0xFF690005),
       outline: Color(0xFF27342C),
     );
-    return _build(scheme, _darkBackground, _darkTextPrimary,
-        _darkTextSecondary, DengeColors.dark, reduceMotion);
+    return _build(
+      scheme,
+      _darkBackground,
+      _darkTextPrimary,
+      _darkTextSecondary,
+      DengeColors.dark,
+      reduceMotion,
+    );
   }
 
-  static ThemeData _build(ColorScheme scheme, Color background,
-      Color textPrimary, Color textSecondary, DengeColors dengeColors,
-      bool reduceMotion) {
+  static ThemeData _build(
+    ColorScheme scheme,
+    Color background,
+    Color textPrimary,
+    Color textSecondary,
+    DengeColors dengeColors,
+    bool reduceMotion,
+  ) {
     final textTheme = _textTheme(textPrimary, textSecondary);
     return ThemeData(
       useMaterial3: true,
@@ -139,10 +179,12 @@ class AppTheme {
       textTheme: textTheme,
       extensions: [dengeColors],
       pageTransitionsTheme: reduceMotion
-          ? const PageTransitionsTheme(builders: {
-              TargetPlatform.android: _InstantPageTransitionsBuilder(),
-              TargetPlatform.iOS: _InstantPageTransitionsBuilder(),
-            })
+          ? const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: _InstantPageTransitionsBuilder(),
+                TargetPlatform.iOS: _InstantPageTransitionsBuilder(),
+              },
+            )
           : null,
       appBarTheme: AppBarTheme(
         backgroundColor: background,
@@ -155,22 +197,32 @@ class AppTheme {
         color: scheme.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.card)),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
         margin: EdgeInsets.zero,
       ),
-      dividerTheme: DividerThemeData(color: dengeColors.divider, thickness: 1),
+      dividerTheme: DividerThemeData(
+        color: dengeColors.divider.withValues(alpha: 0.55),
+        thickness: 0.7,
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        fillColor: Colors.transparent,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.field),
-          borderSide: BorderSide(color: dengeColors.divider, width: 1.5),
+          borderSide: BorderSide(
+            color: scheme.onSurface.withValues(alpha: 0.12),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.field),
-          borderSide: BorderSide(color: dengeColors.divider, width: 1.5),
+          borderSide: BorderSide(
+            color: scheme.onSurface.withValues(alpha: 0.12),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.field),
@@ -185,25 +237,72 @@ class AppTheme {
           minimumSize: const Size.fromHeight(56),
           textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.button)),
+            borderRadius: BorderRadius.circular(AppRadius.button),
+          ),
           elevation: 0,
-        ),
+        ).copyWith(backgroundBuilder: _filledButtonLayer),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: textPrimary,
-          minimumSize: const Size.fromHeight(56),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-          side: BorderSide(color: dengeColors.divider, width: 1.5),
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.button)),
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              foregroundColor: textPrimary,
+              minimumSize: const Size.fromHeight(56),
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
+              side: BorderSide.none,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.button),
+              ),
+            ).copyWith(
+              backgroundBuilder: (context, states, child) => LiquidGlassSurface(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 160),
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: primaryText(scheme.brightness),
           textStyle: const TextStyle(fontWeight: FontWeight.w800),
         ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.transparent,
+        selectedColor: scheme.primary.withValues(alpha: 0.08),
+        secondarySelectedColor: scheme.primary.withValues(alpha: 0.08),
+        disabledColor: scheme.onSurface.withValues(alpha: 0.04),
+        checkmarkColor: primaryText(scheme.brightness),
+        labelStyle: textTheme.labelLarge?.copyWith(color: scheme.onSurface),
+        secondaryLabelStyle: textTheme.labelLarge?.copyWith(
+          color: primaryText(scheme.brightness),
+        ),
+        shape: const StadiumBorder(),
+        side: BorderSide.none,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface.withValues(alpha: 0.96),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: BorderSide(
+            color: scheme.brightness == Brightness.dark
+                ? Colors.white.withValues(alpha: 0.32)
+                : Colors.white.withValues(alpha: 0.72),
+          ),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface.withValues(alpha: 0.96),
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        clipBehavior: Clip.antiAlias,
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: scheme.surface,
@@ -214,14 +313,54 @@ class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? scheme.primary
-                : Colors.white),
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.primary
+              : Colors.white,
+        ),
         trackColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? scheme.primary.withValues(alpha: 0.5)
-                : dengeColors.divider),
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.primary.withValues(alpha: 0.5)
+              : dengeColors.divider,
+        ),
       ),
+    );
+  }
+
+  // Filled actions retain their green contrast while sharing the glass rim.
+  static Widget _filledButtonLayer(
+    BuildContext context,
+    Set<WidgetState> states,
+    Widget? child,
+  ) {
+    if (MediaQuery.highContrastOf(context)) {
+      return child ?? const SizedBox.shrink();
+    }
+    final disabled = states.contains(WidgetState.disabled);
+    final button = context.widget;
+    final shape =
+        (button is ButtonStyleButton
+            ? button.style?.shape?.resolve(states)
+            : null) ??
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.button),
+        );
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: shape.copyWith(
+          side: BorderSide(
+            color: Colors.white.withValues(alpha: disabled ? 0.12 : 0.42),
+          ),
+        ),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: disabled ? 0.04 : 0.06),
+            Colors.white.withValues(alpha: 0.02),
+          ],
+        ),
+      ),
+      child: child,
     );
   }
 }

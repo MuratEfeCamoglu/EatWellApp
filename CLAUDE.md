@@ -154,7 +154,7 @@ Aşama 0–6 (yerel veritabanı geçişi) tamamlandı; ayrıntılar git geçmiş
   `AppState.forTesting()` kullanılır ve önce yüklenir.
 - `addFoodToMeal` imzası 3 ekran tarafından kullanılıyor, imzayı değiştirirsen hepsini güncelle.
 - Tarif favorileri **başlığa** göre saklanıyor, tarif başlığını değiştirmek favoriyi kırar.
-- Su hedefi `MockData.waterGlassesGoal` (10 bardak × 250 ml = 2,5 L).
+- Su hedefi `AppState.waterGoalMl` üzerinden okunur, cihaz tercihleri içinde mililitre olarak saklanır ve varsayılanı 2,5 L’dir. `water_logs` gün içinde içilen 250 ml’lik bardakları saklar. Hedefi aşan tüketim de kaydedilebilir.
 - `foodImageSlug` ile `tool/fetch_food_images.py` aynı slug kuralını kullanır, birini değiştirirsen diğerini de değiştir.
 - Open Food Facts isteklerinde `User-Agent` başlığı zorunlu, kaldırma.
 - Kilo, alerji ve beslenme verileri KVKK'ya göre sağlık verisi sayılabilir. Bulut rızası (§13.5)

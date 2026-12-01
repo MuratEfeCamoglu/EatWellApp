@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../router.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Port of project/Onboarding1.dc.html, Onboarding2.dc.html and
 /// Onboarding3.dc.html as the 3 pages of a [PageView].
@@ -45,6 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final illustrationScheme = AppTheme.light().colorScheme;
 
     return Scaffold(
       backgroundColor: scheme.surfaceContainerLowest,
@@ -60,7 +63,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.eco_rounded, size: 28, color: scheme.primary),
+                        Icon(
+                          Icons.eco_rounded,
+                          size: 28,
+                          color: scheme.primary,
+                        ),
                         const SizedBox(width: 8),
                         Text('Denge', style: textTheme.titleMedium),
                       ],
@@ -85,21 +92,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onPageChanged: (i) => setState(() => _page = i),
                 children: [
                   _OnboardingPage(
-                    illustration: _Page1Illustration(scheme: scheme),
+                    illustration: _Page1Illustration(
+                      scheme: illustrationScheme,
+                    ),
                     pageIndex: 0,
                     heading: 'Öğünlerini saniyeler içinde kaydet',
                     body:
                         'Binlerce Türk mutfağı yemeği, barkod tarama ve favorilerinle ne yediğini zahmetsizce not al.',
                   ),
                   _OnboardingPage(
-                    illustration: _Page2Illustration(scheme: scheme),
+                    illustration: _Page2Illustration(
+                      scheme: illustrationScheme,
+                    ),
                     pageIndex: 1,
                     heading: 'Hedefini net bir şekilde takip et',
                     body:
                         'Kalori, protein, karbonhidrat ve yağ dengeni tek bakışta gör; kilo değişimini grafiklerle izle.',
                   ),
                   _OnboardingPage(
-                    illustration: _Page3Illustration(scheme: scheme),
+                    illustration: _Page3Illustration(
+                      scheme: illustrationScheme,
+                    ),
                     pageIndex: 2,
                     heading: 'Sağlıklı alışkanlıklar edin',
                     body:
@@ -129,8 +142,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           onPressed: _goToLogin,
                           child: RichText(
                             text: TextSpan(
-                              style: textTheme.bodyMedium
-                                  ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
                               children: [
                                 const TextSpan(text: 'Zaten hesabın var mı? '),
                                 TextSpan(
@@ -158,8 +173,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
 Color _primaryTextColor(BuildContext context) =>
     Theme.of(context).colorScheme.brightness == Brightness.dark
-        ? const Color(0xFF6FD49B)
-        : const Color(0xFF1D7445);
+    ? const Color(0xFF6FD49B)
+    : const Color(0xFF1D7445);
 
 class _OnboardingPage extends StatelessWidget {
   const _OnboardingPage({
@@ -188,7 +203,12 @@ class _OnboardingPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 32),
             child: Center(
-              child: SizedBox(width: 342, height: 360, child: illustration),
+              child: Theme(
+                data: AppTheme.light(
+                  reduceMotion: MediaQuery.disableAnimationsOf(context),
+                ),
+                child: SizedBox(width: 342, height: 360, child: illustration),
+              ),
             ),
           ),
           Padding(
@@ -215,10 +235,19 @@ class _OnboardingPage extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   heading,
-                  style: textTheme.headlineLarge?.copyWith(fontSize: 28, height: 1.2),
+                  style: textTheme.headlineLarge?.copyWith(
+                    fontSize: 28,
+                    height: 1.2,
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Text(body, style: textTheme.bodyMedium?.copyWith(fontSize: 16, height: 1.5)),
+                Text(
+                  body,
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontSize: 16,
+                    height: 1.5,
+                  ),
+                ),
               ],
             ),
           ),
@@ -316,9 +345,14 @@ class _Page1Illustration extends StatelessWidget {
               children: const [
                 Icon(Icons.check_rounded, size: 18, color: Colors.white),
                 SizedBox(width: 8),
-                Text('Eklendi',
-                    style: TextStyle(
-                        color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+                Text(
+                  'Eklendi',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ],
             ),
           ),
@@ -335,39 +369,51 @@ class _Page1Illustration extends StatelessWidget {
     required String subtitle,
     required String calories,
   }) {
-    return Container(
-      width: 244,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 2)),
-          BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(14)),
-            child: Icon(icon, color: iconColor, size: 26),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                Text(subtitle, style: const TextStyle(fontSize: 14, color: Color(0xFF55655B))),
-              ],
+    return LiquidGlassSurface(
+      borderRadius: 24,
+      child: Container(
+        width: 244,
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(icon, color: iconColor, size: 26),
             ),
-          ),
-          Text(calories,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF55655B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              calories,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -391,53 +437,65 @@ class _Page2Illustration extends StatelessWidget {
             Container(
               width: 280,
               height: 280,
-              decoration: const BoxDecoration(color: Color(0xFFE4F3EA), shape: BoxShape.circle),
-            ),
-            Container(
-              width: 232,
-              height: 232,
-              decoration: BoxDecoration(
-                color: Colors.white,
+              decoration: const BoxDecoration(
+                color: Color(0xFFE4F3EA),
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 2)),
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
-                ],
               ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  SizedBox(
-                    width: 200,
-                    height: 200,
-                    child: CircularProgressIndicator(
-                      value: 1,
-                      strokeWidth: 18,
-                      strokeCap: StrokeCap.round,
-                      valueColor: const AlwaysStoppedAnimation(Color(0xFFEEF3EE)),
+            ),
+            LiquidGlassSurface(
+              borderRadius: 1000,
+              child: SizedBox(
+                width: 232,
+                height: 232,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox(
+                      width: 200,
+                      height: 200,
+                      child: CircularProgressIndicator(
+                        value: 1,
+                        strokeWidth: 18,
+                        strokeCap: StrokeCap.round,
+                        valueColor: const AlwaysStoppedAnimation(
+                          Color(0xFFEEF3EE),
+                        ),
+                      ),
                     ),
-                  ),
-                  SizedBox(
-                    width: 200,
-                    height: 200,
-                    child: CircularProgressIndicator(
-                      value: progress,
-                      strokeWidth: 18,
-                      strokeCap: StrokeCap.round,
-                      backgroundColor: Colors.transparent,
-                      valueColor: const AlwaysStoppedAnimation(Color(0xFF35A866)),
+                    SizedBox(
+                      width: 200,
+                      height: 200,
+                      child: CircularProgressIndicator(
+                        value: progress,
+                        strokeWidth: 18,
+                        strokeCap: StrokeCap.round,
+                        backgroundColor: Colors.transparent,
+                        valueColor: const AlwaysStoppedAnimation(
+                          Color(0xFF35A866),
+                        ),
+                      ),
                     ),
-                  ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Text('1.240',
-                          style: TextStyle(fontSize: 40, fontWeight: FontWeight.w800)),
-                      Text('/ 1.850 kcal',
-                          style: TextStyle(fontSize: 14, color: Color(0xFF55655B))),
-                    ],
-                  ),
-                ],
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Text(
+                          '1.240',
+                          style: TextStyle(
+                            fontSize: 40,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          '/ 1.850 kcal',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF55655B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
             Positioned(
@@ -450,11 +508,19 @@ class _Page2Illustration extends StatelessWidget {
                     Container(
                       width: 10,
                       height: 10,
-                      decoration: const BoxDecoration(color: Color(0xFF6A5FE0), shape: BoxShape.circle),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF6A5FE0),
+                        shape: BoxShape.circle,
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    const Text('Protein 68 g',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                    const Text(
+                      'Protein 68 g',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -466,11 +532,20 @@ class _Page2Illustration extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: const [
-                    Icon(Icons.trending_down_rounded, size: 20, color: Color(0xFF1D7445)),
+                    Icon(
+                      Icons.trending_down_rounded,
+                      size: 20,
+                      color: Color(0xFF1D7445),
+                    ),
                     SizedBox(width: 8),
-                    Text('−2,3 kg',
-                        style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF1D7445))),
+                    Text(
+                      '−2,3 kg',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1D7445),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -482,17 +557,12 @@ class _Page2Illustration extends StatelessWidget {
   }
 
   Widget _chip({required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 2)),
-          BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
-        ],
+    return LiquidGlassSurface(
+      borderRadius: 24,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: child,
       ),
-      child: child,
     );
   }
 }
@@ -518,75 +588,89 @@ class _Page3Illustration extends StatelessWidget {
               child: Container(
                 width: 280,
                 height: 280,
-                decoration: const BoxDecoration(color: Color(0xFFFDEBE3), shape: BoxShape.circle),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFDEBE3),
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 120,
-                  height: 120,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(36),
-                    boxShadow: [
-                      BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 2)),
-                      BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      Icon(Icons.local_fire_department_rounded, size: 44, color: Color(0xFFF2744E)),
-                      SizedBox(height: 4),
-                      Text('5 gün',
-                          style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
-                    ],
+                LiquidGlassSurface(
+                  borderRadius: 36,
+                  child: Container(
+                    width: 120,
+                    height: 120,
+                    alignment: Alignment.center,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(
+                          Icons.local_fire_department_rounded,
+                          size: 44,
+                          color: Color(0xFFF2744E),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          '5 gün',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
-                Container(
-                  width: 320,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 2)),
-                      BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 24, offset: const Offset(0, 8)),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: List.generate(_days.length, (i) {
-                      final done = i < 5;
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(_days[i],
+                LiquidGlassSurface(
+                  borderRadius: 24,
+                  child: Container(
+                    width: 320,
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: List.generate(_days.length, (i) {
+                        final done = i < 5;
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _days[i],
                               style: const TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF55655B))),
-                          const SizedBox(height: 8),
-                          Container(
-                            width: 36,
-                            height: 36,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: done ? scheme.primary : null,
-                              shape: BoxShape.circle,
-                              border: done
-                                  ? null
-                                  : Border.all(color: const Color(0xFFE1E9E3), width: 2),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF55655B),
+                              ),
                             ),
-                            child: done
-                                ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
-                                : null,
-                          ),
-                        ],
-                      );
-                    }),
+                            const SizedBox(height: 8),
+                            Container(
+                              width: 36,
+                              height: 36,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: done ? scheme.primary : null,
+                                shape: BoxShape.circle,
+                                border: done
+                                    ? null
+                                    : Border.all(
+                                        color: const Color(0xFFE1E9E3),
+                                        width: 2,
+                                      ),
+                              ),
+                              child: done
+                                  ? const Icon(
+                                      Icons.check_rounded,
+                                      size: 18,
+                                      color: Colors.white,
+                                    )
+                                  : null,
+                            ),
+                          ],
+                        );
+                      }),
+                    ),
                   ),
                 ),
               ],

@@ -3,6 +3,7 @@ import 'package:denge/data/models.dart';
 import 'package:denge/router.dart';
 import 'package:denge/screens/settings/settings_screen.dart';
 import 'package:denge/theme/app_theme.dart';
+import 'package:denge/widgets/liquid_glass_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -26,26 +27,32 @@ void main() {
       await state.load();
       await state.addFoodToMeal(MealType.lunch, menemen, 1);
     });
-    await tester.pumpWidget(ChangeNotifierProvider.value(
-      value: state,
-      child: MaterialApp(
-        theme: AppTheme.light(),
-        home: const SettingsScreen(),
-        routes: {
-          AppRoutes.onboarding: (_) => const Scaffold(body: Text('karşılama')),
-        },
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: state,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const SettingsScreen(),
+          routes: {
+            AppRoutes.onboarding: (_) =>
+                const Scaffold(body: Text('karşılama')),
+          },
+        ),
       ),
-    ));
+    );
     await tester.pump();
-    await tester.scrollUntilVisible(find.text('Tüm verilerimi sil'), 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.text('Tüm verilerimi sil'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
   }
 
   testWidgets('cancelling the dialog keeps everything', (tester) async {
     await pumpSettings(tester);
     await tester.tap(find.text('Tüm verilerimi sil'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(LiquidGlassAlertDialog), findsOneWidget);
 
     await tester.tap(find.text('Vazgeç'));
     await tester.pumpAndSettle();
@@ -54,8 +61,9 @@ void main() {
     expect(find.byType(SettingsScreen), findsOneWidget);
   });
 
-  testWidgets('confirming wipes the data and returns to the welcome screen',
-      (tester) async {
+  testWidgets('confirming wipes the data and returns to the welcome screen', (
+    tester,
+  ) async {
     await pumpSettings(tester);
     await tester.tap(find.text('Tüm verilerimi sil'));
     await tester.pumpAndSettle();

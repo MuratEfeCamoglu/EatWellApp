@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/liquid_glass_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
@@ -6,6 +8,7 @@ import '../../data/custom_food.dart';
 import '../../data/models.dart';
 import '../../router.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Lets the user add a food that isn't in the catalog (or edit / delete
 /// one they added before). A new food goes straight on to the food detail
@@ -38,16 +41,22 @@ class CustomFoodScreen extends StatefulWidget {
 
 class _CustomFoodScreenState extends State<CustomFoodScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final _name =
-      TextEditingController(text: widget.existing?.name ?? widget.initialName);
+  late final _name = TextEditingController(
+    text: widget.existing?.name ?? widget.initialName,
+  );
   late final _brand = TextEditingController(text: widget.existing?.brand);
   late final _serving = TextEditingController(
-      text: widget.existing?.servingLabel ?? '1 porsiyon');
-  late final _kcal =
-      TextEditingController(text: _num(widget.existing?.kcalPerServing));
-  late final _protein =
-      TextEditingController(text: _num(widget.existing?.proteinG));
-  late final _carbs = TextEditingController(text: _num(widget.existing?.carbsG));
+    text: widget.existing?.servingLabel ?? '1 porsiyon',
+  );
+  late final _kcal = TextEditingController(
+    text: _num(widget.existing?.kcalPerServing),
+  );
+  late final _protein = TextEditingController(
+    text: _num(widget.existing?.proteinG),
+  );
+  late final _carbs = TextEditingController(
+    text: _num(widget.existing?.carbsG),
+  );
   late final _fat = TextEditingController(text: _num(widget.existing?.fatG));
   late FoodCategory _category =
       widget.existing?.category ?? FoodCategory.atistirmalik;
@@ -68,18 +77,19 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
   }
 
   CustomFood _draft() => CustomFood(
-        id: widget.existing?.id ?? '',
-        name: _name.text.trim(),
-        brand: _brand.text.trim(),
-        servingLabel:
-            _serving.text.trim().isEmpty ? '1 porsiyon' : _serving.text.trim(),
-        kcalPerServing: parseNutritionNumber(_kcal.text)!.round(),
-        proteinG: parseNutritionNumber(_protein.text)!,
-        carbsG: parseNutritionNumber(_carbs.text)!,
-        fatG: parseNutritionNumber(_fat.text)!,
-        category: _category,
-        barcode: widget.existing?.barcode ?? widget.barcode,
-      );
+    id: widget.existing?.id ?? '',
+    name: _name.text.trim(),
+    brand: _brand.text.trim(),
+    servingLabel: _serving.text.trim().isEmpty
+        ? '1 porsiyon'
+        : _serving.text.trim(),
+    kcalPerServing: parseNutritionNumber(_kcal.text)!.round(),
+    proteinG: parseNutritionNumber(_protein.text)!,
+    carbsG: parseNutritionNumber(_carbs.text)!,
+    fatG: parseNutritionNumber(_fat.text)!,
+    category: _category,
+    barcode: widget.existing?.barcode ?? widget.barcode,
+  );
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -92,34 +102,42 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
       if (existing != null) {
         await state.updateCustomFood(_draft());
         messenger.showSnackBar(
-            SnackBar(content: Text('${_name.text.trim()} güncellendi')));
+          SnackBar(content: Text('${_name.text.trim()} güncellendi')),
+        );
         navigator.pop();
         return;
       }
       final saved = await state.addCustomFood(_draft());
       messenger.showSnackBar(
-          SnackBar(content: Text('${saved.name} kaydedildi')));
-      navigator.pushReplacement(AppRoutes.pushFoodDetail(
-        saved.asFoodItem,
-        initialMeal: widget.initialMeal,
-        source: FoodLogSource.custom,
-        sourceRef: saved.id,
-      ));
+        SnackBar(content: Text('${saved.name} kaydedildi')),
+      );
+      navigator.pushReplacement(
+        AppRoutes.pushFoodDetail(
+          saved.asFoodItem,
+          initialMeal: widget.initialMeal,
+          source: FoodLogSource.custom,
+          sourceRef: saved.id,
+        ),
+      );
     } catch (_) {
       if (mounted) setState(() => _saving = false);
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Yiyecek kaydedilemedi, lütfen tekrar dene.')));
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Yiyecek kaydedilemedi, lütfen tekrar dene.'),
+        ),
+      );
     }
   }
 
   Future<void> _delete(CustomFood food) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => LiquidGlassAlertDialog(
         title: const Text('Yiyeceği sil'),
         content: Text(
-            '${food.name} listenden silinsin mi? Günlüğe daha önce eklediğin '
-            'kayıtlar etkilenmez.'),
+          '${food.name} listenden silinsin mi? Günlüğe daha önce eklediğin '
+          'kayıtlar etkilenmez.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -138,8 +156,9 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
     try {
       await context.read<AppState>().deleteCustomFood(food.id);
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Silinemedi, lütfen tekrar dene.')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Silinemedi, lütfen tekrar dene.')),
+      );
       return;
     }
     messenger.showSnackBar(SnackBar(content: Text('${food.name} silindi')));
@@ -163,15 +182,19 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
         children: [
           Text(label, style: textTheme.titleSmall),
           const SizedBox(height: 8),
-          TextFormField(
-            controller: controller,
-            textCapitalization: capitalization,
-            keyboardType: number
-                ? const TextInputType.numberWithOptions(decimal: true)
-                : TextInputType.text,
-            decoration: InputDecoration(hintText: hint, suffixText: suffix),
-            validator:
-                validator == null ? null : (value) => validator(value ?? ''),
+          LiquidGlassSurface(
+            borderRadius: 18,
+            child: TextFormField(
+              controller: controller,
+              textCapitalization: capitalization,
+              keyboardType: number
+                  ? const TextInputType.numberWithOptions(decimal: true)
+                  : TextInputType.text,
+              decoration: InputDecoration(hintText: hint, suffixText: suffix),
+              validator: validator == null
+                  ? null
+                  : (value) => validator(value ?? ''),
+            ),
           ),
         ],
       ),
@@ -194,7 +217,9 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      existing == null ? 'Yiyeceği kendin ekle' : 'Yiyeceği düzenle',
+                      existing == null
+                          ? 'Yiyeceği kendin ekle'
+                          : 'Yiyeceği düzenle',
                       style: textTheme.titleLarge,
                     ),
                   ),
@@ -216,48 +241,82 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (widget.barcode != null) ...[
-                        Text('Barkod: ${widget.barcode}',
-                            style: textTheme.bodyMedium),
+                        Text(
+                          'Barkod: ${widget.barcode}',
+                          style: textTheme.bodyMedium,
+                        ),
                         const SizedBox(height: 16),
                       ],
-                      _field('Ad', _name,
-                          hint: 'Örn. Annemin böreği',
-                          validator: validateCustomFoodName,
-                          capitalization: TextCapitalization.sentences),
+                      _field(
+                        'Ad',
+                        _name,
+                        hint: 'Örn. Annemin böreği',
+                        validator: validateCustomFoodName,
+                        capitalization: TextCapitalization.sentences,
+                      ),
                       _field('Marka', _brand, hint: 'İsteğe bağlı'),
-                      _field('Porsiyon', _serving, hint: 'Örn. 1 dilim (120 g)'),
+                      _field(
+                        'Porsiyon',
+                        _serving,
+                        hint: 'Örn. 1 dilim (120 g)',
+                      ),
                       Text(
                         'Aşağıdaki değerler bir porsiyon içindir.',
                         style: textTheme.bodySmall,
                       ),
                       const SizedBox(height: 16),
-                      _field('Kalori', _kcal,
-                          suffix: 'kcal', number: true, validator: (v) {
-                        if (v.trim().isEmpty) return 'Kalori gerekli';
-                        return validateKcal(v);
-                      }),
-                      _field('Protein', _protein,
-                          suffix: 'g', number: true, validator: validateMacro),
-                      _field('Karbonhidrat', _carbs,
-                          suffix: 'g', number: true, validator: validateMacro),
-                      _field('Yağ', _fat,
-                          suffix: 'g', number: true, validator: validateMacro),
+                      _field(
+                        'Kalori',
+                        _kcal,
+                        suffix: 'kcal',
+                        number: true,
+                        validator: (v) {
+                          if (v.trim().isEmpty) return 'Kalori gerekli';
+                          return validateKcal(v);
+                        },
+                      ),
+                      _field(
+                        'Protein',
+                        _protein,
+                        suffix: 'g',
+                        number: true,
+                        validator: validateMacro,
+                      ),
+                      _field(
+                        'Karbonhidrat',
+                        _carbs,
+                        suffix: 'g',
+                        number: true,
+                        validator: validateMacro,
+                      ),
+                      _field(
+                        'Yağ',
+                        _fat,
+                        suffix: 'g',
+                        number: true,
+                        validator: validateMacro,
+                      ),
                       Text('Kategori', style: textTheme.titleSmall),
                       const SizedBox(height: 8),
-                      DropdownButtonFormField<FoodCategory>(
-                        initialValue: _category,
-                        isExpanded: true,
-                        items: [
-                          for (final c in FoodCategory.values)
-                            DropdownMenuItem(
-                              value: c,
-                              child: Text(c.label,
-                                  overflow: TextOverflow.ellipsis),
-                            ),
-                        ],
-                        onChanged: (c) {
-                          if (c != null) setState(() => _category = c);
-                        },
+                      LiquidGlassSurface(
+                        borderRadius: 18,
+                        child: DropdownButtonFormField<FoodCategory>(
+                          initialValue: _category,
+                          isExpanded: true,
+                          items: [
+                            for (final c in FoodCategory.values)
+                              DropdownMenuItem(
+                                value: c,
+                                child: Text(
+                                  c.label,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                          onChanged: (c) {
+                            if (c != null) setState(() => _category = c);
+                          },
+                        ),
                       ),
                     ],
                   ),
@@ -271,7 +330,8 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
                 icon: const Icon(Icons.check_rounded),
                 label: const Text('Kaydet'),
                 style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56)),
+                  minimumSize: const Size.fromHeight(56),
+                ),
               ),
             ),
           ],

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/liquid_glass_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
@@ -24,7 +26,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _confirmSignOut() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => LiquidGlassAlertDialog(
         title: const Text('Çıkış yapılsın mı?'),
         content: const Text(
           'Hesabından çıkış yapılacak. Bu telefondaki kayıtların silinmez.',
@@ -50,7 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _confirmDeleteAll() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => LiquidGlassAlertDialog(
         title: const Text('Tüm verilerin silinsin mi?'),
         content: const Text(
           'Günlük kayıtların, su ve kilo geçmişin, kendi eklediğin '
@@ -65,7 +67,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.error),
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
             child: const Text('Sil'),
           ),
         ],
@@ -77,8 +80,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await context.read<AppState>().deleteAllData();
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Veriler silinemedi, lütfen tekrar dene.')));
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Veriler silinemedi, lütfen tekrar dene.'),
+        ),
+      );
       return;
     }
     navigator.pushNamedAndRemoveUntil(AppRoutes.onboarding, (_) => false);
@@ -127,8 +133,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           trailingText: state.notificationSettings.anyEnabled
                               ? 'Açık'
                               : 'Kapalı',
-                          onTap: () => Navigator.of(context)
-                              .push(AppRoutes.pushNotifications()),
+                          onTap: () => Navigator.of(
+                            context,
+                          ).push(AppRoutes.pushNotifications()),
                         ),
                       ),
                     ),
@@ -145,16 +152,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               title: 'Karanlık mod',
                               subtitle: 'Göz yormayan koyu tema',
                               value: state.themeMode == ThemeMode.dark,
-                              onChanged: (v) => context.read<AppState>().setThemeMode(
-                                  v ? ThemeMode.dark : ThemeMode.light),
+                              onChanged: (v) =>
+                                  context.read<AppState>().setThemeMode(
+                                    v ? ThemeMode.dark : ThemeMode.light,
+                                  ),
                             ),
                             _NavRow(
                               icon: Icons.language_rounded,
                               title: 'Dil ve erişilebilirlik',
                               trailingText: 'Türkçe',
                               showTopDivider: true,
-                              onTap: () => Navigator.of(context)
-                                  .push(AppRoutes.pushLanguageAccessibility()),
+                              onTap: () => Navigator.of(
+                                context,
+                              ).push(AppRoutes.pushLanguageAccessibility()),
                             ),
                             _NavRow(
                               icon: Icons.straighten_rounded,
@@ -203,13 +213,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               SectionCard(
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
                                 child: _NavRow(
                                   icon: Icons.cloud_outlined,
                                   title: 'Bulut yedekleme',
-                                  trailingText: syncStatusLabel(state.syncStatus),
-                                  onTap: () => Navigator.of(context)
-                                      .push(AppRoutes.pushCloudConsent()),
+                                  trailingText: syncStatusLabel(
+                                    state.syncStatus,
+                                  ),
+                                  onTap: () => Navigator.of(
+                                    context,
+                                  ).push(AppRoutes.pushCloudConsent()),
                                 ),
                               ),
                               const SizedBox(height: 16),
@@ -224,15 +239,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 child: ElevatedButton.icon(
                                   onPressed: _confirmSignOut,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        scheme.error.withValues(alpha: 0.12),
+                                    backgroundColor: scheme.error.withValues(
+                                      alpha: 0.12,
+                                    ),
                                     foregroundColor: scheme.error,
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),
                                   ),
-                                  icon: const Icon(Icons.logout_rounded, size: 20),
+                                  icon: const Icon(
+                                    Icons.logout_rounded,
+                                    size: 20,
+                                  ),
                                   label: const Text('Çıkış yap'),
                                 ),
                               ),
@@ -240,12 +259,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           );
                         }
                         // Local-only builds have no accounts to sign in to.
-                        if (!state.accountsAvailable) return const SizedBox.shrink();
+                        if (!state.accountsAvailable) {
+                          return const SizedBox.shrink();
+                        }
                         return SizedBox(
                           height: 56,
                           child: OutlinedButton.icon(
-                            onPressed: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.login),
+                            onPressed: () => Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.login),
                             icon: const Icon(Icons.login_rounded, size: 20),
                             label: const Text('Giriş yap veya hesap oluştur'),
                           ),
@@ -282,10 +304,10 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         text,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.2,
-            ),
+          fontSize: 14,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.2,
+        ),
       ),
     );
   }
@@ -341,9 +363,12 @@ class _SwitchRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(title,
-                      style: textTheme.bodyLarge
-                          ?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(
+                    title,
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   const SizedBox(height: 2),
                   Text(subtitle, style: textTheme.bodyMedium),
                 ],
@@ -383,7 +408,9 @@ class _NavRow extends StatelessWidget {
           decoration: showTopDivider
               ? BoxDecoration(
                   border: Border(
-                      top: BorderSide(color: context.dengeColors.divider)))
+                    top: BorderSide(color: context.dengeColors.divider),
+                  ),
+                )
               : null,
           constraints: const BoxConstraints(minHeight: 64),
           child: Row(
@@ -391,17 +418,24 @@ class _NavRow extends StatelessWidget {
               _RowIcon(icon),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(title,
-                    style: textTheme.bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                child: Text(
+                  title,
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               if (trailingText != null) ...[
-                Text(trailingText!,
-                    style: textTheme.bodySmall?.copyWith(fontSize: 14)),
+                Text(
+                  trailingText!,
+                  style: textTheme.bodySmall?.copyWith(fontSize: 14),
+                ),
                 const SizedBox(width: 4),
               ],
-              Icon(Icons.chevron_right_rounded,
-                  color: textTheme.bodyMedium?.color),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: textTheme.bodyMedium?.color,
+              ),
             ],
           ),
         ),

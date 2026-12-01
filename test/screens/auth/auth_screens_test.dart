@@ -35,6 +35,7 @@ void main() {
     WidgetTester tester,
     Widget home, {
     bool withAuth = true,
+    ThemeData? theme,
   }) async {
     current = tester;
     // A phone-sized screen (360×800 logical) rather than the 800×600 default.
@@ -53,7 +54,7 @@ void main() {
       ChangeNotifierProvider.value(
         value: state,
         child: MaterialApp(
-          theme: AppTheme.light(),
+          theme: theme ?? AppTheme.light(),
           home: home,
           routes: {
             AppRoutes.login: (_) => const LoginScreen(),
@@ -176,6 +177,45 @@ void main() {
   });
 
   group('sign up', () {
+    for (final dark in [false, true]) {
+      testWidgets('registration scrolls as one page with large text ($dark)', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          const SignUpScreen(),
+          theme: dark ? AppTheme.dark() : AppTheme.light(),
+        );
+        tester.view.physicalSize = const Size(960, 1920);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpAndSettle();
+        final title = find.text('Hesap oluştur');
+        final initialTitleY = tester.getTopLeft(title).dy;
+
+        await tapVisible(tester, find.text('Gluten'));
+        expect(tester.getTopLeft(title).dy, lessThan(initialTitleY));
+        expect(
+          tester
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Gluten'))
+              .selected,
+          isTrue,
+        );
+
+        // A keyboard must leave the rest of the form reachable on a small phone.
+        tester.view.viewInsets = const FakeViewPadding(bottom: 840);
+        await tester.pumpAndSettle();
+        final signIn = find.text(
+          'Zaten hesabın var mı? Giriş yap',
+          findRichText: true,
+        );
+        await tester.ensureVisible(signIn);
+        await tester.pumpAndSettle();
+        expect(signIn.hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     Future<void> fill(
       WidgetTester tester, {
       String password = 'sifre123',

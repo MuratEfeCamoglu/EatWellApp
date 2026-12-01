@@ -22,8 +22,6 @@ const _anyMeal = {
 class MockData {
   MockData._();
 
-  static const waterGlassesGoal = 10;
-
   static const searchResults = <FoodItem>[
     // Kahvaltı (breakfast) çeşitleri.
     FoodItem(

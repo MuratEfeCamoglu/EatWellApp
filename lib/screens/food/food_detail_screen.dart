@@ -10,6 +10,7 @@ import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
 import '../../widgets/food_image.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Ports project/FoodDetail.dc.html (light, theme-aware for
 /// FoodDetail-dark.dc.html). A serving-size stepper live-recalculates
@@ -43,7 +44,12 @@ class FoodDetailScreen extends StatefulWidget {
   State<FoodDetailScreen> createState() => _FoodDetailScreenState();
 }
 
-const _mealOrder = [MealType.breakfast, MealType.lunch, MealType.dinner, MealType.snack];
+const _mealOrder = [
+  MealType.breakfast,
+  MealType.lunch,
+  MealType.dinner,
+  MealType.snack,
+];
 const _mealLabels = {
   MealType.breakfast: 'Kahvaltı',
   MealType.lunch: 'Öğle',
@@ -84,19 +90,30 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
-      await context.read<AppState>().addFoodToMeal(meal, food, _amount,
-          source: widget.source, sourceRef: widget.sourceRef);
+      await context.read<AppState>().addFoodToMeal(
+        meal,
+        food,
+        _amount,
+        source: widget.source,
+        sourceRef: widget.sourceRef,
+      );
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Yiyecek kaydedilemedi, lütfen tekrar dene.')));
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Yiyecek kaydedilemedi, lütfen tekrar dene.'),
+          ),
+        );
       return;
     }
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-          content: Text('${food.name} ${_mealLabels[meal]} listesine eklendi')));
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${food.name} ${_mealLabels[meal]} listesine eklendi'),
+        ),
+      );
     if (mounted) navigator.pop();
   }
 
@@ -104,20 +121,26 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
-      await context
-          .read<AppState>()
-          .updateEntry(editing.id, amount: _amount, meal: _meal);
+      await context.read<AppState>().updateEntry(
+        editing.id,
+        amount: _amount,
+        meal: _meal,
+      );
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Değişiklik kaydedilemedi, lütfen tekrar dene.')));
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Değişiklik kaydedilemedi, lütfen tekrar dene.'),
+          ),
+        );
       return;
     }
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-          SnackBar(content: Text('${editing.foodName} güncellendi')));
+        SnackBar(content: Text('${editing.foodName} güncellendi')),
+      );
     if (mounted) navigator.pop();
   }
 
@@ -142,7 +165,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final fatKcal = fat * 9;
     final totalMacroKcal = proteinKcal + carbsKcal + fatKcal;
 
-    String pct(double v) => totalMacroKcal <= 0 ? '%0' : '%${(v / totalMacroKcal * 100).round()}';
+    String pct(double v) =>
+        totalMacroKcal <= 0 ? '%0' : '%${(v / totalMacroKcal * 100).round()}';
 
     return Scaffold(
       body: SafeArea(
@@ -154,12 +178,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                 children: [
                   AppBackButton(),
                   const Spacer(),
-                  Material(
-                    color: scheme.surface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(color: colors.divider),
-                    ),
+                  LiquidGlassSurface(
+                    borderRadius: 16,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(16),
                       onTap: () => setState(() => _isFavorite = !_isFavorite),
@@ -167,7 +187,9 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                         width: 48,
                         height: 48,
                         child: Icon(
-                          _isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                          _isFavorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
                           color: colors.streak,
                         ),
                       ),
@@ -198,17 +220,29 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(food.name,
-                                  style: theme.textTheme.headlineMedium?.copyWith(
-                                      fontSize: 24, color: scheme.onSurface, letterSpacing: -0.3)),
+                              Text(
+                                food.name,
+                                style: theme.textTheme.headlineMedium?.copyWith(
+                                  fontSize: 24,
+                                  color: scheme.onSurface,
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  Icon(Icons.check_circle_rounded, size: 16, color: scheme.primary),
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    size: 16,
+                                    color: scheme.primary,
+                                  ),
                                   const SizedBox(width: 6),
                                   Flexible(
-                                    child: Text('Doğrulanmış · ${food.brand}',
-                                        style: theme.textTheme.bodyMedium?.copyWith(fontSize: 14)),
+                                    child: Text(
+                                      'Doğrulanmış · ${food.brand}',
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(fontSize: 14),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -222,41 +256,45 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Porsiyon',
-                            style:
-                                theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800, fontSize: 14, color: scheme.onSurface)),
-                        Container(
-                          padding: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                            color: scheme.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: colors.divider),
+                        Text(
+                          'Porsiyon',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            color: scheme.onSurface,
                           ),
-                          child: Row(
-                            children: [
-                              _StepperButton(
-                                icon: Icons.remove_rounded,
-                                bg: colors.trackBackground,
-                                fg: scheme.onSurface,
-                                onTap: _dec,
-                              ),
-                              SizedBox(
-                                width: 56,
-                                child: Center(
-                                  child: Text(
-                                    _fmtAmount(_amount),
-                                    style: const TextStyle(
-                                        fontSize: 20, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()]),
+                        ),
+                        LiquidGlassSurface(
+                          borderRadius: 24,
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            child: Row(
+                              children: [
+                                _StepperButton(
+                                  icon: Icons.remove_rounded,
+                                  onTap: _dec,
+                                ),
+                                SizedBox(
+                                  width: 56,
+                                  child: Center(
+                                    child: Text(
+                                      _fmtAmount(_amount),
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w800,
+                                        fontFeatures: [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              _StepperButton(
-                                icon: Icons.add_rounded,
-                                bg: scheme.primary,
-                                fg: scheme.onPrimary,
-                                onTap: _inc,
-                              ),
-                            ],
+                                _StepperButton(
+                                  icon: Icons.add_rounded,
+                                  onTap: _inc,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -291,7 +329,10 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                                     Text(
                                       'Toplam · ${_fmtAmount(_amount)} × ${food.servingLabel}',
                                       style: theme.textTheme.bodySmall
-                                          ?.copyWith(fontWeight: FontWeight.w800, fontSize: 12),
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 12,
+                                          ),
                                     ),
                                     Text.rich(
                                       TextSpan(
@@ -306,7 +347,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                                         children: [
                                           TextSpan(
                                             text: ' kcal',
-                                            style: theme.textTheme.bodyMedium?.copyWith(fontSize: 16),
+                                            style: theme.textTheme.bodyMedium
+                                                ?.copyWith(fontSize: 16),
                                           ),
                                         ],
                                       ),
@@ -352,22 +394,31 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                     ),
                     const SizedBox(height: 20),
                     // Öğün (meal) selector.
-                    Text('Öğün',
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(fontWeight: FontWeight.w800, fontSize: 14, color: scheme.onSurface)),
+                    Text(
+                      'Öğün',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                        color: scheme.onSurface,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     Row(
                       children: _mealOrder
-                          .map((id) => Expanded(
-                                child: Padding(
-                                  padding: EdgeInsets.only(right: id == _mealOrder.last ? 0 : 8),
-                                  child: _MealChip(
-                                    label: _mealLabels[id]!,
-                                    selected: _meal == id,
-                                    onTap: () => setState(() => _meal = id),
-                                  ),
+                          .map(
+                            (id) => Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  right: id == _mealOrder.last ? 0 : 8,
                                 ),
-                              ))
+                                child: _MealChip(
+                                  label: _mealLabels[id]!,
+                                  selected: _meal == id,
+                                  onTap: () => setState(() => _meal = id),
+                                ),
+                              ),
+                            ),
+                          )
                           .toList(),
                     ),
                     const SizedBox(height: 16),
@@ -384,11 +435,16 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
               child: ElevatedButton.icon(
                 onPressed: editing == null ? _add : () => _save(editing),
                 icon: Icon(
-                    editing == null ? Icons.add_rounded : Icons.check_rounded),
-                label: Text(editing == null
-                    ? '${_mealCtas[_meal]} · $kcal kcal'
-                    : 'Kaydet · $kcal kcal'),
-                style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  editing == null ? Icons.add_rounded : Icons.check_rounded,
+                ),
+                label: Text(
+                  editing == null
+                      ? '${_mealCtas[_meal]} · $kcal kcal'
+                      : 'Kaydet · $kcal kcal',
+                ),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                ),
               ),
             ),
           ],
@@ -399,29 +455,37 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
 }
 
 class _StepperButton extends StatelessWidget {
-  const _StepperButton({required this.icon, required this.bg, required this.fg, required this.onTap});
+  const _StepperButton({required this.icon, required this.onTap});
 
   final IconData icon;
-  final Color bg;
-  final Color fg;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(14),
+    return LiquidGlassSurface(
+      borderRadius: 14,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
-        child: SizedBox(width: 48, height: 48, child: Icon(icon, color: fg)),
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Icon(
+            icon,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
       ),
     );
   }
 }
 
 class _MealChip extends StatelessWidget {
-  const _MealChip({required this.label, required this.selected, required this.onTap});
+  const _MealChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -431,9 +495,10 @@ class _MealChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.dengeColors;
-    return Material(
-      color: selected ? scheme.primaryContainer : scheme.surface,
-      borderRadius: BorderRadius.circular(12),
+    return LiquidGlassSurface(
+      borderRadius: 12,
+      tint: selected ? Theme.of(context).colorScheme.primary : null,
+      droplet: selected,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
@@ -442,7 +507,10 @@ class _MealChip extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: selected ? scheme.primary : colors.divider, width: 1.5),
+            border: Border.all(
+              color: selected ? scheme.primary : colors.divider,
+              width: 1.5,
+            ),
           ),
           child: Text(
             label,
@@ -459,7 +527,12 @@ class _MealChip extends StatelessWidget {
 }
 
 class _MacroStat extends StatelessWidget {
-  const _MacroStat({required this.color, required this.label, required this.grams, required this.percent});
+  const _MacroStat({
+    required this.color,
+    required this.label,
+    required this.grams,
+    required this.percent,
+  });
 
   final Color color;
   final String label;
@@ -474,12 +547,21 @@ class _MacroStat extends StatelessWidget {
       children: [
         Row(
           children: [
-            Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(label,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800, fontSize: 12)),
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
+              ),
             ),
           ],
         ),
@@ -487,13 +569,26 @@ class _MacroStat extends StatelessWidget {
         Text.rich(
           TextSpan(
             text: grams,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: theme.colorScheme.onSurface),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: theme.colorScheme.onSurface,
+            ),
             children: [
-              TextSpan(text: ' g', style: theme.textTheme.bodySmall?.copyWith(fontSize: 12)),
+              TextSpan(
+                text: ' g',
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
+              ),
             ],
           ),
         ),
-        Text(percent, style: theme.textTheme.bodySmall?.copyWith(fontSize: 12, fontWeight: FontWeight.w700)),
+        Text(
+          percent,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ],
     );
   }
@@ -535,7 +630,11 @@ class _MacroRing extends StatelessWidget {
 }
 
 class _MacroRingPainter extends CustomPainter {
-  _MacroRingPainter({required this.segments, required this.colors, required this.trackColor});
+  _MacroRingPainter({
+    required this.segments,
+    required this.colors,
+    required this.trackColor,
+  });
 
   final List<double> segments;
   final List<Color> colors;
@@ -576,6 +675,7 @@ class _MacroRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _MacroRingPainter oldDelegate) {
-    return oldDelegate.segments.join() != segments.join() || oldDelegate.trackColor != trackColor;
+    return oldDelegate.segments.join() != segments.join() ||
+        oldDelegate.trackColor != trackColor;
   }
 }

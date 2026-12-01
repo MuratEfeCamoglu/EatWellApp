@@ -171,27 +171,31 @@ void main() {
     test('survives a reload and a new day starts at 0', () async {
       final db = memoryDb();
       final first = await loaded(db: db, autoDispose: false);
-      await first.setWaterGlasses(4);
-      expect(first.waterGlasses, 4);
+      expect(first.waterGoalMl, 2500);
+      await first.setWaterGlasses(11);
+      await first.setWaterGoalMl(2300);
+      expect(first.waterIntakeMl, 2750);
       first.dispose();
 
       final second = await loaded(db: db, autoDispose: false);
-      expect(second.waterGlasses, 4);
+      expect(second.waterGlasses, 11);
+      expect(second.waterGoalMl, 2300);
 
       now = DateTime(2026, 10, 8, 0, 10);
-      await second.rollOverDayIfNeeded();
-      expect(second.waterGlasses, 0);
+      await second.adjustWaterGlasses(1);
+      expect(second.waterGlasses, 1, reason: 'the new day starts at zero');
+      expect(second.waterGoalMl, 2300);
       second.dispose();
 
       now = DateTime(2026, 10, 7, 18);
       final back = await loaded(db: db);
-      expect(back.waterGlasses, 4, reason: 'the old day is untouched');
+      expect(back.waterGlasses, 11, reason: 'the old day is untouched');
     });
 
-    test('is clamped to the goal', () async {
+    test('intake uses storage limits instead of the chosen goal', () async {
       final state = await loaded(db: memoryDb());
       await state.setWaterGlasses(99);
-      expect(state.waterGlasses, 10);
+      expect(state.waterGlasses, 50);
       await state.setWaterGlasses(-3);
       expect(state.waterGlasses, 0);
     });
@@ -371,6 +375,7 @@ void main() {
       final state = await loaded(db: db);
       await state.addFoodToMeal(MealType.lunch, menemen, 1);
       await state.setWaterGlasses(5);
+      await state.setWaterGoalMl(1800);
       await state.logWeight(69.5);
       await state.addCustomFood(const CustomFood(
           id: '', name: 'Börek', servingLabel: '1', kcalPerServing: 300,
@@ -396,6 +401,7 @@ void main() {
       expect(state.todayEntries, isEmpty);
       expect(state.caloriesConsumedToday, 0);
       expect(state.waterGlasses, 0);
+      expect(state.waterGoalMl, 2500);
       expect(state.weightHistory, isEmpty);
       expect(state.customFoods, isEmpty);
       expect(state.streakDays, 0);

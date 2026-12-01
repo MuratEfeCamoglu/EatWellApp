@@ -4,6 +4,7 @@ import '../../data/app_state.dart';
 import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Port of project/SetupAge.dc.html — step 2/6 of the setup flow.
 ///
@@ -57,103 +58,96 @@ class _SetupAgeScreenState extends State<SetupAgeScreen> {
                     style: textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 32),
-                  Container(
-                    height: 320,
-                    decoration: BoxDecoration(
-                      color: scheme.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.07),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 16),
-                          height: 64,
-                          decoration: BoxDecoration(
-                            color: scheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(16),
+                  LiquidGlassSurface(
+                    borderRadius: 24,
+                    child: SizedBox(
+                      height: 320,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 16),
+                            height: 64,
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
                           ),
-                        ),
-                        ListWheelScrollView.useDelegate(
-                          controller: _controller,
-                          itemExtent: 64,
-                          diameterRatio: 2.2,
-                          physics: const FixedExtentScrollPhysics(),
-                          onSelectedItemChanged: (i) =>
-                              setState(() => _age = _minAge + i),
-                          childDelegate: ListWheelChildBuilderDelegate(
-                            childCount: _maxAge - _minAge + 1,
-                            builder: (context, i) {
-                              final age = _minAge + i;
-                              final diff = (age - _age).abs();
-                              if (diff == 0) {
-                                return Center(
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.baseline,
-                                    textBaseline: TextBaseline.alphabetic,
-                                    children: [
-                                      Text(
-                                        '$age',
-                                        style: TextStyle(
-                                          fontSize: 40,
-                                          fontWeight: FontWeight.w800,
-                                          color: scheme.brightness ==
-                                                  Brightness.dark
-                                              ? const Color(0xFF6FD49B)
-                                              : const Color(0xFF1D7445),
+                          ListWheelScrollView.useDelegate(
+                            controller: _controller,
+                            itemExtent: 64,
+                            diameterRatio: 2.2,
+                            physics: const FixedExtentScrollPhysics(),
+                            onSelectedItemChanged: (i) =>
+                                setState(() => _age = _minAge + i),
+                            childDelegate: ListWheelChildBuilderDelegate(
+                              childCount: _maxAge - _minAge + 1,
+                              builder: (context, i) {
+                                final age = _minAge + i;
+                                final diff = (age - _age).abs();
+                                if (diff == 0) {
+                                  return Center(
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.baseline,
+                                      textBaseline: TextBaseline.alphabetic,
+                                      children: [
+                                        Text(
+                                          '$age',
+                                          style: TextStyle(
+                                            fontSize: 40,
+                                            fontWeight: FontWeight.w800,
+                                            color:
+                                                scheme.brightness ==
+                                                    Brightness.dark
+                                                ? const Color(0xFF6FD49B)
+                                                : const Color(0xFF1D7445),
+                                          ),
                                         ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'yaş',
+                                          style: textTheme.bodyMedium?.copyWith(
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }
+                                final opacity = diff == 1
+                                    ? 0.5
+                                    : diff == 2
+                                    ? 0.25
+                                    : 0.12;
+                                final fontSize = diff == 1 ? 24.0 : 20.0;
+                                return Center(
+                                  child: Opacity(
+                                    opacity: opacity,
+                                    child: Text(
+                                      '$age',
+                                      style: TextStyle(
+                                        fontSize: fontSize,
+                                        fontWeight: FontWeight.w800,
+                                        color: scheme.onSurface,
                                       ),
-                                      const SizedBox(width: 8),
-                                      Text('yaş',
-                                          style: textTheme.bodyMedium
-                                              ?.copyWith(fontSize: 16)),
-                                    ],
-                                  ),
-                                );
-                              }
-                              final opacity = diff == 1
-                                  ? 0.5
-                                  : diff == 2
-                                      ? 0.25
-                                      : 0.12;
-                              final fontSize = diff == 1 ? 24.0 : 20.0;
-                              return Center(
-                                child: Opacity(
-                                  opacity: opacity,
-                                  child: Text(
-                                    '$age',
-                                    style: TextStyle(
-                                      fontSize: fontSize,
-                                      fontWeight: FontWeight.w800,
-                                      color: scheme.onSurface,
                                     ),
                                   ),
-                                ),
-                              );
-                            },
+                                );
+                              },
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
                   Center(
-                    child: Text('Kaydırarak yaşını seç',
-                        style: textTheme.bodyMedium),
+                    child: Text(
+                      'Kaydırarak yaşını seç',
+                      style: textTheme.bodyMedium,
+                    ),
                   ),
                 ],
               ),
@@ -185,10 +179,7 @@ class _SetupAgeScreenState extends State<SetupAgeScreen> {
 /// each setup screen file rather than extracted to a shared widget, since
 /// each of these screens is edited independently.
 class _SetupProgressHeader extends StatelessWidget {
-  const _SetupProgressHeader({
-    required this.step,
-    required this.label,
-  });
+  const _SetupProgressHeader({required this.step, required this.label});
 
   static const totalSteps = 6;
 
@@ -212,12 +203,18 @@ class _SetupProgressHeader extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Adım $step / $totalSteps',
-                      style: textTheme.bodySmall
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                  Text(label,
-                      style: textTheme.bodySmall
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(
+                    'Adım $step / $totalSteps',
+                    style: textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    label,
+                    style: textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -226,7 +223,9 @@ class _SetupProgressHeader extends StatelessWidget {
                   final filled = i < step;
                   return Expanded(
                     child: Container(
-                      margin: EdgeInsets.only(right: i == totalSteps - 1 ? 0 : 4),
+                      margin: EdgeInsets.only(
+                        right: i == totalSteps - 1 ? 0 : 4,
+                      ),
                       height: 6,
                       decoration: BoxDecoration(
                         color: filled ? scheme.primary : colors.trackBackground,

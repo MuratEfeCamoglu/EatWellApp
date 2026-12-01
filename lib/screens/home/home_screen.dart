@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
-import '../../data/mock_data.dart';
 import '../../data/models.dart';
 import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/section_card.dart';
-import '../../widgets/water_animations.dart';
+import '../../widgets/liquid_glass_surface.dart';
+import 'water_tracker_card.dart';
 
 /// Ports project/Home.dc.html (light) and project/Home-dark.dc.html (dark)
 /// from the design canvas: greeting header with streak pill + avatar,
@@ -67,25 +65,6 @@ class _HomeScreenState extends State<HomeScreen> {
     MealType.snack: Icons.cookie_rounded,
   };
 
-  /// Recreates the design's `pick` logic: tapping glass [index] (0-based)
-  /// fills up to and including it if it wasn't full yet, or empties back to
-  /// it if it (and everything after it) was already full.
-  Future<void> _pickGlass(int index, int current) async {
-    final state = context.read<AppState>();
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await state.setWaterGlasses(index < current ? index : index + 1);
-    } catch (_) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Su kaydı kaydedilemedi, lütfen tekrar dene.'),
-          ),
-        );
-    }
-  }
-
   static String _thousands(int n) {
     final s = n.toString();
     final buf = StringBuffer();
@@ -94,13 +73,6 @@ class _HomeScreenState extends State<HomeScreen> {
       buf.write(s[i]);
     }
     return buf.toString();
-  }
-
-  static String _litresLabel(int glasses) {
-    final value = glasses * 0.25;
-    var s = value.toStringAsFixed(2);
-    if (s.endsWith('0')) s = s.substring(0, s.length - 1);
-    return s.replaceAll('.', ',');
   }
 
   @override
@@ -116,6 +88,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ? ''
         : state.user.name.split(' ').first;
     final greeting = firstName.isEmpty ? 'Günaydın' : 'Günaydın, $firstName';
+    final reduceMotion =
+        state.reduceMotion || MediaQuery.disableAnimationsOf(context);
+    final glassDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 160);
 
     return Scaffold(
       body: SafeArea(
@@ -141,50 +118,68 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(24),
-                      onTap: widget.onOpenProgress,
-                      child: Container(
-                        height: 48,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        decoration: BoxDecoration(
-                          color: colors.streakContainer,
+                    LiquidGlassSurface(
+                      duration: glassDuration,
+                      pressScale: reduceMotion ? 1 : 0.96,
+                      child: Tooltip(
+                        message: 'İlerlemeyi aç',
+                        child: InkWell(
                           borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.local_fire_department_rounded,
-                              size: 20,
-                              color: colors.streak,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '${state.streakDays}',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: colors.streakOnContainer,
+                          onTap: widget.onOpenProgress,
+                          child: SizedBox(
+                            height: 48,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                              child: Semantics(
+                                label: '${state.streakDays} günlük seri',
+                                excludeSemantics: true,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.local_fire_department_rounded,
+                                      size: 20,
+                                      color: colors.streak,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '${state.streakDays}',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                        color: scheme.onSurface,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
-                    InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: widget.onOpenProfile,
-                      child: CircleAvatar(
-                        radius: 24,
-                        backgroundColor: scheme.primaryContainer,
-                        child: Text(
-                          state.user.initials,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: scheme.onPrimaryContainer,
+                    LiquidGlassSurface(
+                      duration: glassDuration,
+                      pressScale: reduceMotion ? 1 : 0.96,
+                      child: Tooltip(
+                        message: 'Profil',
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: widget.onOpenProfile,
+                          child: CircleAvatar(
+                            radius: 24,
+                            backgroundColor: Colors.transparent,
+                            child: Text(
+                              state.user.initials,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.primaryText(scheme.brightness),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -196,13 +191,34 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
                 child: Column(
                   children: [
-                    SectionCard(child: _buildCalorieCard(context, state)),
+                    LiquidGlassSurface(
+                      duration: glassDuration,
+                      borderRadius: 24,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: _buildCalorieCard(context, state, glassDuration),
+                      ),
+                    ),
                     const SizedBox(height: 16),
-                    SectionCard(child: _buildWaterCard(context, state)),
+                    const WaterTrackerCard(),
                     const SizedBox(height: 16),
-                    SectionCard(child: _buildStreakCard(context, state)),
+                    LiquidGlassSurface(
+                      duration: glassDuration,
+                      borderRadius: 24,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: _buildStreakCard(context, state, glassDuration),
+                      ),
+                    ),
                     const SizedBox(height: 16),
-                    SectionCard(child: _buildMealsCard(context, state)),
+                    LiquidGlassSurface(
+                      duration: glassDuration,
+                      borderRadius: 24,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: _buildMealsCard(context, state, glassDuration),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -213,7 +229,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildCalorieCard(BuildContext context, AppState state) {
+  Widget _buildCalorieCard(
+    BuildContext context,
+    AppState state,
+    Duration glassDuration,
+  ) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = context.dengeColors;
@@ -234,18 +254,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: theme.textTheme.titleMedium,
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                'Hedef ${_thousands(goal)} kcal',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onPrimaryContainer,
+            LiquidGlassSurface(
+              duration: glassDuration,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Text(
+                  'Hedef ${_thousands(goal)} kcal',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.primaryText(scheme.brightness),
+                  ),
                 ),
               ),
             ),
@@ -367,111 +389,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildWaterCard(BuildContext context, AppState state) {
-    final theme = Theme.of(context);
-    final colors = context.dengeColors;
-    final waterGlasses = state.waterGlasses;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: colors.waterContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.water_drop_rounded,
-                color: colors.water,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('Su', style: theme.textTheme.titleMedium),
-                  Text(
-                    'Bardağa dokunarak ekle · 250 ml',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween(
-                    begin: const Offset(0, 0.3),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              ),
-              child: RichText(
-                key: ValueKey(waterGlasses),
-                text: TextSpan(
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: theme.textTheme.bodyLarge?.color,
-                  ),
-                  children: [
-                    TextSpan(text: _litresLabel(waterGlasses)),
-                    TextSpan(
-                      text: ' / ${_litresLabel(MockData.waterGlassesGoal)} L',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        WaterWaveBar(
-          progress: waterGlasses / MockData.waterGlassesGoal,
-          label: '%${(waterGlasses * 100 / MockData.waterGlassesGoal).round()}',
-        ),
-        const SizedBox(height: 8),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: MockData.waterGlassesGoal,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 5,
-            mainAxisSpacing: 4,
-            crossAxisSpacing: 4,
-            childAspectRatio: 1,
-          ),
-          itemBuilder: (context, i) {
-            final full = i < waterGlasses;
-            final next = i == waterGlasses;
-            return WaterGlass(
-              full: full,
-              next: next,
-              onTap: () {
-                HapticFeedback.lightImpact();
-                _pickGlass(i, waterGlasses);
-              },
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStreakCard(BuildContext context, AppState state) {
+  Widget _buildStreakCard(
+    BuildContext context,
+    AppState state,
+    Duration glassDuration,
+  ) {
     final theme = Theme.of(context);
     final colors = context.dengeColors;
     const dayInitials = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P'];
@@ -483,17 +405,15 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         Row(
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: colors.streakContainer,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(
-                Icons.local_fire_department_rounded,
-                color: colors.streak,
-                size: 26,
+            LiquidGlassSurface(
+              duration: glassDuration,
+              child: SizedBox.square(
+                dimension: 48,
+                child: Icon(
+                  Icons.local_fire_department_rounded,
+                  color: colors.streak,
+                  size: 26,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -516,80 +436,98 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(7, (i) {
-            final day = DateTime(monday.year, monday.month, monday.day + i);
-            final logged = state.hasFoodLogOn(day);
-            final isToday =
-                day.year == now.year &&
-                day.month == now.month &&
-                day.day == now.day;
-            return Semantics(
-              label:
-                  '${day.day} ${_monthNames[day.month - 1]}: '
-                  '${logged
-                      ? 'kayıt var'
-                      : isToday
-                      ? 'bugün, kayıt yok'
-                      : 'kayıt yok'}',
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    dayInitials[i],
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+        LiquidGlassSurface(
+          duration: glassDuration,
+          borderRadius: 20,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+            child: Row(
+              children: List.generate(7, (i) {
+                final day = DateTime(monday.year, monday.month, monday.day + i);
+                final logged = state.hasFoodLogOn(day);
+                final isToday =
+                    day.year == now.year &&
+                    day.month == now.month &&
+                    day.day == now.day;
+                return Expanded(
+                  child: Semantics(
+                    label:
+                        '${day.day} ${_monthNames[day.month - 1]}: '
+                        '${logged
+                            ? 'kayıt var'
+                            : isToday
+                            ? 'bugün, kayıt yok'
+                            : 'kayıt yok'}',
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          dayInitials[i],
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: isToday
+                                ? colors.streakOnContainer
+                                : theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Container(
+                          width: 28,
+                          height: 28,
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: isToday
+                                ? Border.all(color: colors.streak, width: 1.5)
+                                : null,
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: logged
+                                  ? colors.streak
+                                  : theme.colorScheme.onSurface.withValues(
+                                      alpha: 0.10,
+                                    ),
+                              shape: BoxShape.circle,
+                              border: logged
+                                  ? null
+                                  : Border.all(
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.18),
+                                    ),
+                            ),
+                            child: logged
+                                ? const Icon(
+                                    Icons.check_rounded,
+                                    color: Colors.white,
+                                    size: 14,
+                                  )
+                                : isToday
+                                ? Icon(
+                                    Icons.local_fire_department_rounded,
+                                    color: colors.streak,
+                                    size: 14,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  if (logged)
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: colors.streak,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 14,
-                      ),
-                    )
-                  else if (isToday)
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colors.streak, width: 2),
-                      ),
-                      child: Icon(
-                        Icons.local_fire_department_rounded,
-                        color: colors.streak,
-                        size: 14,
-                      ),
-                    )
-                  else
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: colors.trackBackground,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                ],
-              ),
-            );
-          }),
+                );
+              }),
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildMealsCard(BuildContext context, AppState state) {
+  Widget _buildMealsCard(
+    BuildContext context,
+    AppState state,
+    Duration glassDuration,
+  ) {
     final theme = Theme.of(context);
     final colors = context.dengeColors;
     final scheme = theme.colorScheme;
@@ -606,9 +544,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: theme.textTheme.titleMedium,
               ),
             ),
-            TextButton(
-              onPressed: widget.onOpenDiary,
-              child: const Text('Günlüğe git'),
+            LiquidGlassSurface(
+              duration: glassDuration,
+              pressScale: glassDuration == Duration.zero ? 1 : 0.96,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: AppTheme.primaryText(scheme.brightness),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                onPressed: widget.onOpenDiary,
+                child: const Text('Günlüğe git'),
+              ),
             ),
           ],
         ),
@@ -618,7 +564,12 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(
               border: i == 0
                   ? null
-                  : Border(top: BorderSide(color: colors.divider)),
+                  : Border(
+                      top: BorderSide(
+                        color: colors.divider.withValues(alpha: 0.55),
+                        width: 0.7,
+                      ),
+                    ),
             ),
             child: Row(
               children: [
@@ -627,15 +578,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 48,
                   decoration: BoxDecoration(
                     color: meals[i].logged
-                        ? scheme.primaryContainer
-                        : colors.trackBackground,
+                        ? scheme.primary.withValues(alpha: 0.10)
+                        : scheme.onSurface.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: meals[i].logged
+                          ? scheme.primary.withValues(alpha: 0.18)
+                          : scheme.onSurface.withValues(alpha: 0.12),
+                    ),
                   ),
                   child: Icon(
                     _mealIcons[meals[i].type],
                     color: meals[i].logged
-                        ? scheme.onPrimaryContainer
-                        : theme.textTheme.bodyMedium?.color,
+                        ? AppTheme.primaryText(scheme.brightness)
+                        : scheme.onSurfaceVariant,
                     size: 22,
                   ),
                 ),
@@ -661,7 +617,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: theme.textTheme.bodyLarge?.color,
+                        color: AppTheme.primaryText(scheme.brightness),
                       ),
                       children: [
                         TextSpan(text: '${meals[i].calories}'),
@@ -675,22 +631,22 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   )
                 else
-                  Material(
-                    color: scheme.primary,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => Navigator.of(
-                        context,
-                      ).push(AppRoutes.pushSearch(initialMeal: meals[i].type)),
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Icon(
-                          Icons.add_rounded,
-                          color: scheme.onPrimary,
-                          size: 22,
+                  LiquidGlassSurface(
+                    duration: glassDuration,
+                    pressScale: glassDuration == Duration.zero ? 1 : 0.96,
+                    child: SizedBox.square(
+                      dimension: 48,
+                      child: IconButton(
+                        tooltip: '${meals[i].title} öğününe yiyecek ekle',
+                        style: IconButton.styleFrom(
+                          foregroundColor: AppTheme.primaryText(
+                            scheme.brightness,
+                          ),
                         ),
+                        onPressed: () => Navigator.of(context).push(
+                          AppRoutes.pushSearch(initialMeal: meals[i].type),
+                        ),
+                        icon: const Icon(Icons.add_rounded, size: 22),
                       ),
                     ),
                   ),

@@ -113,6 +113,8 @@ class _DengeAppState extends State<DengeApp> with WidgetsBindingObserver {
               return MediaQuery(
                 data: mediaQuery.copyWith(
                   textScaler: TextScaler.linear(textScale.scale),
+                  disableAnimations:
+                      mediaQuery.disableAnimations || reduceMotion,
                 ),
                 child: child!,
               );

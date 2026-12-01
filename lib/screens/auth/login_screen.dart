@@ -5,6 +5,7 @@ import '../../data/app_state.dart';
 import '../../data/auth.dart';
 import '../../router.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Port of project/Login.dc.html.
 class LoginScreen extends StatefulWidget {
@@ -35,8 +36,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final next = state.setupComplete
         ? AppRoutes.main
         : state.hasConsent
-            ? AppRoutes.setupGender
-            : AppRoutes.healthConsent;
+        ? AppRoutes.setupGender
+        : AppRoutes.healthConsent;
     Navigator.of(context).pushNamedAndRemoveUntil(next, (route) => false);
   }
 
@@ -50,7 +51,9 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _busy = true);
     try {
       await state.signIn(
-          email: _emailController.text, password: _passwordController.text);
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
     } on AuthFailure catch (f) {
       if (mounted) setState(() => _busy = false);
       messenger
@@ -80,7 +83,9 @@ class _LoginScreenState extends State<LoginScreen> {
               padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
               child: Row(
                 children: [
-                  AppBackButton(onPressed: () => Navigator.of(context).maybePop()),
+                  AppBackButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
                 ],
               ),
             ),
@@ -89,11 +94,17 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Tekrar hoş geldin', style: textTheme.headlineLarge?.copyWith(fontSize: 28)),
+                  Text(
+                    'Tekrar hoş geldin',
+                    style: textTheme.headlineLarge?.copyWith(fontSize: 28),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Kaldığın yerden devam etmek için giriş yap.',
-                    style: textTheme.bodyMedium?.copyWith(fontSize: 16, height: 1.5),
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontSize: 16,
+                      height: 1.5,
+                    ),
                   ),
                 ],
               ),
@@ -108,40 +119,54 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Text('E-posta', style: textTheme.titleSmall),
                       const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          prefixIcon: Icon(Icons.mail_outline_rounded),
+                      LiquidGlassSurface(
+                        borderRadius: 18,
+                        child: TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            prefixIcon: Icon(Icons.mail_outline_rounded),
+                          ),
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                              ? 'E-posta gerekli'
+                              : null,
                         ),
-                        validator: (value) =>
-                            (value == null || value.trim().isEmpty) ? 'E-posta gerekli' : null,
                       ),
                       const SizedBox(height: 24),
                       Text('Şifre', style: textTheme.titleSmall),
                       const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _passwordController,
-                        obscureText: _obscurePassword,
-                        decoration: InputDecoration(
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
-                          suffixIcon: IconButton(
-                            icon: Icon(_obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined),
-                            onPressed: () =>
-                                setState(() => _obscurePassword = !_obscurePassword),
+                      LiquidGlassSurface(
+                        borderRadius: 18,
+                        child: TextFormField(
+                          controller: _passwordController,
+                          obscureText: _obscurePassword,
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
+                            ),
                           ),
+                          validator: (value) => (value == null || value.isEmpty)
+                              ? 'Şifre gerekli'
+                              : null,
                         ),
-                        validator: (value) =>
-                            (value == null || value.isEmpty) ? 'Şifre gerekli' : null,
                       ),
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           onPressed: () => Navigator.of(context).push(
-                              AppRoutes.pushForgotPassword(
-                                  initialEmail: _emailController.text.trim())),
+                            AppRoutes.pushForgotPassword(
+                              initialEmail: _emailController.text.trim(),
+                            ),
+                          ),
                           child: const Text('Şifremi unuttum'),
                         ),
                       ),
@@ -156,12 +181,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 24),
                       Row(
                         children: [
-                          Expanded(child: Divider(color: Theme.of(context).dividerColor)),
+                          Expanded(
+                            child: Divider(
+                              color: Theme.of(context).dividerColor,
+                            ),
+                          ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text('veya', style: textTheme.bodyMedium),
                           ),
-                          Expanded(child: Divider(color: Theme.of(context).dividerColor)),
+                          Expanded(
+                            child: Divider(
+                              color: Theme.of(context).dividerColor,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 24),
@@ -181,11 +214,15 @@ class _LoginScreenState extends State<LoginScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
               child: TextButton(
-                onPressed: () =>
-                    Navigator.of(context).pushReplacementNamed(AppRoutes.signUp),
+                onPressed: () => Navigator.of(
+                  context,
+                ).pushReplacementNamed(AppRoutes.signUp),
                 child: RichText(
                   text: TextSpan(
-                    style: textTheme.bodyMedium?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                     children: [
                       const TextSpan(text: 'Hesabın yok mu? '),
                       TextSpan(
@@ -217,8 +254,18 @@ class _GoogleGlyph extends StatelessWidget {
       width: 24,
       height: 24,
       alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color, width: 2)),
-      child: Text('G', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: color)),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: color, width: 2),
+      ),
+      child: Text(
+        'G',
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w800,
+          color: color,
+        ),
+      ),
     );
   }
 }

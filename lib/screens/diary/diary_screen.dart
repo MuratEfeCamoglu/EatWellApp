@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/liquid_glass_date_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
@@ -8,6 +10,7 @@ import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Ports project/Diary.dc.html (light), project/Diary-dark.dc.html (dark,
 /// via the shared theme) and project/DiaryEmpty.dc.html.
@@ -32,10 +35,28 @@ class DiaryScreen extends StatefulWidget {
 class _DiaryScreenState extends State<DiaryScreen> {
   late DateTime _selectedDate = _dateOnly(context.read<AppState>().clock());
 
-  static const _weekdayShort = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  static const _weekdayShort = [
+    'Pzt',
+    'Sal',
+    'Çar',
+    'Per',
+    'Cum',
+    'Cmt',
+    'Paz',
+  ];
   static const _monthNames = [
-    'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-    'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
+    'Ocak',
+    'Şubat',
+    'Mart',
+    'Nisan',
+    'Mayıs',
+    'Haziran',
+    'Temmuz',
+    'Ağustos',
+    'Eylül',
+    'Ekim',
+    'Kasım',
+    'Aralık',
   ];
   static const _mealIcons = {
     MealType.breakfast: Icons.free_breakfast_rounded,
@@ -83,32 +104,39 @@ class _DiaryScreenState extends State<DiaryScreen> {
       if (mounted) setState(() => _hiddenIds.remove(entry.id));
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Silinemedi, lütfen tekrar dene.')));
+        ..showSnackBar(
+          const SnackBar(content: Text('Silinemedi, lütfen tekrar dene.')),
+        );
       return;
     }
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text('${entry.foodName} silindi'),
-        duration: const Duration(seconds: 4),
-        // Auto-hide even though it has an action (Flutter keeps action
-        // SnackBars up by default).
-        persist: false,
-        action: SnackBarAction(
-          label: 'Geri al',
-          onPressed: () => _restore(entry, state, messenger),
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${entry.foodName} silindi'),
+          duration: const Duration(seconds: 4),
+          // Auto-hide even though it has an action (Flutter keeps action
+          // SnackBars up by default).
+          persist: false,
+          action: SnackBarAction(
+            label: 'Geri al',
+            onPressed: () => _restore(entry, state, messenger),
+          ),
         ),
-      ));
+      );
   }
 
-  Future<void> _restore(FoodLogEntry entry, AppState state,
-      ScaffoldMessengerState messenger) async {
+  Future<void> _restore(
+    FoodLogEntry entry,
+    AppState state,
+    ScaffoldMessengerState messenger,
+  ) async {
     try {
       await state.restoreEntry(entry.id);
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Geri alınamadı, lütfen tekrar dene.')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Geri alınamadı, lütfen tekrar dene.')),
+      );
       return;
     }
     if (mounted) setState(() => _hiddenIds.remove(entry.id));
@@ -126,23 +154,27 @@ class _DiaryScreenState extends State<DiaryScreen> {
       a.year == b.year && a.month == b.month && a.day == b.day;
 
   List<DateTime> get _weekDays {
-    final monday = _selectedDate.subtract(Duration(days: _selectedDate.weekday - 1));
+    final monday = _selectedDate.subtract(
+      Duration(days: _selectedDate.weekday - 1),
+    );
     return List.generate(7, (i) => monday.add(Duration(days: i)));
   }
 
   void _shiftWeek(int deltaDays) {
-    setState(() => _selectedDate = _selectedDate.add(Duration(days: deltaDays)));
+    setState(
+      () => _selectedDate = _selectedDate.add(Duration(days: deltaDays)),
+    );
   }
 
   Future<void> _openCalendar() async {
     final now = context.read<AppState>().clock();
-    final picked = await showDatePicker(
+    final picked = await showLiquidGlassDatePicker(
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(now.year - 1),
       lastDate: DateTime(now.year + 1),
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() => _selectedDate = _dateOnly(picked));
     }
   }
@@ -181,17 +213,20 @@ class _DiaryScreenState extends State<DiaryScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildHeader(context),
+              const SizedBox(height: 16),
               _buildWeekNav(context),
               const SizedBox(height: 8),
               _buildDayStrip(context),
               const SizedBox(height: 16),
               if (isToday)
-                dayContent(_hiddenIds.isEmpty
-                    ? state.todaySummary
-                    : DailySummary.fromEntries([
-                        for (final e in state.todayEntries)
-                          if (!_hiddenIds.contains(e.id)) e,
-                      ]))
+                dayContent(
+                  _hiddenIds.isEmpty
+                      ? state.todaySummary
+                      : DailySummary.fromEntries([
+                          for (final e in state.todayEntries)
+                            if (!_hiddenIds.contains(e.id)) e,
+                        ]),
+                )
               else
                 StreamBuilder<List<FoodLogEntry>>(
                   stream: _entriesFor(state, _selectedDate),
@@ -203,10 +238,12 @@ class _DiaryScreenState extends State<DiaryScreen> {
                         child: Center(child: CircularProgressIndicator()),
                       );
                     }
-                    return dayContent(DailySummary.fromEntries([
-                      for (final e in entries)
-                        if (!_hiddenIds.contains(e.id)) e,
-                    ]));
+                    return dayContent(
+                      DailySummary.fromEntries([
+                        for (final e in entries)
+                          if (!_hiddenIds.contains(e.id)) e,
+                      ]),
+                    );
                   },
                 ),
             ],
@@ -218,26 +255,27 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
   Widget _buildHeader(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = context.dengeColors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
       child: Row(
         children: [
           Expanded(child: Text('Günlük', style: theme.textTheme.headlineLarge)),
-          Material(
-            color: theme.colorScheme.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: colors.divider),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: _openCalendar,
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: Icon(Icons.calendar_today_rounded,
-                    size: 20, color: theme.textTheme.bodyLarge?.color),
+          Tooltip(
+            message: 'Tarih seç',
+            child: LiquidGlassSurface(
+              pressScale: 0.96,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: _openCalendar,
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Icon(
+                    Icons.calendar_today_rounded,
+                    size: 20,
+                    color: theme.textTheme.bodyLarge?.color,
+                  ),
+                ),
               ),
             ),
           ),
@@ -248,22 +286,27 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
   Widget _buildWeekNav(BuildContext context) {
     final theme = Theme.of(context);
-    final label = '${_monthNames[_selectedDate.month - 1]} ${_selectedDate.year}';
+    final label =
+        '${_monthNames[_selectedDate.month - 1]} ${_selectedDate.year}';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(
-            onPressed: () => _shiftWeek(-7),
-            icon: const Icon(Icons.chevron_left_rounded),
-            tooltip: 'Önceki hafta',
+          LiquidGlassSurface(
+            child: IconButton(
+              onPressed: () => _shiftWeek(-7),
+              icon: const Icon(Icons.chevron_left_rounded),
+              tooltip: 'Önceki hafta',
+            ),
           ),
           Text(label, style: theme.textTheme.titleMedium),
-          IconButton(
-            onPressed: () => _shiftWeek(7),
-            icon: const Icon(Icons.chevron_right_rounded),
-            tooltip: 'Sonraki hafta',
+          LiquidGlassSurface(
+            child: IconButton(
+              onPressed: () => _shiftWeek(7),
+              icon: const Icon(Icons.chevron_right_rounded),
+              tooltip: 'Sonraki hafta',
+            ),
           ),
         ],
       ),
@@ -273,12 +316,11 @@ class _DiaryScreenState extends State<DiaryScreen> {
   Widget _buildDayStrip(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final colors = context.dengeColors;
     final today = _dateOnly(context.read<AppState>().clock());
     return SizedBox(
-      height: 80,
+      height: 88,
       child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
         scrollDirection: Axis.horizontal,
         itemCount: 7,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
@@ -286,50 +328,65 @@ class _DiaryScreenState extends State<DiaryScreen> {
           final day = _weekDays[i];
           final selected = _isSameDay(day, _selectedDate);
           final isToday = _isSameDay(day, today);
-          return Material(
-            color: selected ? scheme.primary : scheme.surface,
-            borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => setState(() => _selectedDate = day),
-              child: Container(
-                width: 52,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: selected ? null : Border.all(color: colors.divider),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      _weekdayShort[i],
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: selected ? Colors.white : theme.textTheme.bodyLarge?.color,
-                      ),
+          return Semantics(
+            selected: selected,
+            child: LiquidGlassSurface(
+              borderRadius: 16,
+              showShadow: false,
+              tint: selected ? Theme.of(context).colorScheme.primary : null,
+              droplet: selected,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => setState(() => _selectedDate = day),
+                child: Container(
+                  width: 52,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: MediaQuery.highContrastOf(context)
+                          ? scheme.outline
+                          : selected
+                          ? scheme.primary.withValues(alpha: 0.22)
+                          : Colors.transparent,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${day.day}',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: selected ? Colors.white : theme.textTheme.bodyLarge?.color,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _weekdayShort[i],
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: selected
+                              ? AppTheme.primaryText(theme.brightness)
+                              : scheme.onSurface,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: selected
-                            ? Colors.white
-                            : (isToday ? scheme.primary : Colors.transparent),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${day.day}',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: selected
+                              ? AppTheme.primaryText(theme.brightness)
+                              : scheme.onSurface,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: selected
+                              ? scheme.primary
+                              : (isToday ? scheme.primary : Colors.transparent),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -339,8 +396,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
     );
   }
 
-  Widget _buildFilled(BuildContext context, ThemeData theme, DengeColors colors,
-      AppState state, DailySummary summary, bool isToday) {
+  Widget _buildFilled(
+    BuildContext context,
+    ThemeData theme,
+    DengeColors colors,
+    AppState state,
+    DailySummary summary,
+    bool isToday,
+  ) {
     final goal = state.user.calorieGoal;
     final consumed = summary.kcal;
     final remaining = (goal - consumed).clamp(0, goal == 0 ? 0 : goal);
@@ -361,11 +424,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                        isToday
-                            ? 'Bugün'
-                            : '${_selectedDate.day} ${_monthNames[_selectedDate.month - 1]}',
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(fontWeight: FontWeight.w800)),
+                      isToday
+                          ? 'Bugün'
+                          : '${_selectedDate.day} ${_monthNames[_selectedDate.month - 1]}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     RichText(
                       text: TextSpan(
                         style: theme.textTheme.bodyMedium,
@@ -391,7 +456,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     value: progress,
                     minHeight: 10,
                     backgroundColor: colors.trackBackground,
-                    valueColor: AlwaysStoppedAnimation(AppTheme.ring(theme.brightness)),
+                    valueColor: AlwaysStoppedAnimation(
+                      AppTheme.ring(theme.brightness),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -400,15 +467,25 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _macroDot(colors.protein, 'P ${summary.proteinG.round()} g', theme),
-                    _macroDot(colors.carbs, 'K ${summary.carbsG.round()} g', theme),
+                    _macroDot(
+                      colors.protein,
+                      'P ${summary.proteinG.round()} g',
+                      theme,
+                    ),
+                    _macroDot(
+                      colors.carbs,
+                      'K ${summary.carbsG.round()} g',
+                      theme,
+                    ),
                     _macroDot(colors.fat, 'Y ${summary.fatG.round()} g', theme),
-                    Text('$remaining kcal kaldı',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.primaryText(theme.brightness),
-                        )),
+                    Text(
+                      '$remaining kcal kaldı',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.primaryText(theme.brightness),
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -427,7 +504,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
   /// One logged food: swipe left to delete (with undo), tap to edit its
   /// serving or meal.
   Widget _buildEntryRow(
-      BuildContext context, ThemeData theme, FoodLogEntry entry) {
+    BuildContext context,
+    ThemeData theme,
+    FoodLogEntry entry,
+  ) {
     final scheme = theme.colorScheme;
     return Dismissible(
       key: ValueKey(entry.id),
@@ -440,13 +520,15 @@ class _DiaryScreenState extends State<DiaryScreen> {
           color: scheme.errorContainer,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(Icons.delete_outline_rounded,
-            color: scheme.onErrorContainer, semanticLabel: 'Sil'),
+        child: Icon(
+          Icons.delete_outline_rounded,
+          color: scheme.onErrorContainer,
+          semanticLabel: 'Sil',
+        ),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () =>
-            Navigator.of(context).push(AppRoutes.pushEditEntry(entry)),
+        onTap: () => Navigator.of(context).push(AppRoutes.pushEditEntry(entry)),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(
@@ -455,9 +537,12 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(entry.foodName,
-                        style: theme.textTheme.bodyLarge
-                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(
+                      entry.foodName,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     Text(
                       '${_fmtAmount(entry.amount)} × ${entry.servingLabel}',
                       style: theme.textTheme.bodySmall,
@@ -466,9 +551,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              Text('${entry.kcal} kcal',
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                '${entry.kcal} kcal',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.primaryText(theme.brightness),
+                ),
+              ),
             ],
           ),
         ),
@@ -486,18 +575,24 @@ class _DiaryScreenState extends State<DiaryScreen> {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: theme.textTheme.bodyMedium?.color,
-            )),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: theme.textTheme.bodyMedium?.color,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildMealCard(BuildContext context, ThemeData theme, DengeColors colors,
-      MealSummary meal) {
+  Widget _buildMealCard(
+    BuildContext context,
+    ThemeData theme,
+    DengeColors colors,
+    MealSummary meal,
+  ) {
     final type = meal.meal;
     final title = _mealTitles[type]!;
     final goal = _mealGoals[type]!;
@@ -514,10 +609,23 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: colors.trackBackground,
+                  color: meal.entries.isEmpty
+                      ? scheme.onSurface.withValues(alpha: 0.06)
+                      : scheme.primary.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: meal.entries.isEmpty
+                        ? scheme.onSurface.withValues(alpha: 0.12)
+                        : scheme.primary.withValues(alpha: 0.18),
+                  ),
                 ),
-                child: Icon(_mealIcons[type], color: theme.textTheme.bodyLarge?.color, size: 22),
+                child: Icon(
+                  _mealIcons[type],
+                  color: meal.entries.isEmpty
+                      ? scheme.onSurfaceVariant
+                      : AppTheme.primaryText(theme.brightness),
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -544,18 +652,22 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   ],
                 ),
               ),
-              Material(
-                color: scheme.primaryContainer,
-                shape: const CircleBorder(),
+              LiquidGlassSurface(
+                borderRadius: 100,
+                tint: scheme.primary,
                 child: InkWell(
                   customBorder: const CircleBorder(),
-                  onTap: () => Navigator.of(context)
-                      .push(AppRoutes.pushSearch(initialMeal: type)),
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(AppRoutes.pushSearch(initialMeal: type)),
                   child: SizedBox(
                     width: 48,
                     height: 48,
-                    child: Icon(Icons.add_rounded,
-                        color: scheme.onPrimaryContainer, size: 22),
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: scheme.onPrimaryContainer,
+                      size: 22,
+                    ),
                   ),
                 ),
               ),
@@ -577,27 +689,31 @@ class _DiaryScreenState extends State<DiaryScreen> {
             ),
           ] else ...[
             const SizedBox(height: 16),
-            Material(
-              color: Colors.transparent,
+            LiquidGlassSurface(
+              borderRadius: 18,
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
-                onTap: () => Navigator.of(context)
-                    .push(AppRoutes.pushSearch(initialMeal: type)),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(AppRoutes.pushSearch(initialMeal: type)),
                 child: Container(
                   height: 64,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: colors.divider,
-                      width: 1.5,
+                      color: scheme.onSurface.withValues(alpha: 0.12),
+                      width: 1,
                       style: BorderStyle.solid,
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.add_rounded,
-                          size: 18, color: AppTheme.primaryText(theme.brightness)),
+                      Icon(
+                        Icons.add_rounded,
+                        size: 18,
+                        color: AppTheme.primaryText(theme.brightness),
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         '$title ekle',
@@ -626,30 +742,39 @@ class _DiaryScreenState extends State<DiaryScreen> {
       padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
       child: Column(
         children: [
-          Container(
-            width: 140,
-            height: 140,
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              shape: BoxShape.circle,
+          LiquidGlassSurface(
+            borderRadius: 1000,
+            child: SizedBox(
+              width: 140,
+              height: 140,
+              child: Icon(
+                Icons.restaurant_rounded,
+                size: 56,
+                color: scheme.onPrimaryContainer,
+              ),
             ),
-            child: Icon(Icons.restaurant_rounded,
-                size: 56, color: scheme.onPrimaryContainer),
           ),
           const SizedBox(height: 16),
-          Text('Tabağın henüz boş',
-              textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
+          Text(
+            'Tabağın henüz boş',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineMedium,
+          ),
           const SizedBox(height: 8),
           Text(
             'Bugün ne yediğini ekleyerek güne başla. İlk öğününü eklemek sadece birkaç saniye sürer.',
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(fontSize: 16, height: 1.5),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 16,
+              height: 1.5,
+            ),
           ),
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () => Navigator.of(context).pushNamed(AppRoutes.search),
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.search),
               icon: const Icon(Icons.add_rounded),
               label: const Text('İlk öğününü ekle'),
             ),
@@ -660,10 +785,30 @@ class _DiaryScreenState extends State<DiaryScreen> {
             runSpacing: 8,
             alignment: WrapAlignment.center,
             children: [
-              _quickAddChip(context, Icons.free_breakfast_rounded, 'Kahvaltı', MealType.breakfast),
-              _quickAddChip(context, Icons.wb_sunny_rounded, 'Öğle', MealType.lunch),
-              _quickAddChip(context, Icons.nightlight_rounded, 'Akşam', MealType.dinner),
-              _quickAddChip(context, Icons.cookie_rounded, 'Ara öğün', MealType.snack),
+              _quickAddChip(
+                context,
+                Icons.free_breakfast_rounded,
+                'Kahvaltı',
+                MealType.breakfast,
+              ),
+              _quickAddChip(
+                context,
+                Icons.wb_sunny_rounded,
+                'Öğle',
+                MealType.lunch,
+              ),
+              _quickAddChip(
+                context,
+                Icons.nightlight_rounded,
+                'Akşam',
+                MealType.dinner,
+              ),
+              _quickAddChip(
+                context,
+                Icons.cookie_rounded,
+                'Ara öğün',
+                MealType.snack,
+              ),
             ],
           ),
         ],
@@ -672,12 +817,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
   }
 
   Widget _quickAddChip(
-      BuildContext context, IconData icon, String label, MealType type) {
+    BuildContext context,
+    IconData icon,
+    String label,
+    MealType type,
+  ) {
     final theme = Theme.of(context);
-    final colors = context.dengeColors;
-    return Material(
-      color: theme.colorScheme.surface,
-      borderRadius: BorderRadius.circular(14),
+    return LiquidGlassSurface(
+      borderRadius: 14,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () =>
@@ -687,19 +834,27 @@ class _DiaryScreenState extends State<DiaryScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: colors.divider),
+            border: Border.all(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.12),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: AppTheme.primaryText(theme.brightness)),
+              Icon(
+                icon,
+                size: 18,
+                color: AppTheme.primaryText(theme.brightness),
+              ),
               const SizedBox(width: 6),
-              Text(label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: theme.textTheme.bodyLarge?.color,
-                  )),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: theme.textTheme.bodyLarge?.color,
+                ),
+              ),
             ],
           ),
         ),

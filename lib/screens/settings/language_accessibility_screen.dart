@@ -5,6 +5,7 @@ import '../../data/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Denge's "Dil ve erişilebilirlik" (Language & accessibility) screen,
 /// reached from Settings. Unlike the row it replaces, everything here is
@@ -55,8 +56,9 @@ class LanguageAccessibilityScreen extends StatelessWidget {
                           _LanguageOption(
                             label: 'Türkçe',
                             selected: state.locale.languageCode == 'tr',
-                            onTap: () =>
-                                context.read<AppState>().setLocale(const Locale('tr')),
+                            onTap: () => context.read<AppState>().setLocale(
+                              const Locale('tr'),
+                            ),
                           ),
                           const SizedBox(height: 8),
                           _LanguageOption(
@@ -67,8 +69,13 @@ class LanguageAccessibilityScreen extends StatelessWidget {
                             onTap: () {
                               ScaffoldMessenger.of(context)
                                 ..hideCurrentSnackBar()
-                                ..showSnackBar(const SnackBar(
-                                    content: Text('İngilizce desteği yakında ekleniyor')));
+                                ..showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'İngilizce desteği yakında ekleniyor',
+                                    ),
+                                  ),
+                                );
                             },
                           ),
                         ],
@@ -94,15 +101,18 @@ class LanguageAccessibilityScreen extends StatelessWidget {
                                 _TextScaleChip(
                                   option: option,
                                   selected: state.textScale == option,
-                                  onTap: () =>
-                                      context.read<AppState>().setTextScale(option),
+                                  onTap: () => context
+                                      .read<AppState>()
+                                      .setTextScale(option),
                                 ),
                             ],
                           ),
                           const SizedBox(height: 16),
                           Text(
                             'Örnek metin',
-                            style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w800),
+                            style: textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ],
                       ),
@@ -117,7 +127,8 @@ class LanguageAccessibilityScreen extends StatelessWidget {
                         title: 'Azaltılmış hareket',
                         subtitle: 'Sayfa geçişlerindeki animasyonu kapatır',
                         value: state.reduceMotion,
-                        onChanged: (v) => context.read<AppState>().setReduceMotion(v),
+                        onChanged: (v) =>
+                            context.read<AppState>().setReduceMotion(v),
                       ),
                     ),
                   ],
@@ -142,10 +153,10 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         text,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.2,
-            ),
+          fontSize: 14,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.2,
+        ),
       ),
     );
   }
@@ -171,9 +182,10 @@ class _LanguageOption extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.dengeColors;
     final textTheme = Theme.of(context).textTheme;
-    return Material(
-      color: selected ? scheme.primaryContainer : scheme.surface,
-      borderRadius: BorderRadius.circular(14),
+    return LiquidGlassSurface(
+      borderRadius: 14,
+      tint: selected ? Theme.of(context).colorScheme.primary : null,
+      droplet: selected,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
@@ -182,7 +194,10 @@ class _LanguageOption extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: selected ? scheme.primary : colors.divider, width: 1.5),
+            border: Border.all(
+              color: selected ? scheme.primary : colors.divider,
+              width: 1.5,
+            ),
           ),
           child: Row(
             children: [
@@ -205,9 +220,17 @@ class _LanguageOption extends StatelessWidget {
                 ),
               ),
               if (selected)
-                Icon(Icons.check_circle_rounded, color: scheme.primary, size: 22)
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: scheme.primary,
+                  size: 22,
+                )
               else if (!enabled)
-                Icon(Icons.lock_clock_rounded, color: textTheme.bodyMedium?.color, size: 20),
+                Icon(
+                  Icons.lock_clock_rounded,
+                  color: textTheme.bodyMedium?.color,
+                  size: 20,
+                ),
             ],
           ),
         ),
@@ -217,7 +240,11 @@ class _LanguageOption extends StatelessWidget {
 }
 
 class _TextScaleChip extends StatelessWidget {
-  const _TextScaleChip({required this.option, required this.selected, required this.onTap});
+  const _TextScaleChip({
+    required this.option,
+    required this.selected,
+    required this.onTap,
+  });
 
   final TextScaleOption option;
   final bool selected;
@@ -227,9 +254,10 @@ class _TextScaleChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.dengeColors;
-    return Material(
-      color: selected ? scheme.primary : scheme.surface,
-      borderRadius: BorderRadius.circular(20),
+    return LiquidGlassSurface(
+      borderRadius: 20,
+      tint: selected ? Theme.of(context).colorScheme.primary : null,
+      droplet: selected,
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
@@ -239,14 +267,17 @@ class _TextScaleChip extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected ? scheme.primary : colors.divider, width: 1.5),
+            border: Border.all(
+              color: selected ? scheme.primary : colors.divider,
+              width: 1.5,
+            ),
           ),
           child: Text(
             option.label,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: selected ? scheme.onPrimary : scheme.onSurface,
+              color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
             ),
           ),
         ),
@@ -293,7 +324,12 @@ class _SwitchRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title, style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  title,
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(subtitle, style: textTheme.bodyMedium),
               ],

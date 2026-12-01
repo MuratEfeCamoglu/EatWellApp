@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'app_back_button.dart';
+import 'liquid_glass_chip_surface.dart';
+import 'liquid_glass_surface.dart';
 
 /// Back button + centred title, the header used by the profile edit screens.
 class FormScreenHeader extends StatelessWidget {
@@ -61,15 +63,19 @@ class LabeledTextField extends StatelessWidget {
         children: [
           Text(label, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
-          TextFormField(
-            controller: controller,
-            enabled: enabled,
-            keyboardType: keyboardType,
-            textCapitalization: capitalization,
-            onChanged: onChanged,
-            decoration: InputDecoration(hintText: hint, suffixText: suffix),
-            validator:
-                validator == null ? null : (value) => validator!(value ?? ''),
+          LiquidGlassSurface(
+            borderRadius: 18,
+            child: TextFormField(
+              controller: controller,
+              enabled: enabled,
+              keyboardType: keyboardType,
+              textCapitalization: capitalization,
+              onChanged: onChanged,
+              decoration: InputDecoration(hintText: hint, suffixText: suffix),
+              validator: validator == null
+                  ? null
+                  : (value) => validator!(value ?? ''),
+            ),
           ),
         ],
       ),
@@ -110,18 +116,24 @@ class ChoiceChipGroup<T> extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final (value, text) in options)
-                ChoiceChip(
-                  label: Text(text),
+                LiquidGlassChipSurface(
                   selected: value == selected,
-                  onSelected: (_) => onSelected(value),
+                  child: ChoiceChip(
+                    label: Text(text),
+                    selected: value == selected,
+                    onSelected: (_) => onSelected(value),
+                  ),
                 ),
             ],
           ),
           if (errorText != null) ...[
             const SizedBox(height: 6),
-            Text(errorText!,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.error)),
+            Text(
+              errorText!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
           ],
         ],
       ),

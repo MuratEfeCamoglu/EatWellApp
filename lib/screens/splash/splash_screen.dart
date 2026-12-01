@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/app_state.dart';
 import '../../router.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Port of project/Main.dc.html — full-bleed green splash with the Denge
 /// leaf mark. Advances to onboarding after a short delay or on tap.
@@ -38,8 +39,9 @@ class _SplashScreenState extends State<SplashScreen> {
   void _goNext() {
     if (_navigated || !mounted) return;
     _navigated = true;
-    final next =
-        AppState.instance.setupComplete ? AppRoutes.main : AppRoutes.onboarding;
+    final next = AppState.instance.setupComplete
+        ? AppRoutes.main
+        : AppRoutes.onboarding;
     // Replace this splash route specifically, not whatever is on top: a
     // password-reset link may already have pushed the "new password"
     // screen over the splash, and it must stay in front.
@@ -80,21 +82,19 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 112,
-                      height: 112,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(32),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF062814).withValues(alpha: 0.25),
-                            blurRadius: 40,
-                            offset: const Offset(0, 16),
-                          ),
-                        ],
+                    LiquidGlassSurface(
+                      borderRadius: 32,
+                      child: SizedBox(
+                        width: 112,
+                        height: 112,
+                        child: Icon(
+                          Icons.eco_rounded,
+                          size: 64,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.white
+                              : _green,
+                        ),
                       ),
-                      child: const Icon(Icons.eco_rounded, size: 64, color: _green),
                     ),
                     const SizedBox(height: 24),
                     const Text(

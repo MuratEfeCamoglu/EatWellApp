@@ -7,8 +7,7 @@ Depo adı **EatWellApp**, Flutter paket adı `denge`, hedef platformlar Android 
 
 Bu dosya ekibe ve projeye yeni katılan bir asistana başlangıç noktası sağlar.
 Görünüm için mockuplara, uygulama davranışı için Dart koduna, tablo ve kısıtlar
-için Drift şemasına ve Supabase migration dosyalarına bak. Bu dosyadaki durum
-özeti `39c2d22` commit’i üzerinden hazırlanmıştır.
+için Drift şemasına ve Supabase migration dosyalarına bak.
 
 ## Kullanıcı akışları
 
@@ -16,12 +15,17 @@ için Drift şemasına ve Supabase migration dosyalarına bak. Bu dosyadaki duru
 | --- | --- | --- |
 | Hesap ve başlangıç | E-posta ile kayıt olur, giriş yapar veya hesapsız devam eder. Kayıtta verilen alerjen yanıtları sağlık verisi onayında özetlenir ve düzenlenebilir. Onay verilince kaydedilir. Bulut yedekleme için ayrı onay alınır. | [Hesap ve onay ekranları](lib/screens/auth/) |
 | Kişisel hedef | Yaş, boy, kilo, cinsiyet, aktivite ve kilo hedefiyle kişisel plan oluşturur. Kilo alma veya verme için hedef kilo ve haftalık tempo seçilir. Kilo korumada mevcut kilo hedef alınır. | [Kurulum ekranları](lib/screens/setup/) · [Hedef hesabı](lib/data/nutrition_targets.dart) |
-| Ana sayfa ve günlük | Günün kalori ve makro özetini görür. Öğünlere yiyecek ekler, porsiyonu düzenler, kayıt siler ve su tüketimini bardak olarak kaydeder. Haftalık seri, günlüğe veri girilen günlerden hesaplanır. | [Ana sayfa](lib/screens/home/home_screen.dart) · [Günlük](lib/screens/diary/diary_screen.dart) |
+| Ana sayfa ve günlük | Günün kalori ve makro özetini görür. Öğünlere yiyecek ekler, porsiyonu düzenler ve kayıt siler. Su kartından 250 ml’lik bardakları kaydeder ve günlük su hedefini değiştirir. Haftalık seri, günlüğe veri girilen günlerden hesaplanır. | [Ana sayfa](lib/screens/home/home_screen.dart) · [Su kartı](lib/screens/home/water_tracker_card.dart) · [Günlük](lib/screens/diary/diary_screen.dart) |
 | Yiyecek bulma | Katalogda arar, barkod okutur, fotoğraftan aday seçer ya da kendi yiyeceğini kaydeder. Porsiyon ve öğün onaylanınca günlük kaydı oluşur. | [Arama](lib/screens/search/search_screen.dart) · [Yiyecek detayları](lib/screens/food/) |
 | Tarifler ve ilerleme | Tarif bulur, favoriye alır, günlüğe ekler ve kilo geçmişini izler. Profil ekranında hedefleri ve ilerlemeyi görür. | [Tarifler](lib/screens/recipes/) · [İlerleme](lib/screens/progress/progress_screen.dart) · [Profil](lib/screens/profile/) |
 
 ### Son geliştirmeler
 
+- **Liquid Glass arayüzü** — Ana sayfadaki cam yüzeyi Günlük, İlerleme, Tarifler, Profil, Ayarlar, yiyecek ekleme ve hesap/kurulum ekranlarına taşındı. Kartlar `LiquidGlassSurface`, ortak form alanları ve tema üzerinden aynı görünümü kullanıyor. Seçili seçenekler yeşil vurgulu, porsiyonun artı ve eksi kontrolleri aynı renkte. Cam kırılması iç içe kaydırma ve ekran geçişlerinin konumunu izliyor. Cihazın ve uygulamanın azaltılmış hareket ayarı birlikte uygulanıyor.
+- **Cam pencereler ve seçiciler** — `LiquidGlassDialog` ve `showLiquidGlassBottomSheet` ortak pencere/panel yapısını sağlıyor. Silme, çıkış ve e-posta doğrulama pencereleri ile öğün seçimi, fotoğraf eşleşmeleri ve KVKK metni bu yapıyı kullanıyor. Günlükteki takvim Türkçe yerelleştirilmiş. Bildirim saati iki kaydırmalı sütunla seçiliyor. `MeasurementRulerPicker` numaralı, ortası sabit oklu ölçüm cetvelidir. Kilo panelinde 0,1 kg, boy kurulumunda 1 cm adımları kullanılır. Kilo değeri elle de girilebilir. Değişiklikler Kaydet/Tamam/Devam onayına kadar ilgili panel veya kurulum ekranında kalır.
+- **Son doğrulama** — `flutter analyze --no-pub` temiz, `flutter test --no-pub` ile 307 test geçti. Testler iptal ve kayıt davranışını, tarih sınırlarını, saat/dakika dönüşünü, ondalıklı kilo hassasiyetini ve açık/koyu temada büyük yazı yerleşimlerini kapsıyor. Android x86_64 debug APK başarıyla derlendi ve emülatöre mevcut veriler korunarak güncelleme olarak kuruldu. Kilo cetveli, Türkçe takvim, silme onayı ve tarifin öğün paneli emülatörde açıldı; denemeler kaydetmeden veya silmeden iptal edildi. Bildirimler açılmadı; saat seçicinin davranışı widget testleriyle doğrulandı. Son takvim ve seçim düğmesi düzeltmeleri kodda bulunur; bu değişikliklerden sonraki emülatör görüntüsü yeniden alınmadı.
+- **Seçenekler ve kayıt yerleşimi** — `LiquidGlassChipSurface`, hedef ve alerjen seçeneklerinde Material zemini ile cam yüzeyin iki kez çizilmesini önler. Günlükteki gün kartlarında üst üste binen gölgeler kaldırıldı. Kayıt sayfası başlık ve alt bağlantılar dahil tek parça kayar; küçük ekranda büyük yazı ve klavye açıkken erişim test edildi.
+- **Tasarım karşılaştırması** — [9 sayfalık PDF](output/pdf/Denge_Eski_Yeni_Tasarim_Karsilastirmasi.pdf), eski ve yeni koddan aynı örnek verilerle alınmış 17 karşılaştırma içerir. Son sayfada doğrudan emülatörden alınan güncel kilo ve takvim görüntüleri de bulunur. Görüntülerin kaynağı ve yeniden üretim adımları [karşılaştırma notlarında](output/design-comparison/README.md) yer alır.
 - **Kayıt ve alerjenler** — Alerjen seçimi kayıt formuna eklendi. Yanıtlar sağlık onayına aktarılıyor ve orada düzenlenebiliyor.
 - **Kilo hedefi ve plan** — Alma, verme ve koruma seçenekleri ile hedef kilo ve haftalık tempo alanları uyumlu hale getirildi. Kurulum ve profil ekranları aynı hedef kurallarını izliyor.
 - **Ana sayfa ve sekmeler** — Özet ve seri gerçek günlük kayıtlarını kullanıyor. Günlük, İlerleme ve Profil kısayolları ilgili sekmeleri açıyor. Dar ekranlarda bazı kartların yerleşimi iyileştirildi.
@@ -39,7 +43,7 @@ Bulut işlemleri senkron katmanından Supabase’e ulaşır.
 | Katman | Saklanan veri veya davranış | Kaynak |
 | --- | --- | --- |
 | Drift / SQLite | Yemek günlüğü (`food_log_entries`), su (`water_logs`), kilo (`weight_entries`), özel yiyecekler (`custom_foods`) ve senkron için ayrılmış `sync_state` tablosu. | [Tablo tanımları](lib/data/db/tables.dart) · [Şema sürümleri](drift_schemas/app_database/) |
-| SharedPreferences | Yerel profil, hedefler, alerjen yanıtları, onay kayıtları, favoriler ve cihaz tercihleri. | [AppState](lib/data/app_state.dart) |
+| SharedPreferences | Yerel profil, hedefler, alerjen yanıtları, onay kayıtları, favoriler ve cihaz tercihleri. Günlük su hedefi de burada mililitre olarak saklanır. | [AppState](lib/data/app_state.dart) |
 | Supabase | Hesap kimliği, izin verilirse `profiles` ve dört kullanıcı tablosunun bulut kopyası. Satır erişimi RLS politikaları ile kullanıcıya göre sınırlandırılır. | [Migration dosyaları](supabase/migrations/) · [RLS testleri](supabase/tests/rls_test.sql) |
 | Uygulama varlıkları | Yerleşik yiyecek kataloğu ve tarifler. Günlük toplamları, seri ve rozetler kayıtlar üzerinden hesaplanır. | [Yiyecek kataloğu](lib/data/mock_data.dart) · [Tarifler](lib/data/recipes.dart) · [Hesaplamalar](lib/data/stats/) |
 
@@ -65,7 +69,7 @@ etiket bilgilerini elle girebilir ve ürünü barkoduyla kaydedebilir.
 
 | Durum | İş | Doğrulama |
 | --- | --- | --- |
-| Kod ve test hazır | Yerel kayıt akışı, barkod sonucu ve öğün onayından sonra kayıt, bulut izni ve buluta gönderme. Buluttan profil bilgisi alınabiliyor. | `39c2d22` push’u öncesinde Flutter analizi temizdi ve 282 test geçti. Android emülatöründe barkod ekranının kamera izni ve canlı önizlemesi gözlemlendi. |
+| Kod ve test hazır | Yerel kayıt akışı, düzenlenebilir su hedefi, barkod sonucu ve öğün onayından sonra kayıt, bulut izni ve buluta gönderme. Buluttan profil bilgisi alınabiliyor. | Su hedefi değişikliğinden sonra Flutter analizi temizdi ve 284 test geçti. Android emülatörü sanal kameradan demo barkodunu okuyup yerleşik ürünü buldu. |
 | Cihazda denenecek | İnternete bağlı gerçek telefonda yerel katalogda olmayan bir paketli ürünü okutmak ve Open Food Facts’ten gelen sonucu günlüğe eklemek. | [Ayran demo barkodu](output/test/Denge_Barkod_Demo.png) yerleşik kataloğa gider. Canlı servis denemesi için başka bir ürün kullanılır. |
 | B5 — Açık | Aynı hesapla başka cihazda yemek, su, kilo ve özel yiyecek kayıtlarını buluttan geri çekmek. | Önce yemek günlüğüyle başlanabilir. İki cihazda ekleme, düzenleme ve silme eşleşmeli. Daha eski bulut kaydı yeni yerel değişikliği ezmemeli. |
 | B6 — Açık | Oturum kapatma sırasında gönderilmemiş kayıtları ele almak ve hesap silmeyi uygulamada tamamlamak. | SQL’de `delete_my_account()` var. Uygulama akışında sunucudaki silme sonucu ile yerel temizliğin sırası ve hata senaryoları doğrulanmalı. |

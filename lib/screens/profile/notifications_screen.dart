@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/liquid_glass_time_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
@@ -16,37 +18,41 @@ class NotificationsScreen extends StatelessWidget {
   Future<void> _update(BuildContext context, NotificationSettings next) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final granted =
-          await context.read<AppState>().updateNotificationSettings(next);
+      final granted = await context.read<AppState>().updateNotificationSettings(
+        next,
+      );
       if (!granted) {
         messenger
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(
-            content: Text('Bildirim izni verilmedi. Hatırlatıcıların gelmesi '
-                'için telefonunun ayarlarından Denge\'ye izin ver.'),
-            duration: Duration(seconds: 6),
-          ));
+          ..showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Bildirim izni verilmedi. Hatırlatıcıların gelmesi '
+                'için telefonunun ayarlarından Denge\'ye izin ver.',
+              ),
+              duration: Duration(seconds: 6),
+            ),
+          );
       }
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Hatırlatıcılar ayarlanamadı, lütfen tekrar dene.')));
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Hatırlatıcılar ayarlanamadı, lütfen tekrar dene.'),
+          ),
+        );
     }
   }
 
-  Future<void> _pickTime(BuildContext context, int minutes,
-      NotificationSettings Function(int) apply) async {
-    final picked = await showTimePicker(
+  Future<void> _pickTime(
+    BuildContext context,
+    int minutes,
+    NotificationSettings Function(int) apply,
+  ) async {
+    final picked = await showLiquidGlassTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-      helpText: 'Hatırlatma saati',
-      cancelText: 'Vazgeç',
-      confirmText: 'Tamam',
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
     );
     if (picked == null || !context.mounted) return;
     await _update(context, apply(picked.hour * 60 + picked.minute));
@@ -75,7 +81,8 @@ class NotificationsScreen extends StatelessWidget {
                           _SwitchTile(
                             icon: Icons.restaurant_menu_rounded,
                             title: 'Öğün hatırlatıcıları',
-                            subtitle: 'Öğün saatinde günlüğünü doldurmanı hatırlatır',
+                            subtitle:
+                                'Öğün saatinde günlüğünü doldurmanı hatırlatır',
                             value: s.mealReminders,
                             onChanged: (v) =>
                                 _update(context, s.copyWith(mealReminders: v)),
@@ -84,17 +91,17 @@ class NotificationsScreen extends StatelessWidget {
                             (
                               'Kahvaltı',
                               s.breakfastMinutes,
-                              (int m) => s.copyWith(breakfastMinutes: m)
+                              (int m) => s.copyWith(breakfastMinutes: m),
                             ),
                             (
                               'Öğle yemeği',
                               s.lunchMinutes,
-                              (int m) => s.copyWith(lunchMinutes: m)
+                              (int m) => s.copyWith(lunchMinutes: m),
                             ),
                             (
                               'Akşam yemeği',
                               s.dinnerMinutes,
-                              (int m) => s.copyWith(dinnerMinutes: m)
+                              (int m) => s.copyWith(dinnerMinutes: m),
                             ),
                           ])
                             _TimeTile(
@@ -125,10 +132,14 @@ class NotificationsScreen extends StatelessWidget {
                             padding: const EdgeInsets.only(bottom: 4),
                             child: ChoiceChipGroup<int>(
                               label: 'Hatırlatma aralığı',
-                              options: [for (final h in [1, 2, 3, 4]) (h, '$h saat')],
+                              options: [
+                                for (final h in [1, 2, 3, 4]) (h, '$h saat'),
+                              ],
                               selected: s.waterIntervalHours,
                               onSelected: (h) => _update(
-                                  context, s.copyWith(waterIntervalHours: h)),
+                                context,
+                                s.copyWith(waterIntervalHours: h),
+                              ),
                             ),
                           ),
                         ],
@@ -140,7 +151,8 @@ class NotificationsScreen extends StatelessWidget {
                       child: _SwitchTile(
                         icon: Icons.insights_rounded,
                         title: 'Haftalık özet',
-                        subtitle: 'Pazar akşamı 20:00\'de ilerlemene göz atmanı hatırlatır',
+                        subtitle:
+                            'Pazar akşamı 20:00\'de ilerlemene göz atmanı hatırlatır',
                         value: s.weeklySummary,
                         onChanged: (v) =>
                             _update(context, s.copyWith(weeklySummary: v)),
@@ -192,9 +204,12 @@ class _SwitchTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: textTheme.bodyLarge
-                          ?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(
+                    title,
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   Text(subtitle, style: textTheme.bodyMedium),
                 ],
               ),
@@ -227,15 +242,19 @@ class _TimeTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Container(
       decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: context.dengeColors.divider))),
+        border: Border(top: BorderSide(color: context.dengeColors.divider)),
+      ),
       constraints: const BoxConstraints(minHeight: 56),
       child: Row(
         children: [
           const SizedBox(width: 36),
           Expanded(
-            child: Text(label,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                    color: enabled ? null : theme.disabledColor)),
+            child: Text(
+              label,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: enabled ? null : theme.disabledColor,
+              ),
+            ),
           ),
           TextButton(
             onPressed: enabled ? onTap : null,
@@ -244,12 +263,14 @@ class _TimeTile extends StatelessWidget {
               foregroundColor: scheme.onPrimaryContainer,
               minimumSize: const Size(88, 44),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
-            child: Text(time,
-                semanticsLabel: '$label saati $time',
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            child: Text(
+              time,
+              semanticsLabel: '$label saati $time',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
           ),
         ],
       ),

@@ -4,7 +4,9 @@ import 'package:denge/data/models.dart';
 import 'package:denge/screens/home/home_screen.dart';
 import 'package:denge/screens/main_shell.dart';
 import 'package:denge/theme/app_theme.dart';
+import 'package:denge/widgets/liquid_glass_navigation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,18 +20,111 @@ void main() {
     await state.load();
   });
 
-  Future<void> pumpHome(WidgetTester tester, Widget home) async {
+  Future<void> pumpHome(
+    WidgetTester tester,
+    Widget home, {
+    double width = 360,
+    bool dark = false,
+    double textScale = 1.0,
+  }) async {
     tester.view
-      ..physicalSize = const Size(1080, 2400)
+      ..physicalSize = Size(width * 3, 2400)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: state,
-        child: MaterialApp(theme: AppTheme.light(), home: home),
+        child: MaterialApp(
+          theme: dark ? AppTheme.dark() : AppTheme.light(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+          home: home,
+          routes: {
+            '/search': (_) =>
+                const Scaffold(body: Text('Yiyecek arama ekranı')),
+          },
+        ),
       ),
     );
   }
+
+  testWidgets('the water goal accepts typed litres and 250 ml steps', (
+    tester,
+  ) async {
+    await pumpHome(tester, const HomeScreen());
+    final edit = find.byTooltip('Su hedefini düzenle');
+    await tester.ensureVisible(edit);
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
+
+    final field = find.byType(TextField);
+    final decrease = find.byTooltip('Hedefi 250 ml azalt');
+    final increase = find.byTooltip('Hedefi 250 ml artır');
+    expect(tester.getCenter(decrease).dy, tester.getCenter(field).dy);
+    expect(tester.getCenter(increase).dy, tester.getCenter(field).dy);
+    await tester.tap(increase);
+    await tester.pump();
+    expect(tester.widget<TextField>(field).controller!.text, '2,75');
+
+    await tester.enterText(field, '0');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pump();
+    expect(find.text('0,25–12,5 L arasında bir değer gir.'), findsOneWidget);
+
+    await tester.enterText(field, '1,85');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(state.waterGoalMl, 1850);
+    expect(find.text('0 / 1,85 L'), findsOneWidget);
+
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
+    await tester.enterText(field, '2.2');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(state.waterGoalMl, 2200);
+  });
+
+  testWidgets('compact water controls log past the goal at large text size', (
+    tester,
+  ) async {
+    await state.setWaterGoalMl(250);
+    await state.setWaterGlasses(1);
+    await pumpHome(
+      tester,
+      const HomeScreen(),
+      width: 320,
+      dark: true,
+      textScale: TextScaleOption.extraLarge.scale,
+    );
+    final add = find.byTooltip('Bir bardak ekle');
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(find.text('2 bardak'), findsOneWidget);
+    expect(find.text('0,5 / 0,25 L'), findsOneWidget);
+    expect(find.text('%200'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Bir bardak çıkar'));
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(state.waterGlasses, 1);
+
+    final edit = find.byTooltip('Su hedefini düzenle');
+    await tester.ensureVisible(edit);
+    await tester.tap(edit);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('Günlük su hedefi'), findsOneWidget);
+    expect(find.text('Kaydet'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('İptal'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(state.waterGoalMl, 250);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('week markers follow actual diary entries', (tester) async {
     await pumpHome(tester, const HomeScreen());
@@ -71,7 +166,9 @@ void main() {
 
     expect(
       tester
-          .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
+          .widget<LiquidGlassNavigationBar>(
+            find.byType(LiquidGlassNavigationBar),
+          )
           .currentIndex,
       1,
     );
@@ -79,24 +176,142 @@ void main() {
 
   testWidgets('avatar and streak shortcuts open their tabs', (tester) async {
     await pumpHome(tester, const MainShell());
-    await tester.tap(find.byType(CircleAvatar).first);
+    await tester.tap(find.byTooltip('Profil'));
     await tester.pump();
     expect(
       tester
-          .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
+          .widget<LiquidGlassNavigationBar>(
+            find.byType(LiquidGlassNavigationBar),
+          )
           .currentIndex,
       4,
     );
 
     await tester.tap(find.text('Ana Sayfa').last);
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.local_fire_department_rounded).first);
+    await tester.tap(find.byTooltip('İlerlemeyi aç'));
     await tester.pump();
     expect(
       tester
-          .widget<BottomNavigationBar>(find.byType(BottomNavigationBar))
+          .widget<LiquidGlassNavigationBar>(
+            find.byType(LiquidGlassNavigationBar),
+          )
           .currentIndex,
       2,
     );
+  });
+
+  testWidgets('four tabs keep the separate add button available', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final fonts = FontLoader('Nunito')
+        ..addFont(rootBundle.load('assets/fonts/Nunito-Regular.ttf'))
+        ..addFont(rootBundle.load('assets/fonts/Nunito-ExtraBold.ttf'));
+      await fonts.load();
+    });
+    await pumpHome(tester, const MainShell(), width: 430);
+    expect(
+      find.descendant(
+        of: find.byType(LiquidGlassNavigationBar),
+        matching: find.byTooltip('Profil'),
+      ),
+      findsNothing,
+    );
+
+    for (final label in ['Ana Sayfa', 'Günlük', 'İlerleme', 'Tarifler']) {
+      await tester.tap(find.byTooltip(label));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byTooltip('Yiyecek ekle'), findsOneWidget);
+      await tester.tap(find.byTooltip('Yiyecek ekle'));
+      await tester.pumpAndSettle();
+      expect(find.text('Yiyecek arama ekranı'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Yiyecek arama ekranı'))).pop();
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('glass navigation fits narrow screens and large text', (
+    tester,
+  ) async {
+    await pumpHome(
+      tester,
+      Scaffold(
+        bottomNavigationBar: LiquidGlassNavigationBar(
+          currentIndex: 0,
+          onSelect: (_) {},
+          onAddFood: () {},
+        ),
+      ),
+      width: 320,
+      dark: true,
+      textScale: TextScaleOption.extraLarge.scale,
+    );
+    for (final label in [
+      'Ana Sayfa',
+      'Günlük',
+      'İlerleme',
+      'Tarifler',
+      'Yiyecek ekle',
+    ]) {
+      expect(find.byTooltip(label), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('navigation drag follows the finger and commits only on drop', (
+    tester,
+  ) async {
+    var selected = 0;
+    final selections = <int>[];
+    await pumpHome(
+      tester,
+      StatefulBuilder(
+        builder: (context, setScreenState) => Scaffold(
+          bottomNavigationBar: LiquidGlassNavigationBar(
+            currentIndex: selected,
+            onSelect: (index) {
+              selections.add(index);
+              setScreenState(() => selected = index);
+            },
+            onAddFood: () {},
+          ),
+        ),
+      ),
+    );
+    final progress = tester.getCenter(find.byTooltip('İlerleme'));
+    final drag = await tester.startGesture(
+      tester.getCenter(find.byTooltip('Ana Sayfa')),
+    );
+    await drag.moveBy(const Offset(24, 0));
+    await tester.pump();
+    await drag.moveTo(progress);
+    await tester.pump();
+    expect(selections, isEmpty);
+    expect(
+      tester
+          .getCenter(find.byKey(const ValueKey('navigation-glass-indicator')))
+          .dx,
+      closeTo(progress.dx, 1),
+    );
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(selections, [2]);
+    expect(selected, 2);
+
+    final cancelled = await tester.startGesture(progress);
+    await cancelled.moveBy(const Offset(24, 0));
+    await cancelled.moveTo(tester.getCenter(find.byTooltip('Tarifler')));
+    await tester.pump();
+    await cancelled.cancel();
+    await tester.pumpAndSettle();
+    expect(selections, [2]);
+    expect(selected, 2);
+
+    await tester.tap(find.byTooltip('Günlük'));
+    await tester.pumpAndSettle();
+    expect(selected, 1);
+    expect(tester.takeException(), isNull);
   });
 }

@@ -5,6 +5,7 @@ import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
 import '../../widgets/weight_input_dialog.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 class _GoalOption {
   const _GoalOption(this.goal, this.title, this.subtitle, this.icon);
@@ -162,99 +163,86 @@ class _SetupGoalScreenState extends State<SetupGoalScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: scheme.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.07),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Hedef kilo',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            if (_goal == WeightGoal.maintain)
-                              Text(
-                                '${_goalWeightKg.round()} kg',
-                                style: const TextStyle(
-                                  fontSize: 20,
+                  LiquidGlassSurface(
+                    borderRadius: 24,
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Hedef kilo',
+                                style: TextStyle(
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w800,
                                 ),
-                              )
-                            else
-                              InkWell(
-                                borderRadius: BorderRadius.circular(8),
-                                onTap: _editGoalWeight,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                    vertical: 2,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '${_goalWeightKg.round()} kg',
-                                        style: const TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        Icons.edit_rounded,
-                                        size: 16,
-                                        color: scheme.primary,
-                                      ),
-                                    ],
-                                  ),
-                                ),
                               ),
-                          ],
-                        ),
-                        if (_goal != WeightGoal.maintain) ...[
-                          const SizedBox(height: 12),
-                          Text('Haftalık tempo', style: textTheme.bodyMedium),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              for (final pace in _weeklyPaceOptions) ...[
-                                Expanded(
-                                  child: _PaceChip(
-                                    label:
-                                        '${pace.toString().replaceAll('.', ',')} kg',
-                                    selected: pace == _weeklyPace,
-                                    onTap: () =>
-                                        setState(() => _weeklyPace = pace),
+                              if (_goal == WeightGoal.maintain)
+                                Text(
+                                  '${_goalWeightKg.round()} kg',
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                )
+                              else
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(8),
+                                  onTap: _editGoalWeight,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 2,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          '${_goalWeightKg.round()} kg',
+                                          style: const TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Icon(
+                                          Icons.edit_rounded,
+                                          size: 16,
+                                          color: scheme.primary,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                if (pace != _weeklyPaceOptions.last)
-                                  const SizedBox(width: 8),
-                              ],
                             ],
                           ),
+                          if (_goal != WeightGoal.maintain) ...[
+                            const SizedBox(height: 12),
+                            Text('Haftalık tempo', style: textTheme.bodyMedium),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                for (final pace in _weeklyPaceOptions) ...[
+                                  Expanded(
+                                    child: _PaceChip(
+                                      label:
+                                          '${pace.toString().replaceAll('.', ',')} kg',
+                                      selected: pace == _weeklyPace,
+                                      onTap: () =>
+                                          setState(() => _weeklyPace = pace),
+                                    ),
+                                  ),
+                                  if (pace != _weeklyPaceOptions.last)
+                                    const SizedBox(width: 8),
+                                ],
+                              ],
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ],
@@ -294,9 +282,10 @@ class _GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.dengeColors;
-    return Material(
-      color: selected ? scheme.primaryContainer : scheme.surface,
-      borderRadius: BorderRadius.circular(16),
+    return LiquidGlassSurface(
+      borderRadius: 16,
+      tint: selected ? Theme.of(context).colorScheme.primary : null,
+      droplet: selected,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
@@ -306,8 +295,10 @@ class _GoalCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? scheme.primary : colors.divider,
-              width: 2,
+              color: selected
+                  ? scheme.primary.withValues(alpha: 0.30)
+                  : scheme.onSurface.withValues(alpha: 0.12),
+              width: 1,
             ),
           ),
           child: Row(
@@ -387,10 +378,10 @@ class _PaceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final colors = context.dengeColors;
-    return Material(
-      color: selected ? scheme.primaryContainer : scheme.surface,
-      borderRadius: BorderRadius.circular(12),
+    return LiquidGlassSurface(
+      borderRadius: 12,
+      tint: selected ? Theme.of(context).colorScheme.primary : null,
+      droplet: selected,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
@@ -400,8 +391,10 @@ class _PaceChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? scheme.primary : colors.divider,
-              width: 1.5,
+              color: selected
+                  ? scheme.primary.withValues(alpha: 0.30)
+                  : scheme.onSurface.withValues(alpha: 0.12),
+              width: 1,
             ),
           ),
           child: Text(

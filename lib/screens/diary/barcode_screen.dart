@@ -8,8 +8,10 @@ import '../../data/app_state.dart';
 import '../../data/models.dart';
 import '../../data/product_lookup.dart';
 import '../../router.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/app_back_button.dart';
 import '../search/search_screen.dart' show defaultMealForNow;
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Real camera + barcode scanning (via `mobile_scanner`). Detected codes are
 /// resolved by [lookupBarcode]: the bundled sample catalog first, then the
@@ -103,140 +105,164 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
   /// had and the meal to add it to. Open Food Facts products use 100 g;
   /// bundled and custom foods can have a different serving label.
   void _chooseAmount(FoodItem product) {
-    Navigator.of(context)
-        .pushReplacement(AppRoutes.pushFoodDetail(
-          product,
-          initialMeal: _meal,
-          source: _customFoodId == null
-              ? FoodLogSource.barcode
-              : FoodLogSource.custom,
-          sourceRef: _customFoodId ?? _scannedCode,
-        ));
+    Navigator.of(context).pushReplacement(
+      AppRoutes.pushFoodDetail(
+        product,
+        initialMeal: _meal,
+        source: _customFoodId == null
+            ? FoodLogSource.barcode
+            : FoodLogSource.custom,
+        sourceRef: _customFoodId ?? _scannedCode,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            MobileScanner(
-              controller: _controller,
-              errorBuilder: (context, error) =>
-                  _ScannerErrorView(error: error, meal: _meal),
-            ),
-
-            // Dimmed regions above/below/around the scan frame.
-            IgnorePointer(
-              child: Column(
-                children: [
-                  const Expanded(flex: 5, child: ColoredBox(color: Color(0xB30A100C))),
-                  SizedBox(
-                    height: 240,
-                    child: Row(
-                      children: [
-                        const SizedBox(width: 24, child: ColoredBox(color: Color(0xB30A100C))),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: CustomPaint(painter: _ScanFramePainter()),
-                          ),
-                        ),
-                        const SizedBox(width: 24, child: ColoredBox(color: Color(0xB30A100C))),
-                      ],
-                    ),
-                  ),
-                  const Expanded(flex: 4, child: ColoredBox(color: Color(0xB30A100C))),
-                ],
+    return Theme(
+      data: AppTheme.dark(
+        reduceMotion: MediaQuery.disableAnimationsOf(context),
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              MobileScanner(
+                controller: _controller,
+                errorBuilder: (context, error) =>
+                    _ScannerErrorView(error: error, meal: _meal),
               ),
-            ),
 
-            // Top bar.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-              child: Row(
-                children: [
-                  AppBackButton(
-                    icon: Icons.close_rounded,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  const Expanded(
-                    child: Text(
-                      'Barkod tara',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
+              // Dimmed regions above/below/around the scan frame.
+              IgnorePointer(
+                child: Column(
+                  children: [
+                    const Expanded(
+                      flex: 5,
+                      child: ColoredBox(color: Color(0xB30A100C)),
+                    ),
+                    SizedBox(
+                      height: 240,
+                      child: Row(
+                        children: [
+                          const SizedBox(
+                            width: 24,
+                            child: ColoredBox(color: Color(0xB30A100C)),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: CustomPaint(painter: _ScanFramePainter()),
+                            ),
+                          ),
+                          const SizedBox(
+                            width: 24,
+                            child: ColoredBox(color: Color(0xB30A100C)),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  ValueListenableBuilder<MobileScannerState>(
-                    valueListenable: _controller,
-                    builder: (context, state, _) {
-                      final torchOn = state.torchState == TorchState.on;
-                      return _RoundIconButton(
-                        icon: torchOn ? Icons.flash_off_rounded : Icons.flash_on_rounded,
-                        label: torchOn ? 'Flaşı kapat' : 'Flaşı aç',
-                        onTap: () => unawaited(_controller.toggleTorch()),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            // Instruction caption.
-            if (!_locked)
-              const Positioned(
-                left: 24,
-                right: 24,
-                top: 300,
-                child: Text(
-                  'Barkodu çerçevenin içine hizala',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
+                    const Expanded(
+                      flex: 4,
+                      child: ColoredBox(color: Color(0xB30A100C)),
+                    ),
+                  ],
                 ),
               ),
 
-            // Bottom "found"/"not found" sheet, once a code was scanned.
-            if (_locked)
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: 16,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  child: switch (_result) {
-                    null => _LookingUpSheet(code: _scannedCode!),
-                    ProductFound(:final food, :final imageUrl) => _ProductFoundSheet(
-                        product: food,
-                        imageUrl: imageUrl,
-                        onChooseAmount: () => _chooseAmount(food),
-                        onRescan: _rescan,
+              // Top bar.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: Row(
+                  children: [
+                    AppBackButton(
+                      icon: Icons.close_rounded,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    const Expanded(
+                      child: Text(
+                        'Barkod tara',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ProductNotFound() => _ProductNotFoundSheet(
+                    ),
+                    ValueListenableBuilder<MobileScannerState>(
+                      valueListenable: _controller,
+                      builder: (context, state, _) {
+                        final torchOn = state.torchState == TorchState.on;
+                        return _RoundIconButton(
+                          icon: torchOn
+                              ? Icons.flash_off_rounded
+                              : Icons.flash_on_rounded,
+                          label: torchOn ? 'Flaşı kapat' : 'Flaşı aç',
+                          onTap: () => unawaited(_controller.toggleTorch()),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              // Instruction caption.
+              if (!_locked)
+                const Positioned(
+                  left: 24,
+                  right: 24,
+                  top: 300,
+                  child: Text(
+                    'Barkodu çerçevenin içine hizala',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+
+              // Bottom "found"/"not found" sheet, once a code was scanned.
+              if (_locked)
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: 16,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    child: switch (_result) {
+                      null => _LookingUpSheet(code: _scannedCode!),
+                      ProductFound(:final food, :final imageUrl) =>
+                        _ProductFoundSheet(
+                          product: food,
+                          imageUrl: imageUrl,
+                          onChooseAmount: () => _chooseAmount(food),
+                          onRescan: _rescan,
+                        ),
+                      ProductNotFound() => _ProductNotFoundSheet(
                         code: _scannedCode!,
                         onRescan: _rescan,
                         onAddOwn: () => Navigator.of(context).pushReplacement(
-                            AppRoutes.pushCustomFood(
-                                barcode: _scannedCode, initialMeal: _meal)),
+                          AppRoutes.pushCustomFood(
+                            barcode: _scannedCode,
+                            initialMeal: _meal,
+                          ),
+                        ),
                       ),
-                    ProductLookupFailed(:final message) => _LookupFailedSheet(
+                      ProductLookupFailed(:final message) => _LookupFailedSheet(
                         message: message,
                         onRetry: () => _lookup(_scannedCode!),
                         onRescan: _rescan,
                       ),
-                  },
+                    },
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -244,7 +270,11 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
 }
 
 class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, required this.label, required this.onTap});
+  const _RoundIconButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
@@ -252,16 +282,20 @@ class _RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white.withValues(alpha: 0.18),
-      shape: const CircleBorder(),
+    return LiquidGlassSurface(
+      borderRadius: 100,
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: SizedBox(
           width: 48,
           height: 48,
-          child: Icon(icon, color: Colors.white, size: 22, semanticLabel: label),
+          child: Icon(
+            icon,
+            color: Theme.of(context).colorScheme.onSurface,
+            size: 22,
+            semanticLabel: label,
+          ),
         ),
       ),
     );
@@ -278,7 +312,8 @@ class _ScannerErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isPermission = error.errorCode == MobileScannerErrorCode.permissionDenied;
+    final isPermission =
+        error.errorCode == MobileScannerErrorCode.permissionDenied;
     return ColoredBox(
       color: const Color(0xFF2B2F2C),
       child: Center(
@@ -288,7 +323,9 @@ class _ScannerErrorView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                isPermission ? Icons.no_photography_rounded : Icons.error_outline_rounded,
+                isPermission
+                    ? Icons.no_photography_rounded
+                    : Icons.error_outline_rounded,
                 color: Colors.white,
                 size: 56,
               ),
@@ -299,7 +336,10 @@ class _ScannerErrorView extends StatelessWidget {
                     : 'Kamera başlatılamadı',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -307,12 +347,16 @@ class _ScannerErrorView extends StatelessWidget {
                     ? 'Ayarlar > Uygulamalar > Denge > İzinler bölümünden kamera iznini açtıktan sonra tekrar dene.'
                     : error.errorCode.message,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 14),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.75),
+                  fontSize: 14,
+                ),
               ),
               const SizedBox(height: 24),
               OutlinedButton.icon(
-                onPressed: () => Navigator.of(context)
-                    .pushReplacement(AppRoutes.pushSearch(initialMeal: meal)),
+                onPressed: () => Navigator.of(
+                  context,
+                ).pushReplacement(AppRoutes.pushSearch(initialMeal: meal)),
                 icon: const Icon(Icons.keyboard_rounded),
                 label: const Text('Elle ara'),
                 style: OutlinedButton.styleFrom(
@@ -345,7 +389,10 @@ class _ScanFramePainter extends CustomPainter {
       final path = Path()
         ..moveTo(origin.dx, origin.dy + dy * len)
         ..lineTo(origin.dx, origin.dy + dy * r)
-        ..arcToPoint(Offset(origin.dx + dx * r, origin.dy), radius: const Radius.circular(r))
+        ..arcToPoint(
+          Offset(origin.dx + dx * r, origin.dy),
+          radius: const Radius.circular(r),
+        )
         ..lineTo(origin.dx + dx * len, origin.dy);
       canvas.drawPath(path, bracket);
     }
@@ -371,7 +418,7 @@ class _ScanFramePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// White rounded card that all bottom result sheets share.
+/// Glass result card. Product text uses the light palette for camera contrast.
 class _SheetCard extends StatelessWidget {
   const _SheetCard({required this.child});
 
@@ -379,16 +426,14 @@ class _SheetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(color: Color(0x4D000000), blurRadius: 40, offset: Offset(0, 16)),
-        ],
+    return Theme(
+      data: AppTheme.light(
+        reduceMotion: MediaQuery.disableAnimationsOf(context),
       ),
-      child: child,
+      child: LiquidGlassSurface(
+        borderRadius: 24,
+        child: Padding(padding: const EdgeInsets.all(16), child: child),
+      ),
     );
   }
 }
@@ -427,11 +472,19 @@ class _SheetHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF14201A))),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF14201A),
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(subtitle, style: const TextStyle(fontSize: 13, color: Color(0xFF55655B))),
+              Text(
+                subtitle,
+                style: const TextStyle(fontSize: 13, color: Color(0xFF55655B)),
+              ),
             ],
           ),
         ),
@@ -452,7 +505,10 @@ class _LookingUpSheet extends StatelessWidget {
         leading: const SizedBox(
           width: 24,
           height: 24,
-          child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFF1D7445)),
+          child: CircularProgressIndicator(
+            strokeWidth: 3,
+            color: Color(0xFF1D7445),
+          ),
         ),
         leadingBg: const Color(0xFFE4F3EA),
         title: 'Ürün aranıyor…',
@@ -479,7 +535,9 @@ class _ProductFoundSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     const placeholder = ColoredBox(
       color: Color(0xFFE2F1FA),
-      child: Center(child: Icon(Icons.inventory_2_rounded, color: Color(0xFF2B97D6))),
+      child: Center(
+        child: Icon(Icons.inventory_2_rounded, color: Color(0xFF2B97D6)),
+      ),
     );
     const muted = TextStyle(fontSize: 13, color: Color(0xFF55655B));
     return _SheetCard(
@@ -513,14 +571,20 @@ class _ProductFoundSheet extends StatelessWidget {
                   children: [
                     const Row(
                       children: [
-                        Icon(Icons.check_circle_rounded, size: 14, color: Color(0xFF1D7445)),
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 14,
+                          color: Color(0xFF1D7445),
+                        ),
                         SizedBox(width: 4),
-                        Text('Ürün bulundu',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1D7445),
-                            )),
+                        Text(
+                          'Ürün bulundu',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1D7445),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 2),
@@ -529,7 +593,10 @@ class _ProductFoundSheet extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF14201A)),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF14201A),
+                      ),
                     ),
                     Text(product.brand, style: muted),
                   ],
@@ -554,8 +621,11 @@ class _ProductFoundSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text('Değerler ${product.servingLabel} içindir',
-              style: muted, textAlign: TextAlign.center),
+          Text(
+            'Değerler ${product.servingLabel} içindir',
+            style: muted,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -602,10 +672,18 @@ class _Nutrient extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(value,
-              style: const TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF14201A))),
-          Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFF55655B))),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF14201A),
+            ),
+          ),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF55655B)),
+          ),
         ],
       ),
     );
@@ -631,7 +709,10 @@ class _ProductNotFoundSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _SheetHeader(
-            leading: const Icon(Icons.search_off_rounded, color: Color(0xFFB5651D)),
+            leading: const Icon(
+              Icons.search_off_rounded,
+              color: Color(0xFFB5651D),
+            ),
             leadingBg: const Color(0xFFFDEBE3),
             title: 'Ürün bulunamadı',
             subtitle: 'Barkod: $code\nBu ürün veritabanında kayıtlı değil.',
@@ -640,7 +721,9 @@ class _ProductNotFoundSheet extends StatelessWidget {
           ElevatedButton.icon(
             onPressed: onAddOwn,
             icon: const Icon(Icons.add_rounded),
-            style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+            ),
             label: const Text('Bu ürünü kendin ekle'),
           ),
           const SizedBox(height: 8),
@@ -649,7 +732,9 @@ class _ProductNotFoundSheet extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: onRescan,
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
                   child: const Text('Tekrar tara'),
                 ),
               ),
@@ -657,7 +742,9 @@ class _ProductNotFoundSheet extends StatelessWidget {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
                   child: const Text('Elle ara'),
                 ),
               ),
@@ -688,7 +775,10 @@ class _LookupFailedSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _SheetHeader(
-            leading: const Icon(Icons.wifi_off_rounded, color: Color(0xFFB5651D)),
+            leading: const Icon(
+              Icons.wifi_off_rounded,
+              color: Color(0xFFB5651D),
+            ),
             leadingBg: const Color(0xFFFDEBE3),
             title: 'Ürün bilgisi alınamadı',
             subtitle: message,
@@ -699,7 +789,9 @@ class _LookupFailedSheet extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: onRescan,
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
                   child: const Text('Tekrar tara'),
                 ),
               ),
@@ -708,7 +800,9 @@ class _LookupFailedSheet extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh_rounded),
-                  style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
                   label: const Text('Tekrar dene'),
                 ),
               ),

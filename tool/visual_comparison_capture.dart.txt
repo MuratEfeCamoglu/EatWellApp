@@ -1,0 +1,167 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:denge/data/app_state.dart';
+import 'package:denge/data/mock_data.dart';
+import 'package:denge/data/models.dart';
+import 'package:denge/screens/diary/diary_screen.dart';
+import 'package:denge/screens/food/food_detail_screen.dart';
+import 'package:denge/screens/main_shell.dart';
+import 'package:denge/screens/profile/notifications_screen.dart';
+import 'package:denge/screens/progress/progress_screen.dart';
+import 'package:denge/screens/recipes/recipe_detail_screen.dart';
+import 'package:denge/screens/search/search_screen.dart';
+import 'package:denge/screens/settings/settings_screen.dart';
+import 'package:denge/screens/auth/health_consent_screen.dart';
+import 'package:denge/screens/setup/setup_height_screen.dart';
+import 'package:denge/screens/setup/setup_weight_screen.dart';
+import 'package:denge/theme/app_theme.dart';
+import 'package:denge/widgets/weight_input_dialog.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  const after = bool.fromEnvironment('AFTER');
+  const output = String.fromEnvironment('CAPTURE_DIR');
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<void> frame(WidgetTester tester) async {
+    // The baseline has a continuously ticking water wave. A fixed frame
+    // interval is deterministic without changing that historical code.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump();
+  }
+
+  setUpAll(() async {
+    final fonts = FontLoader('Nunito');
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black']) {
+      fonts.addFont(rootBundle.load('assets/fonts/Nunito-$weight.ttf'));
+    }
+    await fonts.load();
+    final roboto = FontLoader('Roboto');
+    for (final name in ['Regular', 'Medium', 'Bold', 'Black']) {
+      final file = File('D:/flutter/flutter/bin/cache/artifacts/material_fonts/Roboto-$name.ttf');
+      if (await file.exists()) {
+        roboto.addFont(Future.value(ByteData.sublistView(await file.readAsBytes())));
+      }
+    }
+    await roboto.load();
+    const materialFont = String.fromEnvironment('MATERIAL_FONT',
+      defaultValue: 'D:/flutter/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    final iconBytes = await File(materialFont).readAsBytes();
+    await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(iconBytes)))).load();
+  });
+
+  for (final id in ['home', 'diary', 'progress', 'profile', 'recipes', 'recipe_detail',
+    'food_detail', 'settings', 'weight_dialog', 'calendar', 'time_picker',
+    'meal_sheet', 'confirm', 'privacy', 'photo_sheet', 'setup_height', 'setup_weight']) {
+    testWidgets('capture $id', (tester) async {
+      final previousShadows = debugDisableShadows;
+      debugDisableShadows = false;
+      try {
+      tester.view
+        ..physicalSize = const Size(780, 1688)
+        ..devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({
+        'setup_complete': true, 'user_name': 'Elif Yılmaz', 'user_initials': 'EY',
+        'user_email': 'elif@example.test', 'user_weight': 70.0, 'user_height': 170.0,
+        'user_goal_weight': 65.0, 'user_calorie_goal': 1850,
+        'user_protein_goal': 120, 'user_carbs_goal': 200, 'user_fat_goal': 65,
+        'reduce_motion': true,
+      });
+      final state = AppState.forTesting()..clock = () => DateTime(2026, 12, 1, 12);
+      await state.load();
+      await state.addFoodToMeal(MealType.breakfast, MockData.searchResults.first, 1);
+      await state.setWaterGlasses(2);
+      state.notificationSettings = state.notificationSettings.copyWith(mealReminders: true);
+      AppState.instance.draft = SetupDraft()..heightCm = 170..weightKg = 70..goalWeightKg = 65;
+      final recipe = MockData.recipes.firstWhere((r) => r.title == 'Menemen');
+      final food = MockData.searchResults.first;
+      final Widget screen = switch (id) {
+        'home' => const MainShell(),
+        'diary' || 'calendar' => const MainShell(initialIndex: 1),
+        'progress' || 'weight_dialog' => const MainShell(initialIndex: 2),
+        'profile' => const MainShell(initialIndex: 4),
+        'recipes' => const MainShell(initialIndex: 3),
+        'recipe_detail' || 'meal_sheet' => RecipeDetailScreen(recipe: recipe),
+        'food_detail' => FoodDetailScreen(food: food, initialMeal: MealType.breakfast),
+        'settings' || 'confirm' => const SettingsScreen(),
+        'time_picker' => const NotificationsScreen(),
+        'privacy' => const HealthConsentScreen(),
+        'setup_height' => const SetupHeightScreen(),
+        'setup_weight' => const SetupWeightScreen(),
+        'photo_sheet' => const SearchScreen(initialMeal: MealType.breakfast),
+        _ => throw StateError(id),
+      };
+      final captureKey = GlobalKey();
+      await tester.pumpWidget(RepaintBoundary(key: captureKey,
+        child: ChangeNotifierProvider.value(value: state,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(reduceMotion: true),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true, textScaler: TextScaler.linear(1)),
+              child: child!,
+            ),
+            home: screen,
+          ),
+        ),
+      ));
+      await frame(tester);
+      if (id == 'weight_dialog') {
+        final context = tester.element(find.byType(ProgressScreen));
+        showWeightInputDialog(context, title: 'Kilonu güncelle', initialKg: 70);
+      } else if (id == 'calendar') {
+        await tester.tap(find.byIcon(Icons.calendar_today_rounded));
+      } else if (id == 'time_picker') {
+        await tester.tap(find.text('08:30'));
+      } else if (id == 'meal_sheet') {
+        await tester.tap(find.textContaining('Günlüğe ekle'));
+      } else if (id == 'confirm') {
+        await tester.ensureVisible(find.text('Tüm verilerimi sil'));
+        await tester.tap(find.text('Tüm verilerimi sil'));
+      } else if (id == 'privacy') {
+        await tester.ensureVisible(find.text('Aydınlatma metnini oku'));
+        await tester.tap(find.text('Aydınlatma metnini oku'));
+      } else if (id == 'photo_sheet') {
+        showPhotoMatchesForComparison(tester.element(find.byType(SearchScreen)));
+      }
+      await frame(tester);
+      await tester.runAsync(() async { await Future<void>.delayed(const Duration(milliseconds: 180)); });
+      await frame(tester);
+      final boundary = captureKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      // Match Android's default font for spans without an explicit family.
+      // Explicit Nunito and icon families remain unchanged. The test engine's
+      // otherwise implicit block font is not part of the application's UI.
+      void androidFontFallback(RenderObject object) {
+        if (object is RenderParagraph) {
+          object.text = TextSpan(style: const TextStyle(fontFamily: 'Roboto'),
+            children: [object.text]);
+        }
+        object.visitChildren(androidFontFallback);
+      }
+      androidFontFallback(boundary);
+      await tester.pump();
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 2);
+        final png = await image.toByteData(format: ui.ImageByteFormat.png);
+        await Directory(output).create(recursive: true);
+        await File('$output/$id.png').writeAsBytes(png!.buffer.asUint8List());
+        image.dispose();
+      });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await frame(tester);
+      state.dispose();
+      expect(tester.takeException(), isNull, reason: '$id, after=$after');
+      } finally {
+        debugDisableShadows = previousShadows;
+      }
+    });
+  }
+}

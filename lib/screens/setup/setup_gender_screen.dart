@@ -5,6 +5,7 @@ import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Port of project/SetupGender.dc.html — step 1/6 of the setup flow.
 class SetupGenderScreen extends StatefulWidget {
@@ -66,27 +67,27 @@ class _SetupGenderScreenState extends State<SetupGenderScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: scheme.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: context.dengeColors.divider),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.shield_rounded,
+                  LiquidGlassSurface(
+                    borderRadius: 24,
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.shield_rounded,
                             size: 20,
-                            color: AppTheme.primaryText(scheme.brightness)),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Bu bilgi yalnızca bazal metabolizma hızını hesaplamak için kullanılır ve kimseyle paylaşılmaz.',
-                            style: textTheme.bodyMedium,
+                            color: AppTheme.primaryText(scheme.brightness),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Bu bilgi yalnızca bazal metabolizma hızını hesaplamak için kullanılır ve kimseyle paylaşılmaz.',
+                              style: textTheme.bodyMedium,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -131,9 +132,10 @@ class _GenderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.dengeColors;
-    return Material(
-      color: selected ? scheme.primaryContainer : scheme.surface,
-      borderRadius: BorderRadius.circular(16),
+    return LiquidGlassSurface(
+      borderRadius: 16,
+      tint: selected ? Theme.of(context).colorScheme.primary : null,
+      droplet: selected,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
@@ -142,8 +144,10 @@ class _GenderCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? scheme.primary : colors.divider,
-              width: 2,
+              color: selected
+                  ? scheme.primary.withValues(alpha: 0.30)
+                  : scheme.onSurface.withValues(alpha: 0.12),
+              width: 1,
             ),
           ),
           child: Stack(
@@ -159,8 +163,11 @@ class _GenderCard extends StatelessWidget {
                       color: scheme.primary,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.check_rounded,
-                        size: 16, color: Colors.white),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      size: 16,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               Center(
@@ -171,7 +178,9 @@ class _GenderCard extends StatelessWidget {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: selected ? scheme.primary : colors.trackBackground,
+                        color: selected
+                            ? scheme.primary
+                            : colors.trackBackground,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -184,7 +193,9 @@ class _GenderCard extends StatelessWidget {
                     Text(
                       label,
                       style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.w800),
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ],
                 ),
@@ -202,10 +213,7 @@ class _GenderCard extends StatelessWidget {
 /// each setup screen file rather than extracted to a shared widget, since
 /// each of these screens is edited independently.
 class _SetupProgressHeader extends StatelessWidget {
-  const _SetupProgressHeader({
-    required this.step,
-    required this.label,
-  });
+  const _SetupProgressHeader({required this.step, required this.label});
 
   static const totalSteps = 6;
 
@@ -229,12 +237,18 @@ class _SetupProgressHeader extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Adım $step / $totalSteps',
-                      style: textTheme.bodySmall
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                  Text(label,
-                      style: textTheme.bodySmall
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(
+                    'Adım $step / $totalSteps',
+                    style: textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    label,
+                    style: textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -243,7 +257,9 @@ class _SetupProgressHeader extends StatelessWidget {
                   final filled = i < step;
                   return Expanded(
                     child: Container(
-                      margin: EdgeInsets.only(right: i == totalSteps - 1 ? 0 : 4),
+                      margin: EdgeInsets.only(
+                        right: i == totalSteps - 1 ? 0 : 4,
+                      ),
                       height: 6,
                       decoration: BoxDecoration(
                         color: filled ? scheme.primary : colors.trackBackground,

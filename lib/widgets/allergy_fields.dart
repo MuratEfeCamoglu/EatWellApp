@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/health_consent.dart';
+import 'liquid_glass_chip_surface.dart';
+import 'liquid_glass_surface.dart';
 
 /// Allergy answers shared by sign-up and the consent step. The caller owns
 /// the answers; this widget never persists health data on its own.
@@ -33,37 +35,47 @@ class AllergyFields extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            FilterChip(
-              label: const Text('Alerjim yok'),
+            LiquidGlassChipSurface(
               selected: selected.isEmpty && otherController.text.trim().isEmpty,
-              onSelected: (_) {
-                otherController.clear();
-                onChanged({});
-              },
+              child: FilterChip(
+                label: const Text('Alerjim yok'),
+                selected:
+                    selected.isEmpty && otherController.text.trim().isEmpty,
+                onSelected: (_) {
+                  otherController.clear();
+                  onChanged({});
+                },
+              ),
             ),
             for (final allergen in Allergen.values)
-              FilterChip(
-                label: Text(allergen.label),
+              LiquidGlassChipSurface(
                 selected: selected.contains(allergen),
-                onSelected: (value) {
-                  final next = {...selected};
-                  value ? next.add(allergen) : next.remove(allergen);
-                  onChanged(next);
-                },
+                child: FilterChip(
+                  label: Text(allergen.label),
+                  selected: selected.contains(allergen),
+                  onSelected: (value) {
+                    final next = {...selected};
+                    value ? next.add(allergen) : next.remove(allergen);
+                    onChanged(next);
+                  },
+                ),
               ),
           ],
         ),
         const SizedBox(height: 24),
         Text('Diğer (isteğe bağlı)', style: textTheme.titleSmall),
         const SizedBox(height: 8),
-        TextField(
-          controller: otherController,
-          textCapitalization: TextCapitalization.sentences,
-          maxLength: 100,
-          onChanged: (_) => onChanged({...selected}),
-          decoration: const InputDecoration(
-            hintText: 'Örn. çilek, kivi',
-            prefixIcon: Icon(Icons.edit_note_rounded),
+        LiquidGlassSurface(
+          borderRadius: 18,
+          child: TextField(
+            controller: otherController,
+            textCapitalization: TextCapitalization.sentences,
+            maxLength: 100,
+            onChanged: (_) => onChanged({...selected}),
+            decoration: const InputDecoration(
+              hintText: 'Örn. çilek, kivi',
+              prefixIcon: Icon(Icons.edit_note_rounded),
+            ),
           ),
         ),
       ],

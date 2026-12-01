@@ -2,14 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
-import '../../data/mock_data.dart';
 import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/section_card.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 const _months = [
-  'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-  'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
+  'Ocak',
+  'Şubat',
+  'Mart',
+  'Nisan',
+  'Mayıs',
+  'Haziran',
+  'Temmuz',
+  'Ağustos',
+  'Eylül',
+  'Ekim',
+  'Kasım',
+  'Aralık',
 ];
 
 /// Denge's Profile tab (project/Profile.dc.html / Profile-dark.dc.html):
@@ -31,8 +41,9 @@ class ProfileScreen extends StatelessWidget {
     // current one; use the first real logged weight (from setup) rather
     // than a fabricated "already lost some" guess — a brand-new profile
     // should show 0% progress, not invented history.
-    final startWeight =
-        state.weightHistory.isEmpty ? user.weightKg : state.weightHistory.first.kg;
+    final startWeight = state.weightHistory.isEmpty
+        ? user.weightKg
+        : state.weightHistory.first.kg;
     final remaining = (user.weightKg - user.goalWeightKg).clamp(0, 999);
     final weightSpan = startWeight - user.goalWeightKg;
     final progress = weightSpan == 0
@@ -42,8 +53,9 @@ class ProfileScreen extends StatelessWidget {
     final weeklyPace = state.weeklyPaceKg;
     final weeksToGoal = remaining <= 0 ? 0 : (remaining / weeklyPace).ceil();
     final etaDate = DateTime.now().add(Duration(days: weeksToGoal * 7));
-    final etaLabel =
-        weeksToGoal == 0 ? null : '${etaDate.day} ${_months[etaDate.month - 1]}';
+    final etaLabel = weeksToGoal == 0
+        ? null
+        : '${etaDate.day} ${_months[etaDate.month - 1]}';
 
     // Infer the goal direction from the actual weight numbers (rather than
     // the setup wizard's transient draft, which doesn't survive an app
@@ -69,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
     final daysLogged = state.loggedDaysCount;
     final badgeFirstStep = daysLogged >= 1;
     final badgeStreak7 = state.streakDays >= 7;
-    final badgeWaterMaster = state.waterGlasses >= MockData.waterGlassesGoal;
+    final badgeWaterMaster = state.waterIntakeMl >= state.waterGoalMl;
     final badgeProteinHunter =
         user.proteinGoalG > 0 && state.proteinConsumedG >= user.proteinGoalG;
     final unlockedBadges = [
@@ -129,17 +141,19 @@ class ProfileScreen extends StatelessWidget {
                               const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       user.name,
-                                      style: textTheme.titleLarge
-                                          ?.copyWith(fontSize: 20),
+                                      style: textTheme.titleLarge?.copyWith(
+                                        fontSize: 20,
+                                      ),
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(user.email,
-                                        style: textTheme.bodyMedium),
+                                    Text(
+                                      user.email,
+                                      style: textTheme.bodyMedium,
+                                    ),
                                     const SizedBox(height: 2),
                                     if (state.memberSince != null)
                                       Text(
@@ -154,8 +168,9 @@ class ProfileScreen extends StatelessWidget {
                               _SquareIconButton(
                                 icon: Icons.edit_rounded,
                                 semanticLabel: 'Profili düzenle',
-                                onTap: () => Navigator.of(context)
-                                    .push(AppRoutes.pushPersonalInfo()),
+                                onTap: () => Navigator.of(
+                                  context,
+                                ).push(AppRoutes.pushPersonalInfo()),
                               ),
                             ],
                           ),
@@ -170,10 +185,17 @@ class ProfileScreen extends StatelessWidget {
                             child: Row(
                               children: [
                                 _StatColumn(
-                                    value: '${state.streakDays}',
-                                    label: 'gün seri'),
-                                _StatColumn(value: '$daysLogged', label: 'gün kayıt'),
-                                _StatColumn(value: '$unlockedBadges', label: 'rozet'),
+                                  value: '${state.streakDays}',
+                                  label: 'gün seri',
+                                ),
+                                _StatColumn(
+                                  value: '$daysLogged',
+                                  label: 'gün kayıt',
+                                ),
+                                _StatColumn(
+                                  value: '$unlockedBadges',
+                                  label: 'rozet',
+                                ),
                               ],
                             ),
                           ),
@@ -197,18 +219,23 @@ class ProfileScreen extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 alignment: Alignment.center,
-                                child: Icon(goalIcon,
-                                    size: 20, color: scheme.onPrimaryContainer),
+                                child: Icon(
+                                  goalIcon,
+                                  size: 20,
+                                  color: scheme.onPrimaryContainer,
+                                ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(goalTitle,
-                                        style: textTheme.titleSmall
-                                            ?.copyWith(fontSize: 16)),
+                                    Text(
+                                      goalTitle,
+                                      style: textTheme.titleSmall?.copyWith(
+                                        fontSize: 16,
+                                      ),
+                                    ),
                                     Text(
                                       '$paceLabel kcal/gün',
                                       style: textTheme.bodyMedium,
@@ -225,17 +252,25 @@ class ProfileScreen extends StatelessWidget {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              Text('${_fmt1(startWeight)} kg',
-                                  style: textTheme.bodySmall
-                                      ?.copyWith(fontSize: 14)),
+                              Text(
+                                '${_fmt1(startWeight)} kg',
+                                style: textTheme.bodySmall?.copyWith(
+                                  fontSize: 14,
+                                ),
+                              ),
                               Text(
                                 '${_fmt1(user.weightKg)} kg',
                                 style: textTheme.headlineMedium?.copyWith(
-                                    fontSize: 28, letterSpacing: -0.5),
+                                  fontSize: 28,
+                                  letterSpacing: -0.5,
+                                ),
                               ),
-                              Text('${_fmt1(user.goalWeightKg)} kg',
-                                  style: textTheme.bodySmall
-                                      ?.copyWith(fontSize: 14)),
+                              Text(
+                                '${_fmt1(user.goalWeightKg)} kg',
+                                style: textTheme.bodySmall?.copyWith(
+                                  fontSize: 14,
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 8),
@@ -245,8 +280,9 @@ class ProfileScreen extends StatelessWidget {
                               value: progress,
                               minHeight: 10,
                               backgroundColor: colors.trackBackground,
-                              valueColor:
-                                  AlwaysStoppedAnimation(scheme.primary),
+                              valueColor: AlwaysStoppedAnimation(
+                                scheme.primary,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -272,9 +308,12 @@ class ProfileScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('Rozetler',
-                                  style: textTheme.titleSmall
-                                      ?.copyWith(fontSize: 16)),
+                              Text(
+                                'Rozetler',
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontSize: 16,
+                                ),
+                              ),
                               TextButton(
                                 onPressed: () {},
                                 style: TextButton.styleFrom(
@@ -315,7 +354,9 @@ class ProfileScreen extends StatelessWidget {
                                 child: _Badge(
                                   icon: Icons.bolt_rounded,
                                   label: 'Protein avcısı',
-                                  color: badgeProteinHunter ? colors.protein : null,
+                                  color: badgeProteinHunter
+                                      ? colors.protein
+                                      : null,
                                 ),
                               ),
                             ],
@@ -333,8 +374,9 @@ class ProfileScreen extends StatelessWidget {
                           _MenuRow(
                             icon: Icons.person_outline_rounded,
                             label: 'Kişisel bilgiler',
-                            onTap: () => Navigator.of(context)
-                                .push(AppRoutes.pushPersonalInfo()),
+                            onTap: () => Navigator.of(
+                              context,
+                            ).push(AppRoutes.pushPersonalInfo()),
                           ),
                           _MenuRow(
                             icon: Icons.track_changes_rounded,
@@ -342,8 +384,9 @@ class ProfileScreen extends StatelessWidget {
                             trailingText:
                                 '${_thousands(user.calorieGoal)} kcal',
                             showTopDivider: true,
-                            onTap: () =>
-                                Navigator.of(context).push(AppRoutes.pushGoals()),
+                            onTap: () => Navigator.of(
+                              context,
+                            ).push(AppRoutes.pushGoals()),
                           ),
                           _MenuRow(
                             icon: Icons.notifications_none_rounded,
@@ -352,15 +395,17 @@ class ProfileScreen extends StatelessWidget {
                                 ? 'Açık'
                                 : 'Kapalı',
                             showTopDivider: true,
-                            onTap: () => Navigator.of(context)
-                                .push(AppRoutes.pushNotifications()),
+                            onTap: () => Navigator.of(
+                              context,
+                            ).push(AppRoutes.pushNotifications()),
                           ),
                           _MenuRow(
                             icon: Icons.tune_rounded,
                             label: 'Ayarlar',
                             showTopDivider: true,
-                            onTap: () => Navigator.of(context)
-                                .push(AppRoutes.pushSettings()),
+                            onTap: () => Navigator.of(
+                              context,
+                            ).push(AppRoutes.pushSettings()),
                           ),
                           _MenuRow(
                             icon: Icons.help_outline_rounded,
@@ -410,12 +455,8 @@ class _SquareIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: context.dengeColors.divider),
-      ),
+    return LiquidGlassSurface(
+      borderRadius: 16,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
@@ -473,9 +514,7 @@ class _Badge extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: locked ? null : color!.withValues(alpha: 0.16),
-            border: locked
-                ? Border.all(color: colors.divider, width: 2)
-                : null,
+            border: locked ? Border.all(color: colors.divider, width: 2) : null,
           ),
           alignment: Alignment.center,
           child: Icon(icon, size: locked ? 22 : 28, color: color),
@@ -517,7 +556,8 @@ class _MenuRow extends StatelessWidget {
         child: Container(
           decoration: showTopDivider
               ? BoxDecoration(
-                  border: Border(top: BorderSide(color: colors.divider)))
+                  border: Border(top: BorderSide(color: colors.divider)),
+                )
               : null,
           constraints: const BoxConstraints(minHeight: 60),
           child: Row(
@@ -534,17 +574,24 @@ class _MenuRow extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(label,
-                    style:
-                        textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
+                child: Text(
+                  label,
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
               if (trailingText != null) ...[
-                Text(trailingText!,
-                    style: textTheme.bodySmall?.copyWith(fontSize: 14)),
+                Text(
+                  trailingText!,
+                  style: textTheme.bodySmall?.copyWith(fontSize: 14),
+                ),
                 const SizedBox(width: 4),
               ],
-              Icon(Icons.chevron_right_rounded,
-                  color: Theme.of(context).textTheme.bodyMedium?.color),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+              ),
             ],
           ),
         ),

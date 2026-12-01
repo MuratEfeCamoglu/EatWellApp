@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/liquid_glass_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
@@ -8,6 +10,7 @@ import '../../data/profile_validation.dart' show validateEmail;
 import '../../router.dart';
 import '../../widgets/allergy_fields.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Port of project/SignUp.dc.html.
 class SignUpScreen extends StatefulWidget {
@@ -78,7 +81,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
     await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => LiquidGlassAlertDialog(
         icon: const Icon(Icons.mark_email_unread_rounded),
         title: const Text('E-postanı doğrula'),
         content: Text(
@@ -113,40 +116,40 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-              child: Row(
-                children: [
-                  AppBackButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Hesap oluştur',
-                    style: textTheme.headlineLarge?.copyWith(fontSize: 28),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Hedeflerine ulaşmak için ilk adımı at. Kayıt ücretsiz.',
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontSize: 16,
-                      height: 1.5,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
+                child: Row(
+                  children: [
+                    AppBackButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hesap oluştur',
+                      style: textTheme.headlineLarge?.copyWith(fontSize: 28),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Hedeflerine ulaşmak için ilk adımı at. Kayıt ücretsiz.',
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontSize: 16,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
                 padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
                 child: Form(
                   key: _formKey,
@@ -155,52 +158,61 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     children: [
                       Text('Ad Soyad', style: textTheme.titleSmall),
                       const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _nameController,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          prefixIcon: Icon(Icons.person_outline_rounded),
+                      LiquidGlassSurface(
+                        borderRadius: 18,
+                        child: TextFormField(
+                          controller: _nameController,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: const InputDecoration(
+                            prefixIcon: Icon(Icons.person_outline_rounded),
+                          ),
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                              ? 'Ad Soyad gerekli'
+                              : null,
                         ),
-                        validator: (value) =>
-                            (value == null || value.trim().isEmpty)
-                            ? 'Ad Soyad gerekli'
-                            : null,
                       ),
                       const SizedBox(height: 24),
                       Text('E-posta', style: textTheme.titleSmall),
                       const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          prefixIcon: Icon(Icons.mail_outline_rounded),
+                      LiquidGlassSurface(
+                        borderRadius: 18,
+                        child: TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            prefixIcon: Icon(Icons.mail_outline_rounded),
+                          ),
+                          validator: (value) =>
+                              (value == null || value.trim().isEmpty)
+                              ? 'E-posta gerekli'
+                              : validateEmail(value),
                         ),
-                        validator: (value) =>
-                            (value == null || value.trim().isEmpty)
-                            ? 'E-posta gerekli'
-                            : validateEmail(value),
                       ),
                       const SizedBox(height: 24),
                       Text('Şifre', style: textTheme.titleSmall),
                       const SizedBox(height: 8),
-                      TextFormField(
-                        controller: _passwordController,
-                        obscureText: _obscurePassword,
-                        decoration: InputDecoration(
-                          hintText: 'Şifreni oluştur',
-                          prefixIcon: const Icon(Icons.lock_outline_rounded),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                            ),
-                            onPressed: () => setState(
-                              () => _obscurePassword = !_obscurePassword,
+                      LiquidGlassSurface(
+                        borderRadius: 18,
+                        child: TextFormField(
+                          controller: _passwordController,
+                          obscureText: _obscurePassword,
+                          decoration: InputDecoration(
+                            hintText: 'Şifreni oluştur',
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
                             ),
                           ),
+                          validator: (value) => validatePassword(value ?? ''),
                         ),
-                        validator: (value) => validatePassword(value ?? ''),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -274,46 +286,46 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-              child: Column(
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(
-                      context,
-                    ).pushReplacementNamed(AppRoutes.login),
-                    child: RichText(
-                      text: TextSpan(
-                        style: textTheme.bodyMedium?.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        children: [
-                          const TextSpan(text: 'Zaten hesabın var mı? '),
-                          TextSpan(
-                            text: 'Giriş yap',
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontWeight: FontWeight.w800,
-                            ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                child: Column(
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.of(
+                        context,
+                      ).pushReplacementNamed(AppRoutes.login),
+                      child: RichText(
+                        text: TextSpan(
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
                           ),
-                        ],
+                          children: [
+                            const TextSpan(text: 'Zaten hesabın var mı? '),
+                            TextSpan(
+                              text: 'Giriş yap',
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    "Devam ederek Kullanım Koşulları ve Gizlilik Politikası'nı kabul etmiş olursun.",
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontSize: 12,
-                      height: 1.5,
+                    Text(
+                      "Devam ederek Kullanım Koşulları ve Gizlilik Politikası'nı kabul etmiş olursun.",
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodySmall?.copyWith(
+                        fontSize: 12,
+                        height: 1.5,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

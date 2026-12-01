@@ -40,6 +40,8 @@ void main() {
     await pumpGoal(tester);
     await tester.tap(find.byIcon(Icons.edit_rounded));
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Kiloyu elle gir'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '60');
     await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();

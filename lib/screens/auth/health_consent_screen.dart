@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/liquid_glass_dialog.dart';
+
 import '../../data/app_state.dart';
 import '../../data/health_consent.dart';
 import '../../router.dart';
-import '../../theme/app_colors.dart';
 import '../../widgets/allergy_fields.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/liquid_glass_chip_surface.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Shown right after sign-up, before the setup wizard: asks about food
 /// allergies (F21) and collects KVKK explicit consent (F20). The wizard
@@ -52,13 +55,13 @@ class _HealthConsentScreenState extends State<HealthConsentScreen> {
   }
 
   void _showPrivacyNotice() {
-    showModalBottomSheet<void>(
+    showLiquidGlassBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -126,14 +129,20 @@ class _HealthConsentScreenState extends State<HealthConsentScreen> {
                         children: [
                           if (_selected.isEmpty &&
                               _otherController.text.trim().isEmpty)
-                            const Chip(label: Text('Alerjim yok')),
+                            const LiquidGlassChipSurface(
+                              child: Chip(label: Text('Alerjim yok')),
+                            ),
                           for (final allergen in Allergen.values)
                             if (_selected.contains(allergen))
-                              Chip(label: Text(allergen.label)),
+                              LiquidGlassChipSurface(
+                                child: Chip(label: Text(allergen.label)),
+                              ),
                           if (_otherController.text.trim().isNotEmpty)
-                            Chip(
-                              label: Text(
-                                'Diğer: ${_otherController.text.trim()}',
+                            LiquidGlassChipSurface(
+                              child: Chip(
+                                label: Text(
+                                  'Diğer: ${_otherController.text.trim()}',
+                                ),
                               ),
                             ),
                         ],
@@ -193,12 +202,8 @@ class _ConsentCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     // A Material (not a decorated Container) so the CheckboxListTile's ink
     // splash is painted on the card instead of hidden behind it.
-    return Material(
-      color: scheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: context.dengeColors.divider),
-      ),
+    return LiquidGlassSurface(
+      borderRadius: 16,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

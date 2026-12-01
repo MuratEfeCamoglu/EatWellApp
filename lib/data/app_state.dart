@@ -9,7 +9,6 @@ import 'custom_food.dart';
 import 'db/app_database.dart';
 import 'db/date_key.dart';
 import 'health_consent.dart';
-import 'mock_data.dart';
 import 'models.dart';
 import 'nutrition_targets.dart';
 import 'profile_enums.dart';
@@ -94,10 +93,8 @@ class SetupDraft {
   double? goalWeightKg;
 }
 
-/// Shared, persisted app state. Replaces scattered references to the
-/// static [MockData.user] with a real (initially empty) profile that only
-/// gets filled in once the user actually completes setup, plus a mutable
-/// diary so adding a food item is reflected across Home/Diary.
+/// Shared, persisted app state. The profile starts empty and is filled by
+/// setup. Food diary changes are reflected across Home and Diary.
 class AppState extends ChangeNotifier {
   AppState._();
   static final AppState instance = AppState._();
@@ -118,6 +115,7 @@ class AppState extends ChangeNotifier {
   static const _kProteinGoal = 'user_protein_goal';
   static const _kCarbsGoal = 'user_carbs_goal';
   static const _kFatGoal = 'user_fat_goal';
+  static const _kWaterGoalMl = 'water_goal_ml';
   static const _kHeight = 'user_height';
   static const _kWeight = 'user_weight';
   static const _kGoalWeight = 'user_goal_weight';
@@ -608,6 +606,28 @@ class AppState extends ChangeNotifier {
   int _waterGlasses = 0;
   WaterRepository? _water;
 
+  static const waterGlassMl = 250;
+  static const defaultWaterGoalMl = 2500;
+  // Match the glasses limit in the Supabase water_logs constraint.
+  static const maxWaterGlasses = 50;
+  static const maxWaterGoalMl = maxWaterGlasses * waterGlassMl;
+
+  int _waterGoalMl = defaultWaterGoalMl;
+  int get waterGoalMl => _waterGoalMl;
+  int get waterIntakeMl => waterGlasses * waterGlassMl;
+  double get waterGoalProgress => waterIntakeMl / waterGoalMl;
+
+  /// The goal is a device preference. Water log rows hold consumption only.
+  Future<void> setWaterGoalMl(int value) async {
+    RangeError.checkValueInInterval(value, waterGlassMl, maxWaterGoalMl);
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    if (!await prefs.setInt(_kWaterGoalMl, value)) {
+      throw StateError('Could not save the water goal.');
+    }
+    _waterGoalMl = value;
+    notifyListeners();
+  }
+
   /// Every weight measurement, oldest first (from the database when there
   /// is one). Charts reduce it to the last measurement of each day.
   final List<WeightEntry> weightHistory = [];
@@ -633,17 +653,28 @@ class AppState extends ChangeNotifier {
   /// Number of distinct days with at least one diary entry.
   int get loggedDaysCount => _datesForStats.length;
 
-  /// Sets today's glasses (clamped to the goal). Shown immediately; if the
+  /// Sets today's glasses within the storage limits. Shown immediately; if the
   /// write fails the previous value comes back and the error is rethrown.
   Future<void> setWaterGlasses(int value) async {
     await rollOverDayIfNeeded();
+    await _saveWaterGlasses(value);
+  }
+
+  /// Apply the change to the new day's count if midnight passed since render.
+  Future<void> adjustWaterGlasses(int change) async {
+    await rollOverDayIfNeeded();
+    await _saveWaterGlasses(_waterGlasses + change);
+  }
+
+  Future<void> _saveWaterGlasses(int value) async {
     final previous = _waterGlasses;
-    _waterGlasses = value.clamp(0, MockData.waterGlassesGoal);
+    final glasses = value.clamp(0, maxWaterGlasses);
+    _waterGlasses = glasses;
     notifyListeners();
     final repo = _water;
     if (repo == null) return;
     try {
-      await repo.setGlasses(_todayKey, _waterGlasses, clock());
+      await repo.setGlasses(_todayKey, glasses, clock());
     } catch (_) {
       _waterGlasses = previous;
       notifyListeners();
@@ -749,6 +780,8 @@ class AppState extends ChangeNotifier {
     );
 
     setupComplete = prefs.getBool(_kSetupComplete) ?? false;
+    final savedWaterGoal = prefs.getInt(_kWaterGoalMl) ?? defaultWaterGoalMl;
+    _waterGoalMl = savedWaterGoal.clamp(waterGlassMl, maxWaterGoalMl);
     weeklyPaceKg = prefs.getDouble(_kWeeklyPace) ?? 0.5;
     gender = enumByName(Gender.values, prefs.getString(_kGender));
     age = prefs.getInt(_kAge);

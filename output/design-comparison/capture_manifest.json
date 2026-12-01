@@ -1,0 +1,20 @@
+{
+  "before_commit": "24fb714b8c2fdd3ccc267e3f7748bb4f7f434188",
+  "after_source": "Current working tree at capture time",
+  "method": "Actual Flutter widgets rendered in isolated flutter_test projects",
+  "logical_viewport": [
+    390,
+    844
+  ],
+  "pixel_ratio": 2,
+  "fixture": {
+    "name": "Elif Yılmaz",
+    "date": "2026-12-01",
+    "weight_kg": 70,
+    "goal_weight_kg": 65,
+    "calorie_goal": 1850,
+    "water_glasses": 2,
+    "meal": "One serving of Menemen"
+  },
+  "notes": "Private photo sheet is exposed by a wrapper only in capture copies. Original application and emulator user data are not modified by these captures."
+}

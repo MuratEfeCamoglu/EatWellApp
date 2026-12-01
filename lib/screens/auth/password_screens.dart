@@ -5,6 +5,7 @@ import '../../data/app_state.dart';
 import '../../data/auth.dart';
 import '../../data/profile_validation.dart' show validateEmail;
 import '../../widgets/form_parts.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// "Şifremi unuttum": e-mails a reset link that reopens the app on the
 /// "new password" screen.
@@ -58,12 +59,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.mark_email_read_rounded,
-                              size: 56,
-                              color: Theme.of(context).colorScheme.primary),
+                          Icon(
+                            Icons.mark_email_read_rounded,
+                            size: 56,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                           const SizedBox(height: 16),
-                          Text('E-postanı kontrol et',
-                              style: textTheme.headlineSmall),
+                          Text(
+                            'E-postanı kontrol et',
+                            style: textTheme.headlineSmall,
+                          ),
                           const SizedBox(height: 8),
                           Text(
                             '${_email.text.trim()} adresine bir şifre sıfırlama '
@@ -103,13 +108,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   ? OutlinedButton(
                       onPressed: () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(56)),
+                        minimumSize: const Size.fromHeight(56),
+                      ),
                       child: const Text('Giriş ekranına dön'),
                     )
                   : ElevatedButton(
                       onPressed: _busy ? null : _send,
                       style: ElevatedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(56)),
+                        minimumSize: const Size.fromHeight(56),
+                      ),
                       child: const Text('Bağlantı gönder'),
                     ),
             ),
@@ -154,8 +161,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
       messenger.showSnackBar(SnackBar(content: Text(f.message)));
       return;
     }
-    messenger.showSnackBar(
-        const SnackBar(content: Text('Şifren güncellendi')));
+    messenger.showSnackBar(const SnackBar(content: Text('Şifren güncellendi')));
     navigator.pop();
   }
 
@@ -194,7 +200,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
               child: ElevatedButton(
                 onPressed: _busy ? null : _save,
                 style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56)),
+                  minimumSize: const Size.fromHeight(56),
+                ),
                 child: const Text('Şifreyi kaydet'),
               ),
             ),
@@ -232,20 +239,25 @@ class _PasswordFieldState extends State<_PasswordField> {
         children: [
           Text(widget.label, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
-          TextFormField(
-            controller: widget.controller,
-            obscureText: _obscure,
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.lock_outline_rounded),
-              suffixIcon: IconButton(
-                tooltip: _obscure ? 'Şifreyi göster' : 'Şifreyi gizle',
-                icon: Icon(_obscure
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined),
-                onPressed: () => setState(() => _obscure = !_obscure),
+          LiquidGlassSurface(
+            borderRadius: 18,
+            child: TextFormField(
+              controller: widget.controller,
+              obscureText: _obscure,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.lock_outline_rounded),
+                suffixIcon: IconButton(
+                  tooltip: _obscure ? 'Şifreyi göster' : 'Şifreyi gizle',
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
               ),
+              validator: (v) => widget.validator(v ?? ''),
             ),
-            validator: (v) => widget.validator(v ?? ''),
           ),
         ],
       ),

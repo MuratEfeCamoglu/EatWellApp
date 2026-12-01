@@ -7,6 +7,7 @@ import '../../data/models.dart';
 import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 /// Tag → icon/accent color, shared by the list and detail screens.
 const recipeTagIcons = <String, IconData>{
@@ -31,8 +32,15 @@ const recipeTagColors = <String, Color>{
   'Tatlı': Color(0xFFD1467A),
 };
 
-Color recipeTagColor(Recipe r) => recipeTagColors[r.tag] ?? const Color(0xFF1D7445);
-IconData recipeTagIcon(Recipe r) => recipeTagIcons[r.tag] ?? Icons.restaurant_rounded;
+Color recipeTagColor(Recipe r, {Brightness brightness = Brightness.light}) {
+  final color = recipeTagColors[r.tag] ?? const Color(0xFF1D7445);
+  return brightness == Brightness.dark
+      ? Color.lerp(color, Colors.white, 0.30)!
+      : color;
+}
+
+IconData recipeTagIcon(Recipe r) =>
+    recipeTagIcons[r.tag] ?? Icons.restaurant_rounded;
 
 /// Tarifler (Recipes) tab: searchable, filterable recipe cards built from
 /// [MockData.recipes], a "Sana özel" row picked against today's remaining
@@ -79,14 +87,20 @@ class _RecipesScreenState extends State<RecipesScreen> {
   /// Recipes that fit in [remainingKcal], most protein per calorie first —
   /// falls back to the whole catalog when the day's budget is used up.
   List<Recipe> _forYou(int remainingKcal) {
-    final fitting = MockData.recipes.where((r) => r.calories <= remainingKcal).toList();
+    final fitting = MockData.recipes
+        .where((r) => r.calories <= remainingKcal)
+        .toList();
     final pool = fitting.isEmpty ? [...MockData.recipes] : fitting;
-    pool.sort((a, b) => (b.proteinG / b.calories).compareTo(a.proteinG / a.calories));
+    pool.sort(
+      (a, b) => (b.proteinG / b.calories).compareTo(a.proteinG / a.calories),
+    );
     return pool.take(6).toList();
   }
 
   void _open(Recipe recipe, String heroTag) {
-    Navigator.of(context).push(AppRoutes.pushRecipeDetail(recipe, heroTag: heroTag));
+    Navigator.of(
+      context,
+    ).push(AppRoutes.pushRecipeDetail(recipe, heroTag: heroTag));
   }
 
   @override
@@ -108,8 +122,8 @@ class _RecipesScreenState extends State<RecipesScreen> {
       return inTag && _matchesQuery(r);
     }).toList();
 
-    final remainingKcal =
-        (state.user.calorieGoal - state.caloriesConsumedToday).clamp(0, 99999);
+    final remainingKcal = (state.user.calorieGoal - state.caloriesConsumedToday)
+        .clamp(0, 99999);
     final showForYou = _selected == _all && _query.isEmpty;
     final forYou = showForYou ? _forYou(remainingKcal) : const <Recipe>[];
 
@@ -121,14 +135,23 @@ class _RecipesScreenState extends State<RecipesScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl, AppSpacing.md, AppSpacing.xl, 0),
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                  AppSpacing.xl,
+                  0,
+                ),
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text('Tarifler', style: theme.textTheme.headlineLarge),
+                      child: Text(
+                        'Tarifler',
+                        style: theme.textTheme.headlineLarge,
+                      ),
                     ),
                     _RoundIconButton(
-                      icon: _searching ? Icons.close_rounded : Icons.search_rounded,
+                      icon: _searching
+                          ? Icons.close_rounded
+                          : Icons.search_rounded,
                       tooltip: _searching ? 'Aramayı kapat' : 'Tarif ara',
                       onTap: _toggleSearch,
                     ),
@@ -143,14 +166,21 @@ class _RecipesScreenState extends State<RecipesScreen> {
                 child: _searching
                     ? Padding(
                         padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, 0),
-                        child: TextField(
-                          controller: _searchController,
-                          autofocus: true,
-                          onChanged: (v) => setState(() => _query = v.trim()),
-                          decoration: const InputDecoration(
-                            hintText: 'Tarif veya malzeme ara',
-                            prefixIcon: Icon(Icons.search_rounded),
+                          AppSpacing.xl,
+                          AppSpacing.lg,
+                          AppSpacing.xl,
+                          0,
+                        ),
+                        child: LiquidGlassSurface(
+                          borderRadius: 18,
+                          child: TextField(
+                            controller: _searchController,
+                            autofocus: true,
+                            onChanged: (v) => setState(() => _query = v.trim()),
+                            decoration: const InputDecoration(
+                              hintText: 'Tarif veya malzeme ara',
+                              prefixIcon: Icon(Icons.search_rounded),
+                            ),
                           ),
                         ),
                       )
@@ -163,9 +193,12 @@ class _RecipesScreenState extends State<RecipesScreen> {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xl, vertical: AppSpacing.lg),
+                    horizontal: AppSpacing.xl,
+                    vertical: AppSpacing.lg,
+                  ),
                   itemCount: tags.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+                  separatorBuilder: (_, __) =>
+                      const SizedBox(width: AppSpacing.sm),
                   itemBuilder: (context, i) {
                     final tag = tags[i];
                     return _FilterChip(
@@ -185,12 +218,18 @@ class _RecipesScreenState extends State<RecipesScreen> {
             if (showForYou) ...[
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Sana özel',
-                          style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
+                      Text(
+                        'Sana özel',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontSize: 20,
+                        ),
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         'Kalan $remainingKcal kcal\'ine sığan, proteini en yüksek tarifler',
@@ -206,9 +245,14 @@ class _RecipesScreenState extends State<RecipesScreen> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.sm),
+                      AppSpacing.xl,
+                      AppSpacing.md,
+                      AppSpacing.xl,
+                      AppSpacing.sm,
+                    ),
                     itemCount: forYou.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.lg),
+                    separatorBuilder: (_, __) =>
+                        const SizedBox(width: AppSpacing.lg),
                     itemBuilder: (context, i) {
                       final recipe = forYou[i];
                       final heroTag = 'foryou-${recipe.title}';
@@ -225,7 +269,11 @@ class _RecipesScreenState extends State<RecipesScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, AppSpacing.md),
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -233,21 +281,33 @@ class _RecipesScreenState extends State<RecipesScreen> {
                         _query.isNotEmpty
                             ? 'Sonuçlar'
                             : (_selected == _all ? 'Tüm tarifler' : _selected),
-                        style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontSize: 20,
+                        ),
                       ),
                     ),
-                    Text('${filtered.length} tarif', style: theme.textTheme.bodySmall),
+                    Text(
+                      '${filtered.length} tarif',
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
             ),
             if (filtered.isEmpty)
               SliverToBoxAdapter(
-                child: _EmptyState(favorites: _selected == _favorites && _query.isEmpty),
+                child: _EmptyState(
+                  favorites: _selected == _favorites && _query.isEmpty,
+                ),
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, 120),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  0,
+                  AppSpacing.xl,
+                  120,
+                ),
                 sliver: SliverGrid.builder(
                   itemCount: filtered.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -275,7 +335,11 @@ class _RecipesScreenState extends State<RecipesScreen> {
 }
 
 class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, required this.onTap, required this.tooltip});
+  const _RoundIconButton({
+    required this.icon,
+    required this.onTap,
+    required this.tooltip,
+  });
 
   final IconData icon;
   final VoidCallback onTap;
@@ -286,12 +350,8 @@ class _RoundIconButton extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: tooltip,
-      child: Material(
-        color: scheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: context.dengeColors.divider),
-        ),
+      child: LiquidGlassSurface(
+        borderRadius: 16,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
@@ -322,13 +382,13 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final divider = context.dengeColors.divider;
-    final fg = selected ? scheme.onPrimary : scheme.onSurface;
-    return Material(
-      color: selected ? scheme.primary : scheme.surface,
-      shape: StadiumBorder(
-        side: BorderSide(color: selected ? scheme.primary : divider, width: 1.5),
-      ),
+    final fg = selected
+        ? AppTheme.primaryText(scheme.brightness)
+        : scheme.onSurface;
+    return LiquidGlassSurface(
+      borderRadius: 100,
+      tint: selected ? Theme.of(context).colorScheme.primary : null,
+      droplet: selected,
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -341,8 +401,14 @@ class _FilterChip extends StatelessWidget {
                 Icon(icon, size: 16, color: fg),
                 const SizedBox(width: 6),
               ],
-              Text(label,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: fg)),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: fg,
+                ),
+              ),
             ],
           ),
         ),
@@ -360,7 +426,10 @@ class RecipePhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = recipeTagColor(recipe);
+    final tint = recipeTagColor(
+      recipe,
+      brightness: Theme.of(context).brightness,
+    );
     return Image.asset(
       recipe.imageAsset,
       fit: BoxFit.cover,
@@ -383,9 +452,8 @@ class _FavoriteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final favorite = state.isFavoriteRecipe(recipe);
-    return Material(
-      color: Colors.white.withValues(alpha: 0.92),
-      shape: const CircleBorder(),
+    return LiquidGlassSurface(
+      borderRadius: 100,
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: () => context.read<AppState>().toggleFavoriteRecipe(recipe),
@@ -394,7 +462,8 @@ class _FavoriteButton extends StatelessWidget {
           height: 36,
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
-            transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+            transitionBuilder: (child, anim) =>
+                ScaleTransition(scale: anim, child: child),
             child: Icon(
               favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
               key: ValueKey(favorite),
@@ -415,49 +484,54 @@ class _TagPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = recipeTagColor(recipe);
-    return Container(
-      height: 26,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(13),
-      ),
-      alignment: Alignment.center,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(recipeTagIcon(recipe), size: 13, color: tint),
-          const SizedBox(width: 4),
-          Text(recipe.tag,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: tint)),
-        ],
+    final tint = recipeTagColor(
+      recipe,
+      brightness: Theme.of(context).brightness,
+    );
+    return LiquidGlassSurface(
+      borderRadius: 13,
+      child: Container(
+        height: 26,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        alignment: Alignment.center,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(recipeTagIcon(recipe), size: 13, color: tint),
+            const SizedBox(width: 4),
+            Text(
+              recipe.tag,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: tint,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _MetaRow extends StatelessWidget {
-  const _MetaRow({required this.recipe, this.color});
+  const _MetaRow({required this.recipe});
 
   final Recipe recipe;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-          color: color,
-        );
+    final style = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(fontSize: 12, fontWeight: FontWeight.w800);
     Widget item(IconData icon, String text) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: style?.color),
-            const SizedBox(width: 3),
-            Text(text, style: style),
-          ],
-        );
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: style?.color),
+        const SizedBox(width: 3),
+        Text(text, style: style),
+      ],
+    );
     return Wrap(
       spacing: AppSpacing.md,
       runSpacing: 2,
@@ -477,31 +551,14 @@ class _CardShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: onTap, child: child),
-      ),
+    return LiquidGlassSurface(
+      borderRadius: 24,
+      child: InkWell(onTap: onTap, child: child),
     );
   }
 }
 
-/// Wide card with the photo filling the card and the title overlaid on a
-/// dark gradient.
+/// Wide photo card with a glass caption and independent favorite control.
 class _FeaturedRecipeCard extends StatelessWidget {
   const _FeaturedRecipeCard({
     required this.recipe,
@@ -515,6 +572,7 @@ class _FeaturedRecipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return SizedBox(
       width: 260,
@@ -525,7 +583,10 @@ class _FeaturedRecipeCard extends StatelessWidget {
           children: [
             Hero(
               tag: heroTag,
-              child: RecipePhoto(recipe: recipe, cacheWidth: (260 * dpr).round()),
+              child: RecipePhoto(
+                recipe: recipe,
+                cacheWidth: (260 * dpr).round(),
+              ),
             ),
             const DecoratedBox(
               decoration: BoxDecoration(
@@ -538,38 +599,52 @@ class _FeaturedRecipeCard extends StatelessWidget {
               ),
             ),
             Positioned(left: 12, top: 12, child: _TagPill(recipe: recipe)),
-            Positioned(right: 10, top: 10, child: _FavoriteButton(recipe: recipe)),
+            Positioned(
+              right: 10,
+              top: 10,
+              child: _FavoriteButton(recipe: recipe),
+            ),
             Positioned(
               left: 16,
               right: 16,
               bottom: 14,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    recipe.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
+              child: LiquidGlassSurface(
+                borderRadius: 18,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _MetaRow(recipe: recipe, color: Colors.white),
-                      const SizedBox(width: AppSpacing.md),
                       Text(
-                        '${recipe.proteinG.round()} g protein',
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+                        recipe.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurface,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: AppSpacing.md,
+                        runSpacing: 4,
+                        children: [
+                          _MetaRow(recipe: recipe),
+                          Text(
+                            '${recipe.proteinG.round()} g protein',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -606,9 +681,16 @@ class _GridRecipeCard extends StatelessWidget {
               children: [
                 Hero(
                   tag: heroTag,
-                  child: RecipePhoto(recipe: recipe, cacheWidth: (200 * dpr).round()),
+                  child: RecipePhoto(
+                    recipe: recipe,
+                    cacheWidth: (200 * dpr).round(),
+                  ),
                 ),
-                Positioned(right: 6, top: 6, child: _FavoriteButton(recipe: recipe)),
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: _FavoriteButton(recipe: recipe),
+                ),
               ],
             ),
           ),
@@ -628,14 +710,20 @@ class _GridRecipeCard extends StatelessWidget {
                           fontSize: 10,
                           letterSpacing: 0.6,
                           fontWeight: FontWeight.w900,
-                          color: recipeTagColor(recipe),
+                          color: recipeTagColor(
+                            recipe,
+                            brightness: theme.brightness,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         recipe.title,
-                        style: theme.textTheme.bodyLarge
-                            ?.copyWith(fontSize: 15, fontWeight: FontWeight.w800, height: 1.2),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -661,11 +749,18 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, 120),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.xl,
+        120,
+      ),
       child: Column(
         children: [
           Icon(
-            favorites ? Icons.favorite_border_rounded : Icons.search_off_rounded,
+            favorites
+                ? Icons.favorite_border_rounded
+                : Icons.search_off_rounded,
             size: 48,
             color: theme.colorScheme.primary,
           ),

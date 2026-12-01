@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/liquid_glass_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
@@ -11,6 +13,7 @@ import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
 import '../../widgets/food_image.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 const _mealLabels = {
   MealType.breakfast: 'Kahvaltı',
@@ -128,24 +131,11 @@ class _SearchScreenState extends State<SearchScreen> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: SizedBox(
-            width: 56,
-            height: 56,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Colors.black87,
-                borderRadius: BorderRadius.all(Radius.circular(16)),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(14),
-                child: CircularProgressIndicator(
-                    strokeWidth: 3, valueColor: AlwaysStoppedAnimation(Colors.white)),
-              ),
-            ),
-          ),
+      builder: (context) => const LiquidGlassDialog(
+        maxWidth: 100,
+        child: SizedBox.square(
+          dimension: 40,
+          child: CircularProgressIndicator(strokeWidth: 3),
         ),
       ),
     );
@@ -167,20 +157,30 @@ class _SearchScreenState extends State<SearchScreen> {
     if (result.candidates.isEmpty) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Fotoğraftan ne olduğunu anlayamadık. Elle aramayı dene.')));
+        ..showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Fotoğraftan ne olduğunu anlayamadık. Elle aramayı dene.',
+            ),
+          ),
+        );
       return;
     }
 
     if (!mounted) return;
-    await showModalBottomSheet<void>(
+    await showLiquidGlassBottomSheet<void>(
       context: context,
       builder: (context) => _PhotoMatchSheet(
         candidates: result.candidates,
         onPick: (food) {
           Navigator.of(context).pop();
-          Navigator.of(this.context).push(AppRoutes.pushFoodDetail(food,
-              initialMeal: _meal, source: FoodLogSource.photo));
+          Navigator.of(this.context).push(
+            AppRoutes.pushFoodDetail(
+              food,
+              initialMeal: _meal,
+              source: FoodLogSource.photo,
+            ),
+          );
         },
       ),
     );
@@ -190,20 +190,30 @@ class _SearchScreenState extends State<SearchScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final meal = _meal;
     try {
-      await context.read<AppState>().addFoodToMeal(meal, food, 1,
-          source: custom == null ? FoodLogSource.catalog : FoodLogSource.custom,
-          sourceRef: custom?.id);
+      await context.read<AppState>().addFoodToMeal(
+        meal,
+        food,
+        1,
+        source: custom == null ? FoodLogSource.catalog : FoodLogSource.custom,
+        sourceRef: custom?.id,
+      );
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Yiyecek kaydedilemedi, lütfen tekrar dene.')));
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Yiyecek kaydedilemedi, lütfen tekrar dene.'),
+          ),
+        );
       return;
     }
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-          content: Text('${food.name} ${_mealLabels[meal]} listesine eklendi')));
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${food.name} ${_mealLabels[meal]} listesine eklendi'),
+        ),
+      );
   }
 
   @override
@@ -242,10 +252,15 @@ class _SearchScreenState extends State<SearchScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(_mealAddLabels[_meal]!,
-                              style: theme.textTheme.titleMedium),
+                          Text(
+                            _mealAddLabels[_meal]!,
+                            style: theme.textTheme.titleMedium,
+                          ),
                           const SizedBox(width: 4),
-                          Icon(Icons.keyboard_arrow_down_rounded, color: theme.colorScheme.onSurface),
+                          Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: theme.colorScheme.onSurface,
+                          ),
                         ],
                       ),
                     ),
@@ -260,23 +275,26 @@ class _SearchScreenState extends State<SearchScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      onChanged: _setQuery,
-                      textInputAction: TextInputAction.search,
-                      decoration: InputDecoration(
-                        hintText: 'Yiyecek veya marka ara',
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: _query.isEmpty
-                            ? null
-                            : IconButton(
-                                icon: const Icon(Icons.close_rounded),
-                                tooltip: 'Aramayı temizle',
-                                onPressed: () {
-                                  _controller.clear();
-                                  _setQuery('');
-                                },
-                              ),
+                    child: LiquidGlassSurface(
+                      borderRadius: 18,
+                      child: TextField(
+                        controller: _controller,
+                        onChanged: _setQuery,
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(
+                          hintText: 'Yiyecek veya marka ara',
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: _query.isEmpty
+                              ? null
+                              : IconButton(
+                                  icon: const Icon(Icons.close_rounded),
+                                  tooltip: 'Aramayı temizle',
+                                  onPressed: () {
+                                    _controller.clear();
+                                    _setQuery('');
+                                  },
+                                ),
+                        ),
                       ),
                     ),
                   ),
@@ -285,7 +303,9 @@ class _SearchScreenState extends State<SearchScreen> {
                     icon: Icons.qr_code_scanner_rounded,
                     filled: true,
                     tooltip: 'Barkod tara',
-                    onTap: () => Navigator.of(context).push(AppRoutes.pushBarcode(initialMeal: _meal)),
+                    onTap: () => Navigator.of(
+                      context,
+                    ).push(AppRoutes.pushBarcode(initialMeal: _meal)),
                   ),
                   const SizedBox(width: 8),
                   _SquareIconButton(
@@ -302,9 +322,12 @@ class _SearchScreenState extends State<SearchScreen> {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
               child: Row(
                 children: [
-                  Text('Popüler',
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(
+                    'Popüler',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: SizedBox(
@@ -319,11 +342,17 @@ class _SearchScreenState extends State<SearchScreen> {
                             onPressed: () => _pickChip(chip),
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(0, 40),
-                              padding: const EdgeInsets.symmetric(horizontal: 14),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20)),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
                               side: BorderSide(color: colors.divider),
-                              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                              textStyle: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                             child: Text(chip),
                           );
@@ -358,10 +387,15 @@ class _SearchScreenState extends State<SearchScreen> {
               child: results.isEmpty
                   ? _SearchEmptyState(
                       query: _query,
-                      onScanBarcode: () => Navigator.of(context).push(AppRoutes.pushBarcode(initialMeal: _meal)),
+                      onScanBarcode: () => Navigator.of(
+                        context,
+                      ).push(AppRoutes.pushBarcode(initialMeal: _meal)),
                       onAddOwn: () => Navigator.of(context).push(
-                          AppRoutes.pushCustomFood(
-                              initialName: _query.trim(), initialMeal: _meal)),
+                        AppRoutes.pushCustomFood(
+                          initialName: _query.trim(),
+                          initialMeal: _meal,
+                        ),
+                      ),
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(24, 0, 24, 96),
@@ -384,13 +418,17 @@ class _SearchScreenState extends State<SearchScreen> {
                             bg: tint.bg,
                             fg: tint.fg,
                             onTap: () => Navigator.of(context).push(
-                                AppRoutes.pushFoodDetail(food,
-                                    initialMeal: _meal,
-                                    source: FoodLogSource.custom,
-                                    sourceRef: entry.id)),
+                              AppRoutes.pushFoodDetail(
+                                food,
+                                initialMeal: _meal,
+                                source: FoodLogSource.custom,
+                                sourceRef: entry.id,
+                              ),
+                            ),
                             // Long-press edits or deletes an own food.
-                            onLongPress: () => Navigator.of(context)
-                                .push(AppRoutes.pushCustomFood(existing: entry)),
+                            onLongPress: () => Navigator.of(
+                              context,
+                            ).push(AppRoutes.pushCustomFood(existing: entry)),
                             onQuickAdd: () => _quickAdd(food, custom: entry),
                           );
                         }
@@ -399,8 +437,9 @@ class _SearchScreenState extends State<SearchScreen> {
                           food: food,
                           bg: tint.bg,
                           fg: tint.fg,
-                          onTap: () => Navigator.of(context)
-                              .push(AppRoutes.pushFoodDetail(food, initialMeal: _meal)),
+                          onTap: () => Navigator.of(context).push(
+                            AppRoutes.pushFoodDetail(food, initialMeal: _meal),
+                          ),
                           onQuickAdd: () => _quickAdd(food),
                         );
                       },
@@ -429,22 +468,21 @@ class _SquareIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final colors = context.dengeColors;
     return Tooltip(
       message: tooltip ?? '',
-      child: Material(
-        color: filled ? scheme.primary : scheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: filled ? BorderSide.none : BorderSide(color: colors.divider),
-        ),
+      child: LiquidGlassSurface(
+        borderRadius: 16,
+        tint: filled ? scheme.primary : null,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: SizedBox(
             width: 56,
             height: 56,
-            child: Icon(icon, color: filled ? scheme.onPrimary : scheme.onSurface),
+            child: Icon(
+              icon,
+              color: filled ? scheme.onPrimaryContainer : scheme.onSurface,
+            ),
           ),
         ),
       ),
@@ -468,13 +506,11 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final colors = context.dengeColors;
-    final fg = selected ? scheme.onPrimary : scheme.onSurface;
-    return Material(
-      color: selected ? scheme.primary : scheme.surface,
-      shape: StadiumBorder(
-        side: selected ? BorderSide.none : BorderSide(color: colors.divider),
-      ),
+    final fg = selected ? scheme.onPrimaryContainer : scheme.onSurface;
+    return LiquidGlassSurface(
+      borderRadius: 100,
+      tint: selected ? Theme.of(context).colorScheme.primary : null,
+      droplet: selected,
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -485,8 +521,14 @@ class _CategoryChip extends StatelessWidget {
             children: [
               Icon(icon, size: 18, color: fg),
               const SizedBox(width: 6),
-              Text(label,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: fg,
+                ),
+              ),
             ],
           ),
         ),
@@ -527,8 +569,12 @@ class _CategoryHeader extends StatelessWidget {
           Icon(icon, size: 20, color: theme.colorScheme.primary),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(label,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            child: Text(
+              label,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -536,7 +582,12 @@ class _CategoryHeader extends StatelessWidget {
               color: colors.trackBackground,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text('$count', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800)),
+            child: Text(
+              '$count',
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
         ],
       ),
@@ -579,26 +630,40 @@ class _FoodRow extends StatelessWidget {
                     onLongPress: onLongPress,
                     child: Row(
                       children: [
-                        FoodImage(food: food, size: 52, radius: 14, bg: bg, fg: fg),
+                        FoodImage(
+                          food: food,
+                          size: 52,
+                          radius: 14,
+                          bg: bg,
+                          fg: fg,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(food.name,
-                                  style: theme.textTheme.bodyLarge
-                                      ?.copyWith(fontWeight: FontWeight.w800, fontSize: 16)),
+                              Text(
+                                food.name,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 16,
+                                ),
+                              ),
                               const SizedBox(height: 2),
                               Text.rich(
                                 TextSpan(
-                                  style: theme.textTheme.bodyMedium?.copyWith(fontSize: 14),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontSize: 14,
+                                  ),
                                   children: [
                                     TextSpan(text: '${food.servingLabel} · '),
                                     TextSpan(
                                       text: '${food.caloriesPer100g} kcal',
                                       style: TextStyle(
-                                          color: theme.colorScheme.onSurface, fontWeight: FontWeight.w800),
+                                        color: theme.colorScheme.onSurface,
+                                        fontWeight: FontWeight.w800,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -612,16 +677,19 @@ class _FoodRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Material(
-                color: theme.colorScheme.primaryContainer,
-                shape: const CircleBorder(),
+              LiquidGlassSurface(
+                borderRadius: 100,
+                tint: theme.colorScheme.primary,
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: onQuickAdd,
                   child: SizedBox(
                     width: 48,
                     height: 48,
-                    child: Icon(Icons.add_rounded, color: theme.colorScheme.onPrimaryContainer),
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
                   ),
                 ),
               ),
@@ -659,17 +727,32 @@ class _SearchEmptyState extends StatelessWidget {
                 Container(
                   width: 140,
                   height: 140,
-                  decoration: BoxDecoration(color: colors.streakContainer, shape: BoxShape.circle),
-                  child: Icon(Icons.search_off_rounded, size: 64, color: colors.streak),
+                  decoration: BoxDecoration(
+                    color: colors.streakContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.search_off_rounded,
+                    size: 64,
+                    color: colors.streak,
+                  ),
                 ),
                 const SizedBox(height: 16),
-                Text('Sonuç bulunamadı',
-                    style: theme.textTheme.titleLarge?.copyWith(fontSize: 24, color: theme.colorScheme.onSurface)),
+                Text(
+                  'Sonuç bulunamadı',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: 24,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   '"$query" için eşleşen bir yiyecek bulamadık. Yazımı kontrol et ya da daha genel bir kelime dene.',
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(fontSize: 16, height: 1.4),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 16,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
@@ -683,7 +766,9 @@ class _SearchEmptyState extends StatelessWidget {
                 onPressed: onAddOwn,
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('Yiyeceği kendin ekle'),
-                style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                ),
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
@@ -725,7 +810,10 @@ class _PhotoMatchSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Bu mu?', style: theme.textTheme.titleLarge?.copyWith(fontSize: 22)),
+            Text(
+              'Bu mu?',
+              style: theme.textTheme.titleLarge?.copyWith(fontSize: 22),
+            ),
             const SizedBox(height: 4),
             Text(
               'Fotoğraftan tahmin ettik, doğrusuna dokun.',
@@ -733,9 +821,8 @@ class _PhotoMatchSheet extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             for (final food in candidates) ...[
-              Material(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(14),
+              LiquidGlassSurface(
+                borderRadius: 14,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
                   onTap: () => onPick(food),
@@ -760,15 +847,23 @@ class _PhotoMatchSheet extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(food.name,
-                                  style: theme.textTheme.bodyLarge
-                                      ?.copyWith(fontWeight: FontWeight.w800)),
-                              Text('${food.servingLabel} · ${food.caloriesPer100g} kcal',
-                                  style: theme.textTheme.bodyMedium),
+                              Text(
+                                food.name,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                '${food.servingLabel} · ${food.caloriesPer100g} kcal',
+                                style: theme.textTheme.bodyMedium,
+                              ),
                             ],
                           ),
                         ),
-                        Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurface),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: theme.colorScheme.onSurface,
+                        ),
                       ],
                     ),
                   ),

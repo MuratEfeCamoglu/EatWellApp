@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
-import '../../data/mock_data.dart';
 import '../../data/models.dart';
 import '../../data/stats/weight_series.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/weight_input_dialog.dart';
+import '../../widgets/liquid_glass_surface.dart';
+import '../../widgets/liquid_glass_segment.dart';
 
 /// İlerleme (Progress) tab: weight trend chart, goal progress and a couple
 /// of streak/water stat tiles, driven by [AppState]'s stored weight log
@@ -25,8 +26,18 @@ class _ProgressScreenState extends State<ProgressScreen> {
   bool _weekly = true;
 
   static const _monthShort = [
-    'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
-    'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara',
+    'Oca',
+    'Şub',
+    'Mar',
+    'Nis',
+    'May',
+    'Haz',
+    'Tem',
+    'Ağu',
+    'Eyl',
+    'Eki',
+    'Kas',
+    'Ara',
   ];
 
   String _formatKg(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
@@ -46,8 +57,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(
-            content: Text('Kilo kaydedilemedi, lütfen tekrar dene.')));
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Kilo kaydedilemedi, lütfen tekrar dene.'),
+          ),
+        );
     }
   }
 
@@ -77,16 +91,18 @@ class _ProgressScreenState extends State<ProgressScreen> {
     final change = history.last.kg - history.first.kg;
     final changeLabel = _weekly ? 'son 7 gün' : 'son 30 gün';
 
-    final waterPct = MockData.waterGlassesGoal == 0
-        ? 0
-        : ((state.waterGlasses / MockData.waterGlassesGoal) * 100).round();
+    final waterPct = (state.waterGoalProgress * 100).round();
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl, AppSpacing.sm, AppSpacing.xl, 120),
+            AppSpacing.xl,
+            AppSpacing.sm,
+            AppSpacing.xl,
+            120,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -111,13 +127,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.start,
-                      spacing: 12,
-                      runSpacing: 12,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Column(
+                        Expanded(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('Kilo', style: theme.textTheme.titleSmall),
@@ -136,51 +150,56 @@ class _ProgressScreenState extends State<ProgressScreen> {
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    change <= 0
-                                        ? Icons.trending_down_rounded
-                                        : Icons.trending_up_rounded,
-                                    size: 16,
-                                    color: AppTheme.primaryText(
-                                        theme.brightness),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '${change <= 0 ? '' : '+'}${_formatKg(change)} kg',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppTheme.primaryText(
-                                          theme.brightness),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    changeLabel,
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                                ],
-                              ),
                             ],
+                          ),
                         ),
-                        ElevatedButton.icon(
-                          onPressed: () => _logWeight(context, currentWeight),
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(0, 48),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.lg),
-                            textStyle: const TextStyle(fontSize: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                        const SizedBox(width: AppSpacing.md),
+                        LiquidGlassSurface(
+                          pressScale: 0.96,
+                          child: SizedBox.square(
+                            dimension: 44,
+                            child: IconButton(
+                              tooltip: 'Kilonu güncelle',
+                              onPressed: () =>
+                                  _logWeight(context, currentWeight),
+                              style: IconButton.styleFrom(
+                                foregroundColor: scheme.onSurfaceVariant,
+                                iconSize: 20,
+                              ),
+                              icon: const Icon(Icons.edit_outlined),
                             ),
                           ),
-                          icon: const Icon(Icons.add_rounded, size: 20),
-                          label: const Text('Kilo ekle'),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              change <= 0
+                                  ? Icons.trending_down_rounded
+                                  : Icons.trending_up_rounded,
+                              size: 16,
+                              color: AppTheme.primaryText(theme.brightness),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${change <= 0 ? '' : '+'}${_formatKg(change)} kg',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.primaryText(theme.brightness),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(changeLabel, style: theme.textTheme.bodySmall),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -190,7 +209,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         history: history,
                         color: scheme.primary,
                         gridColor: dengeColors.divider,
-                        labelColor: theme.textTheme.bodySmall?.color ??
+                        labelColor:
+                            theme.textTheme.bodySmall?.color ??
                             scheme.onSurface,
                         labelFor: _shortDate,
                       ),
@@ -208,8 +228,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        Text('Hedefe ilerleme',
-                            style: theme.textTheme.titleSmall),
+                        Text(
+                          'Hedefe ilerleme',
+                          style: theme.textTheme.titleSmall,
+                        ),
                         Text(
                           '%${(progressPct * 100).round()}',
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -227,8 +249,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         value: progressPct,
                         minHeight: 12,
                         backgroundColor: dengeColors.trackBackground,
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(scheme.primary),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          scheme.primary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -289,8 +312,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 }
 
-/// A [SectionCard]-alike, but declared locally so we don't need to modify
-/// the shared widget; kept in sync with its padding/shadow for cohesion.
+/// Full-width summary card using the same glass surface as the diary.
 class SectionCardLike extends StatelessWidget {
   const SectionCardLike({super.key, required this.child});
 
@@ -298,28 +320,13 @@ class SectionCardLike extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.07),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
+    return LiquidGlassSurface(
+      borderRadius: 24,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        child: child,
       ),
-      child: child,
     );
   }
 }
@@ -333,12 +340,8 @@ class _RoundIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: scheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: context.dengeColors.divider),
-      ),
+    return LiquidGlassSurface(
+      borderRadius: 16,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
@@ -360,34 +363,39 @@ class _SegmentedTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: context.dengeColors.trackBackground,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          Expanded(
+    return LiquidGlassSurface(
+      borderRadius: 24,
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            Expanded(
               child: _SegmentButton(
-                  label: 'Haftalık',
-                  selected: weekly,
-                  onTap: () => onChanged(true))),
-          Expanded(
+                label: 'Haftalık',
+                selected: weekly,
+                onTap: () => onChanged(true),
+              ),
+            ),
+            Expanded(
               child: _SegmentButton(
-                  label: 'Aylık',
-                  selected: !weekly,
-                  onTap: () => onChanged(false))),
-        ],
+                label: 'Aylık',
+                selected: !weekly,
+                onTap: () => onChanged(false),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _SegmentButton extends StatelessWidget {
-  const _SegmentButton(
-      {required this.label, required this.selected, required this.onTap});
-
+  const _SegmentButton({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -395,36 +403,20 @@ class _SegmentButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Material(
-      color: selected ? scheme.surface : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
-      elevation: 0,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Container(
-          height: 48,
-          alignment: Alignment.center,
-          decoration: selected
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black
-                          .withValues(alpha: theme.brightness == Brightness.dark ? 0.2 : 0.04),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                )
-              : null,
+    return LiquidGlassSegment(
+      selected: selected,
+      onTap: onTap,
+      child: SizedBox(
+        height: 48,
+        child: Center(
           child: Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: selected ? scheme.onSurface : theme.textTheme.bodyMedium?.color,
+              color: selected
+                  ? AppTheme.primaryText(theme.brightness)
+                  : theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -434,8 +426,11 @@ class _SegmentButton extends StatelessWidget {
 }
 
 class _GoalStat extends StatelessWidget {
-  const _GoalStat(
-      {required this.label, required this.value, required this.alignment});
+  const _GoalStat({
+    required this.label,
+    required this.value,
+    required this.alignment,
+  });
 
   final String label;
   final String value;
@@ -449,10 +444,7 @@ class _GoalStat extends StatelessWidget {
       children: [
         Text(label, style: theme.textTheme.bodySmall),
         const SizedBox(height: 2),
-        Text(
-          value,
-          style: theme.textTheme.bodyLarge?.copyWith(fontSize: 16),
-        ),
+        Text(value, style: theme.textTheme.bodyLarge?.copyWith(fontSize: 16)),
       ],
     );
   }
@@ -494,9 +486,10 @@ class _StatTile extends StatelessWidget {
               child: Icon(icon, size: 20, color: iconColor),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(value,
-                style:
-                    theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
+            Text(
+              value,
+              style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
+            ),
             const SizedBox(height: 2),
             Text(label, style: theme.textTheme.bodySmall),
           ],
@@ -550,10 +543,12 @@ class _WeightChart extends StatelessWidget {
         ),
         borderData: FlBorderData(show: false),
         titlesData: FlTitlesData(
-          topTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,

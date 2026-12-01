@@ -4,6 +4,7 @@ import '../../data/app_state.dart';
 import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/liquid_glass_surface.dart';
 
 class _ActivityOption {
   const _ActivityOption(this.level, this.title, this.subtitle, this.icon);
@@ -14,14 +15,30 @@ class _ActivityOption {
 }
 
 const _activityOptions = [
-  _ActivityOption(ActivityLevel.sedentary, 'Hareketsiz',
-      'Masa başı iş, çok az egzersiz', Icons.chair_alt_rounded),
-  _ActivityOption(ActivityLevel.light, 'Az hareketli',
-      'Haftada 1–3 gün hafif egzersiz', Icons.directions_walk_rounded),
-  _ActivityOption(ActivityLevel.moderate, 'Orta derecede aktif',
-      'Haftada 3–5 gün egzersiz', Icons.directions_run_rounded),
-  _ActivityOption(ActivityLevel.active, 'Çok aktif',
-      'Haftada 6–7 gün yoğun antrenman', Icons.fitness_center_rounded),
+  _ActivityOption(
+    ActivityLevel.sedentary,
+    'Hareketsiz',
+    'Masa başı iş, çok az egzersiz',
+    Icons.chair_alt_rounded,
+  ),
+  _ActivityOption(
+    ActivityLevel.light,
+    'Az hareketli',
+    'Haftada 1–3 gün hafif egzersiz',
+    Icons.directions_walk_rounded,
+  ),
+  _ActivityOption(
+    ActivityLevel.moderate,
+    'Orta derecede aktif',
+    'Haftada 3–5 gün egzersiz',
+    Icons.directions_run_rounded,
+  ),
+  _ActivityOption(
+    ActivityLevel.active,
+    'Çok aktif',
+    'Haftada 6–7 gün yoğun antrenman',
+    Icons.fitness_center_rounded,
+  ),
 ];
 
 /// Port of project/SetupActivity.dc.html — step 5/6 of the setup flow.
@@ -115,9 +132,10 @@ class _ActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.dengeColors;
-    return Material(
-      color: selected ? scheme.primaryContainer : scheme.surface,
-      borderRadius: BorderRadius.circular(16),
+    return LiquidGlassSurface(
+      borderRadius: 16,
+      tint: selected ? Theme.of(context).colorScheme.primary : null,
+      droplet: selected,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
@@ -127,8 +145,10 @@ class _ActivityCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: selected ? scheme.primary : colors.divider,
-              width: 2,
+              color: selected
+                  ? scheme.primary.withValues(alpha: 0.30)
+                  : scheme.onSurface.withValues(alpha: 0.12),
+              width: 1,
             ),
           ),
           child: Row(
@@ -152,11 +172,18 @@ class _ActivityCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(option.title,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800)),
+                    Text(
+                      option.title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text(option.subtitle, style: Theme.of(context).textTheme.bodyMedium),
+                    Text(
+                      option.subtitle,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   ],
                 ),
               ),
@@ -167,10 +194,16 @@ class _ActivityCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: selected ? scheme.primary : Colors.transparent,
                   shape: BoxShape.circle,
-                  border: selected ? null : Border.all(color: colors.divider, width: 2),
+                  border: selected
+                      ? null
+                      : Border.all(color: colors.divider, width: 2),
                 ),
                 child: selected
-                    ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
+                    ? const Icon(
+                        Icons.check_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      )
                     : null,
               ),
             ],
@@ -186,10 +219,7 @@ class _ActivityCard extends StatelessWidget {
 /// each setup screen file rather than extracted to a shared widget, since
 /// each of these screens is edited independently.
 class _SetupProgressHeader extends StatelessWidget {
-  const _SetupProgressHeader({
-    required this.step,
-    required this.label,
-  });
+  const _SetupProgressHeader({required this.step, required this.label});
 
   static const totalSteps = 6;
 
@@ -213,12 +243,18 @@ class _SetupProgressHeader extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Adım $step / $totalSteps',
-                      style: textTheme.bodySmall
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                  Text(label,
-                      style: textTheme.bodySmall
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(
+                    'Adım $step / $totalSteps',
+                    style: textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    label,
+                    style: textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -227,7 +263,9 @@ class _SetupProgressHeader extends StatelessWidget {
                   final filled = i < step;
                   return Expanded(
                     child: Container(
-                      margin: EdgeInsets.only(right: i == totalSteps - 1 ? 0 : 4),
+                      margin: EdgeInsets.only(
+                        right: i == totalSteps - 1 ? 0 : 4,
+                      ),
                       height: 6,
                       decoration: BoxDecoration(
                         color: filled ? scheme.primary : colors.trackBackground,

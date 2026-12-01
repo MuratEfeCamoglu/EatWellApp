@@ -28,7 +28,8 @@ Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hede
 - **Günlük** ekranında kahvaltı, öğle yemeği, akşam yemeği ve ara öğün ayrı ayrı listelenir. Her öğündeki yiyecekler porsiyonu ve kalorisiyle tek tek görünür.
 - Yanlış eklediğin bir yiyeceği **sola kaydırarak silersin**; 4 saniye boyunca **"Geri al"** ile geri getirebilirsin. Bir yiyeceğe dokunarak porsiyonunu ya da öğününü değiştirirsin, kalori ve makrolar buna göre yeniden hesaplanır.
 - Geçmiş günler arasında gezinince o günün kayıtlarını görürsün. Bütün kayıtlar cihazdaki veritabanında saklanır; uygulamayı kapatıp açınca hiçbir şey kaybolmaz.
-- **Su takibi:** Bardaklara dokunarak gün içinde içtiğin suyu kaydedersin (bardak başına 250 ml, günlük hedef 2,5 L). Her günün suyu ayrı saklanır, yeni gün 0 bardakla başlar.
+- Günlükteki cam takvim panelinden tarih seçebilirsin. Ay ve gün adları Türkçedir.
+- **Su takibi** · Ana sayfadaki Su kartında `−` ve `+` ile 250 ml’lik bardakları çıkarıp ekleyebilirsin. Kalem düğmesinden günlük hedefi litre olarak yazabilir veya 250 ml’lik adımlarla değiştirebilirsin. Varsayılan hedef 2,5 L’dir ve seçimin cihazda saklanır. Yeni gün 0 bardakla başlar.
 
 <p align="center">
   <img src="docs/screenshots/diary.png" width="240" alt="Günlük">
@@ -53,6 +54,7 @@ Hepsi fotoğraflı 51 sağlıklı Türk tarifi var. Tarifleri kahvaltı, çorba,
 </p>
 
 ### İlerleme ve profil
+- Kilo kartının sağ üstündeki kalemden cam tartı panelini açabilirsin. Numaralı cetvel 0,1 kg adımlarla kayar ve ortadaki ok seçimini gösterir. Sayıya dokunarak elle de girebilirsin. Boy ve kilo kurulum ekranları da aynı cetvel bileşenini kullanır.
 - **İlerleme** ekranında kilonu kaydedersin. Bütün ölçümlerin saklanır; grafik son 7 ya da son 30 günü, her gün için o günün son ölçümüyle çizer. Hedefe ne kadar yaklaştığını, seri (streak) sayını ve su hedefini de buradan takip edersin.
 - **Seri**, bugünden geriye doğru en az bir yiyecek kaydettiğin ardışık günlerin sayısıdır. Bugün henüz kayıt girmediysen seri bozulmaz, dünden itibaren sayılır.
 - **Profil** ekranında kilo verme hedefin, başlangıç / güncel / hedef kilon, kayıt girdiğin gün sayısı ve kazandığın rozetler (İlk adım, 7 gün seri, Su ustası, Protein avcısı) yer alır. Rozetler her zaman gerçek kayıtlarından hesaplanır.
@@ -63,6 +65,8 @@ Hepsi fotoğraflı 51 sağlıklı Türk tarifi var. Tarifleri kahvaltı, çorba,
 
 ### Ayarlar ve erişilebilirlik
 - Açık ve koyu tema
+- Kartlar, onay pencereleri ve alt panellerde ortak Liquid Glass görünümü
+- Bildirim saatini saat ve dakika sütunlarını kaydırarak seçme
 - Dört kademeli yazı boyutu (Küçük, Normal, Büyük, Çok büyük)
 - Animasyonları azaltma seçeneği
 - Profilin, hedeflerin, tercihlerin ve favori tariflerin cihazda saklanır; uygulama yeniden açıldığında kaldığın yerden devam edersin.
