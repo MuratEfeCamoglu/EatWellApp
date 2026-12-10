@@ -41,7 +41,7 @@ Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hede
 - **Arama:** Kategorilere ayrılmış (çorbalar, et yemekleri, kahvaltılıklar, tatlılar…) 200'ü aşkın Türk mutfağı yiyeceği ve içecek, fotoğraflarıyla birlikte.
 - **Barkod tarama:** Kamerayla ürünün barkodunu okutursun. Ürün önce yerel katalogda, bulunamazsa [Open Food Facts](https://world.openfoodfacts.org/) veritabanında aranır.
 - **Fotoğrafla tanıma:** Yemeğinin fotoğrafını çekersin. Google ML Kit görüntüyü etiketler, Denge en olası eşleşmeleri önerir ve hangisi olduğunu sen onaylarsın.
-- **Kendi yiyeceğini ekle:** Aradığını bulamazsan "Yiyeceği kendin ekle" ile ad, marka, porsiyon, kalori, makrolar ve kategoriyi girip kaydedersin. Kendi yiyeceklerin sonraki aramalarda en üstte çıkar; üzerine basılı tutarak düzenleyebilir ya da silebilirsin. Barkodu tanınmayan bir ürünü de barkoduyla birlikte kaydedebilirsin; bir sonraki taramada doğrudan bulunur.
+- **Kendi yiyeceğini ekle:** Arama ekranının altındaki sabit "+ Kendi tarifini ekle" düğmesiyle, arama sonucu beklemeden ad, marka, porsiyon, kalori, makrolar ve kategoriyi girip kaydedersin. Arama metni ve seçtiğin öğün forma taşınır. Kaydetmek yiyeceği kendi listene ekler; günlüğe kaydetmek için detay ekranında porsiyon ve öğünü onaylarsın. Kendi yiyeceklerin sonraki aramalarda en üstte çıkar; üzerine basılı tutarak düzenleyebilir ya da silebilirsin. Barkodu tanınmayan bir ürünü de barkoduyla birlikte kaydedebilirsin; bir sonraki taramada doğrudan bulunur.
 - Yiyecek detayında porsiyonu ayarlar, toplam kaloriyi ve makro dağılımını görür, hangi öğüne ekleneceğini seçersin.
 
 ### Tarifler

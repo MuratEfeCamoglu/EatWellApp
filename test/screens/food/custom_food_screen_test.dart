@@ -145,6 +145,8 @@ void main() {
       await tester.pump();
       expect(find.text('Bu özellik yakında'), findsNothing);
 
+      await tester.ensureVisible(find.text('Yiyeceği kendin ekle'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Yiyeceği kendin ekle'));
       await tester.pumpAndSettle();
       expect(find.byType(CustomFoodScreen), findsOneWidget);

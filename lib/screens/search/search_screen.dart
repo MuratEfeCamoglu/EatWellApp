@@ -127,6 +127,13 @@ class _SearchScreenState extends State<SearchScreen> {
     _setQuery(chip);
   }
 
+  void _addOwnFood() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).push(
+      AppRoutes.pushCustomFood(initialName: _query.trim(), initialMeal: _meal),
+    );
+  }
+
   Future<void> _recognizeFromPhoto() async {
     showDialog<void>(
       context: context,
@@ -227,6 +234,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final theme = Theme.of(context);
     final colors = context.dengeColors;
     final custom = context.watch<AppState>().customFoods;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final results = searchFoods(
       catalog: MockData.searchResults,
       custom: custom,
@@ -252,9 +260,14 @@ class _SearchScreenState extends State<SearchScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            _mealAddLabels[_meal]!,
-                            style: theme.textTheme.titleMedium,
+                          Flexible(
+                            child: Text(
+                              _mealAddLabels[_meal]!,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium,
+                            ),
                           ),
                           const SizedBox(width: 4),
                           Icon(
@@ -317,71 +330,74 @@ class _SearchScreenState extends State<SearchScreen> {
                 ],
               ),
             ),
-            // Popular suggestion chips.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-              child: Row(
-                children: [
-                  Text(
-                    'Popüler',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: SizedBox(
-                      height: 40,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _popularChips.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (context, i) {
-                          final chip = _popularChips[i];
-                          return OutlinedButton(
-                            onPressed: () => _pickChip(chip),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 40),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              side: BorderSide(color: colors.divider),
-                              textStyle: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            child: Text(chip),
-                          );
-                        },
+            // Leave room for results and the create action above the keyboard.
+            if (!keyboardOpen) ...[
+              // Popular suggestion chips.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                child: Row(
+                  children: [
+                    Text(
+                      'Popüler',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: SizedBox(
+                        height: 40,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: _popularChips.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          itemBuilder: (context, i) {
+                            final chip = _popularChips[i];
+                            return OutlinedButton(
+                              onPressed: () => _pickChip(chip),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(0, 40),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                side: BorderSide(color: colors.divider),
+                                textStyle: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              child: Text(chip),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            // Category filter chips.
-            SizedBox(
-              height: 56,
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
-                scrollDirection: Axis.horizontal,
-                itemCount: categories.length + 1,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (context, i) {
-                  final category = i == 0 ? null : categories[i - 1];
-                  return _CategoryChip(
-                    label: category?.label ?? 'Tümü',
-                    icon: category?.icon ?? Icons.apps_rounded,
-                    selected: _category == category,
-                    onTap: () => setState(() => _category = category),
-                  );
-                },
+              // Category filter chips.
+              SizedBox(
+                height: 56,
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: categories.length + 1,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, i) {
+                    final category = i == 0 ? null : categories[i - 1];
+                    return _CategoryChip(
+                      label: category?.label ?? 'Tümü',
+                      icon: category?.icon ?? Icons.apps_rounded,
+                      selected: _category == category,
+                      onTap: () => setState(() => _category = category),
+                    );
+                  },
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: 4),
             Expanded(
               child: results.isEmpty
@@ -390,15 +406,11 @@ class _SearchScreenState extends State<SearchScreen> {
                       onScanBarcode: () => Navigator.of(
                         context,
                       ).push(AppRoutes.pushBarcode(initialMeal: _meal)),
-                      onAddOwn: () => Navigator.of(context).push(
-                        AppRoutes.pushCustomFood(
-                          initialName: _query.trim(),
-                          initialMeal: _meal,
-                        ),
-                      ),
+                      onAddOwn: _addOwnFood,
                     )
                   : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 96),
+                      key: const ValueKey('food-search-results'),
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                       itemCount: entries.length,
                       itemBuilder: (context, i) {
                         final entry = entries[i];
@@ -444,6 +456,22 @@ class _SearchScreenState extends State<SearchScreen> {
                         );
                       },
                     ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              child: OutlinedButton.icon(
+                key: const ValueKey('create-custom-food'),
+                onPressed: _addOwnFood,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text(
+                  'Kendi tarifini ekle',
+                  textAlign: TextAlign.center,
+                ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  foregroundColor: theme.colorScheme.primary,
+                ),
+              ),
             ),
           ],
         ),
@@ -618,8 +646,9 @@ class _FoodRow extends StatelessWidget {
     final colors = context.dengeColors;
     return Column(
       children: [
-        SizedBox(
-          height: 72,
+        Container(
+          constraints: const BoxConstraints(minHeight: 72),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             children: [
               Expanded(
@@ -717,75 +746,63 @@ class _SearchEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.dengeColors;
-    return Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
-            child: Column(
-              children: [
-                Container(
-                  width: 140,
-                  height: 140,
-                  decoration: BoxDecoration(
-                    color: colors.streakContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.search_off_rounded,
-                    size: 64,
-                    color: colors.streak,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Sonuç bulunamadı',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontSize: 24,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '"$query" için eşleşen bir yiyecek bulamadık. Yazımı kontrol et ya da daha genel bir kelime dene.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontSize: 16,
-                    height: 1.4,
-                  ),
-                ),
-              ],
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+      child: Column(
+        children: [
+          Container(
+            width: 140,
+            height: 140,
+            decoration: BoxDecoration(
+              color: colors.streakContainer,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.search_off_rounded,
+              size: 64,
+              color: colors.streak,
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            children: [
-              ElevatedButton.icon(
-                onPressed: onAddOwn,
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Yiyeceği kendin ekle'),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                ),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: onScanBarcode,
-                icon: const Icon(Icons.qr_code_scanner_rounded),
-                label: const Text('Barkodu tara'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                  side: BorderSide.none,
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                  foregroundColor: theme.colorScheme.onPrimaryContainer,
-                ),
-              ),
-            ],
+          const SizedBox(height: 16),
+          Text(
+            'Sonuç bulunamadı',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontSize: 24,
+              color: theme.colorScheme.onSurface,
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: 8),
+          Text(
+            '"$query" için eşleşen bir yiyecek bulamadık. Yazımı kontrol et ya da daha genel bir kelime dene.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 16,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: onAddOwn,
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Yiyeceği kendin ekle'),
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+            ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: onScanBarcode,
+            icon: const Icon(Icons.qr_code_scanner_rounded),
+            label: const Text('Barkodu tara'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+              side: BorderSide.none,
+              backgroundColor: theme.colorScheme.primaryContainer,
+              foregroundColor: theme.colorScheme.onPrimaryContainer,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
