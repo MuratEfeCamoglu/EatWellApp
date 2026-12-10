@@ -472,7 +472,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 },
                 icon: const Icon(Icons.add_rounded),
                 label: const Text(
-                  'Kendi tarifini ekle',
+                  'Malzemelerimle tarif bul',
                   textAlign: TextAlign.center,
                 ),
                 style: OutlinedButton.styleFrom(

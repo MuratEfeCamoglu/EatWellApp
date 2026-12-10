@@ -6,7 +6,7 @@ eşleştirir. Ağ isteği ve yeni paket gerektirmez.
 
 ## Akış
 
-1. Tarifler → **Malzemelerimle tarif bul** veya arama → **Kendi tarifini ekle**.
+1. Tarifler → **Malzemelerimle tarif bul** veya arama → **Malzemelerimle tarif bul**.
 2. Malzemeler aranıp seçilir. Yağ, tuz, su ve baharatlar otomatik eklenmez.
 3. İsteğe bağlı öğün, en uzun hazırlama süresi ve kullanılabilen ekipmanlar seçilir.
    Ekipman seçilmezse filtre uygulanmaz. Seçilirse bir hazırlama yönteminin
