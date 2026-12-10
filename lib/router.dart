@@ -17,6 +17,7 @@ import 'screens/profile/goals_screen.dart';
 import 'screens/profile/notifications_screen.dart';
 import 'screens/profile/personal_info_screen.dart';
 import 'screens/recipes/recipe_detail_screen.dart';
+import 'screens/recipes/recipe_recommendation_screen.dart';
 import 'screens/search/search_screen.dart';
 import 'screens/settings/language_accessibility_screen.dart';
 import 'screens/settings/settings_screen.dart';
@@ -49,6 +50,7 @@ class AppRoutes {
   static const barcode = '/barcode';
   static const foodDetail = '/food-detail';
   static const recipeDetail = '/recipe-detail';
+  static const recipeRecommendations = '/recipes/recommendations';
   static const customFood = '/custom-food';
   static const personalInfo = '/profile/personal-info';
   static const goals = '/profile/goals';
@@ -149,10 +151,31 @@ class AppRoutes {
     );
   }
 
-  static Route<void> pushRecipeDetail(Recipe recipe, {String? heroTag}) {
+  static Route<void> pushRecipeRecommendations({
+    MealType? initialMeal,
+    String initialQuery = '',
+  }) => MaterialPageRoute(
+    settings: const RouteSettings(name: recipeRecommendations),
+    builder: (_) => RecipeRecommendationScreen(
+      initialMeal: initialMeal,
+      initialQuery: initialQuery,
+    ),
+  );
+
+  static Route<void> pushRecipeDetail(
+    Recipe recipe, {
+    String? heroTag,
+    MealType? initialMeal,
+    bool selectPortionBeforeLogging = false,
+  }) {
     return MaterialPageRoute(
       settings: const RouteSettings(name: recipeDetail),
-      builder: (_) => RecipeDetailScreen(recipe: recipe, heroTag: heroTag),
+      builder: (_) => RecipeDetailScreen(
+        recipe: recipe,
+        heroTag: heroTag,
+        initialMeal: initialMeal,
+        selectPortionBeforeLogging: selectPortionBeforeLogging,
+      ),
     );
   }
 

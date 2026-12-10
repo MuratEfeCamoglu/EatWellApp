@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
+import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_back_button.dart';
@@ -24,9 +25,17 @@ const _mealLabels = {
 /// per-serving macros, tick-off ingredients and steps, and an "add to
 /// diary" action — content comes entirely from the [recipe] passed in.
 class RecipeDetailScreen extends StatefulWidget {
-  const RecipeDetailScreen({super.key, required this.recipe, this.heroTag});
+  const RecipeDetailScreen({
+    super.key,
+    required this.recipe,
+    this.heroTag,
+    this.initialMeal,
+    this.selectPortionBeforeLogging = false,
+  });
 
   final Recipe recipe;
+  final MealType? initialMeal;
+  final bool selectPortionBeforeLogging;
 
   /// Matches the tapped card's photo so it flies into the header.
   final String? heroTag;
@@ -42,6 +51,16 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   Recipe get recipe => widget.recipe;
 
   Future<void> _addToDiary() async {
+    if (widget.selectPortionBeforeLogging) {
+      await Navigator.of(context).push(
+        AppRoutes.pushFoodDetail(
+          recipe.asServing,
+          initialMeal: widget.initialMeal,
+          source: FoodLogSource.recipe,
+        ),
+      );
+      return;
+    }
     final meal = await showLiquidGlassBottomSheet<MealType>(
       context: context,
       showDragHandle: true,
@@ -217,11 +236,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       children: [
                         Row(
                           children: [
-                            Text(
-                              'Besin değerleri',
-                              style: theme.textTheme.titleMedium,
+                            Expanded(
+                              child: Text(
+                                'Besin değerleri',
+                                style: theme.textTheme.titleMedium,
+                              ),
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 8),
                             Text(
                               '1 porsiyon',
                               style: theme.textTheme.bodySmall,
@@ -342,7 +363,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           child: ElevatedButton.icon(
             onPressed: _addToDiary,
             icon: const Icon(Icons.add_rounded),
-            label: Text('Günlüğe ekle · ${recipe.calories} kcal'),
+            label: Text(
+              widget.selectPortionBeforeLogging
+                  ? 'Porsiyon ve öğün seç'
+                  : 'Günlüğe ekle · ${recipe.calories} kcal',
+            ),
           ),
         ),
       ),

@@ -460,8 +460,16 @@ class _SearchScreenState extends State<SearchScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               child: OutlinedButton.icon(
-                key: const ValueKey('create-custom-food'),
-                onPressed: _addOwnFood,
+                key: const ValueKey('find-recipes-from-ingredients'),
+                onPressed: () {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  Navigator.of(context).push(
+                    AppRoutes.pushRecipeRecommendations(
+                      initialMeal: _meal,
+                      initialQuery: _query.trim(),
+                    ),
+                  );
+                },
                 icon: const Icon(Icons.add_rounded),
                 label: const Text(
                   'Kendi tarifini ekle',

@@ -1,8 +1,8 @@
 import 'package:denge/data/app_state.dart';
 import 'package:denge/data/models.dart';
-import 'package:denge/screens/food/custom_food_screen.dart';
 import 'package:denge/screens/food/food_detail_screen.dart';
 import 'package:denge/screens/search/search_screen.dart';
+import 'package:denge/screens/recipes/recipe_recommendation_screen.dart';
 import 'package:denge/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   late AppState state;
-  final create = find.byKey(const ValueKey('create-custom-food'));
+  final create = find.byKey(const ValueKey('find-recipes-from-ingredients'));
   final results = find.byKey(const ValueKey('food-search-results'));
 
   setUp(() {
@@ -65,8 +65,10 @@ void main() {
     await tester.tap(create);
     await tester.pumpAndSettle();
 
-    final form = tester.widget<CustomFoodScreen>(find.byType(CustomFoodScreen));
-    expect(form.initialName, isEmpty);
+    final form = tester.widget<RecipeRecommendationScreen>(
+      find.byType(RecipeRecommendationScreen),
+    );
+    expect(form.initialQuery, isEmpty);
     expect(form.initialMeal, MealType.lunch);
     expect(state.customFoods, isEmpty);
     expect(state.todayEntries, isEmpty);
@@ -82,12 +84,14 @@ void main() {
       await tester.tap(create);
       await tester.pumpAndSettle();
 
-      final form = tester.widget<CustomFoodScreen>(
-        find.byType(CustomFoodScreen),
+      final form = tester.widget<RecipeRecommendationScreen>(
+        find.byType(RecipeRecommendationScreen),
       );
-      expect(form.initialName, 'pilav');
+      expect(form.initialQuery, 'pilav');
       expect(form.initialMeal, MealType.lunch);
-      Navigator.of(tester.element(find.byType(CustomFoodScreen))).pop();
+      Navigator.of(
+        tester.element(find.byType(RecipeRecommendationScreen)),
+      ).pop();
       await tester.pumpAndSettle();
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
@@ -102,7 +106,10 @@ void main() {
     'created food is listed and logged only after meal confirmation',
     (tester) async {
       await pump(tester);
-      await tester.tap(create);
+      await tester.enterText(find.byType(TextField), 'Ev öğünüm');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Yiyeceği kendin ekle'));
+      await tester.tap(find.text('Yiyeceği kendin ekle'));
       await tester.pumpAndSettle();
       await tester.enterText(field('Ad'), 'Ev öğünüm');
       await tester.enterText(field('Kalori'), '240');
@@ -118,7 +125,10 @@ void main() {
       expect(state.todayEntries.single.source, FoodLogSource.custom);
       expect(state.todayEntries.single.sourceRef, state.customFoods.single.id);
       expect(find.text('Kendi yiyeceklerin'), findsOneWidget);
-      expect(find.text('Ev öğünüm'), findsOneWidget);
+      expect(
+        find.descendant(of: results, matching: find.text('Ev öğünüm')),
+        findsOneWidget,
+      );
     },
   );
 

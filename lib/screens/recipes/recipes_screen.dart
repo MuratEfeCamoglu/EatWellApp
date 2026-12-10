@@ -8,6 +8,7 @@ import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/liquid_glass_surface.dart';
+import '../../widgets/section_card.dart';
 
 /// Tag → icon/accent color, shared by the list and detail screens.
 const recipeTagIcons = <String, IconData>{
@@ -156,6 +157,42 @@ class _RecipesScreenState extends State<RecipesScreen> {
                       onTap: _toggleSearch,
                     ),
                   ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
+                child: SectionCard(
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(AppRoutes.pushRecipeRecommendations()),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.kitchen_outlined,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Malzemelerimle tarif bul',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Elindekileri seç, mevcut tarifleri keşfet.',
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.arrow_forward_rounded),
+                    ],
+                  ),
                 ),
               ),
             ),
