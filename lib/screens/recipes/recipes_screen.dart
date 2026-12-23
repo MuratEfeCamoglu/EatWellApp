@@ -646,7 +646,6 @@ class _FeaturedRecipeCard extends StatelessWidget {
               right: 16,
               bottom: 14,
               child: LiquidGlassSurface(
-                blursBackdrop: true,
                 borderRadius: 18,
                 child: Padding(
                   padding: const EdgeInsets.all(12),

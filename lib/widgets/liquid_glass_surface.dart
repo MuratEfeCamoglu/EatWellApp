@@ -29,8 +29,12 @@ class LiquidGlassSurface extends StatefulWidget {
 
   /// Blurs and refracts what lies behind. The GPU repeats this work for every
   /// surface on every frame, so only surfaces floating over moving or detailed
-  /// content (navigation, sheets, dialogs, photos) turn it on. On the plain
-  /// page background a blur is invisible, and cards there leave it off.
+  /// content (navigation, sheets, dialogs) turn it on. On the plain page
+  /// background a blur is invisible, and cards there leave it off.
+  ///
+  /// Surfaces inside a [BackdropGroup] share a single blur, which costs about
+  /// as much as one of them. The refraction shader is skipped there, because it
+  /// depends on each surface's position and would make sharing impossible.
   final bool blursBackdrop;
 
   @override
@@ -41,6 +45,8 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface> {
   static Future<ui.FragmentProgram>? _program;
   final _surfaceKey = GlobalKey();
   ui.FragmentShader? _shader;
+  bool _shaderRequested = false;
+  BackdropKey? _sharedBackdrop;
   final Set<ScrollPosition> _scrollPositions = {};
   Animation<double>? _routeAnimation;
   Rect? _shaderBounds;
@@ -50,17 +56,16 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface> {
   Alignment _light = Alignment.topLeft;
 
   @override
-  void initState() {
-    super.initState();
-    if (widget.blursBackdrop && ui.ImageFilter.isShaderFilterSupported) {
-      _loadShader();
-    }
-  }
-
-  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (widget.blursBackdrop) _trackGeometry();
+    if (!widget.blursBackdrop) return;
+    _sharedBackdrop = BackdropGroup.of(context)?.backdropKey;
+    if (_sharedBackdrop != null) return;
+    _trackGeometry();
+    if (!_shaderRequested && ui.ImageFilter.isShaderFilterSupported) {
+      _shaderRequested = true;
+      _loadShader();
+    }
   }
 
   /// Keeps the refraction aligned while the route or an ancestor list moves.
@@ -227,6 +232,7 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface> {
             borderRadius: radius,
             child: BackdropFilter(
               enabled: widget.blursBackdrop && !highContrast,
+              backdropGroupKey: _sharedBackdrop,
               filter: filter,
               child: AnimatedContainer(
                 duration: duration,

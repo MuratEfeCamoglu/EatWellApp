@@ -172,7 +172,12 @@ void main() {
     await pumpHome(tester, const MainShell());
     await tester.pump();
     expect(liveFilters(find.byType(HomeScreen)), isEmpty);
-    expect(liveFilters(find.byType(LiquidGlassNavigationBar)), hasLength(2));
+    final navigation = liveFilters(find.byType(LiquidGlassNavigationBar));
+    expect(navigation, hasLength(2));
+    // Same key and same filter: the GPU blurs once for the bar and the button.
+    expect(navigation.first.backdropGroupKey, isNotNull);
+    expect(navigation.map((f) => f.backdropGroupKey).toSet(), hasLength(1));
+    expect(navigation.map((f) => f.filter).toSet(), hasLength(1));
   });
 
   testWidgets('diary shortcut selects the diary tab', (tester) async {
