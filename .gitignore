@@ -51,3 +51,5 @@ env/*.json
 # Local visual checks and temporary mockup builds.
 /tmp/
 /mockup/.build_first_three/
+
+/tool/screenshots/raw/
