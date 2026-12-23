@@ -159,6 +159,7 @@ class _WeightInputDialogState extends State<_WeightInputDialog> {
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       constraints: const BoxConstraints(maxWidth: 400),
       child: LiquidGlassSurface(
+        blursBackdrop: true,
         borderRadius: 32,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),

@@ -158,6 +158,23 @@ void main() {
     );
   });
 
+  // The water wave repaints on every frame, and each live backdrop filter is
+  // then blurred again, so page content must not add filters of its own.
+  testWidgets('only the floating navigation blurs its backdrop', (
+    tester,
+  ) async {
+    Iterable<BackdropFilter> liveFilters(Finder scope) => tester
+        .widgetList<BackdropFilter>(
+          find.descendant(of: scope, matching: find.byType(BackdropFilter)),
+        )
+        .where((filter) => filter.enabled);
+
+    await pumpHome(tester, const MainShell());
+    await tester.pump();
+    expect(liveFilters(find.byType(HomeScreen)), isEmpty);
+    expect(liveFilters(find.byType(LiquidGlassNavigationBar)), hasLength(2));
+  });
+
   testWidgets('diary shortcut selects the diary tab', (tester) async {
     await pumpHome(tester, const MainShell());
     await tester.ensureVisible(find.text('Günlüğe git'));

@@ -14,6 +14,7 @@ class LiquidGlassSurface extends StatefulWidget {
     this.borderRadius = 100,
     this.tint,
     this.showShadow = true,
+    this.blursBackdrop = false,
   });
 
   final Widget child;
@@ -25,6 +26,12 @@ class LiquidGlassSurface extends StatefulWidget {
 
   /// Closely spaced surfaces can omit shadows to avoid dark seams between them.
   final bool showShadow;
+
+  /// Blurs and refracts what lies behind. The GPU repeats this work for every
+  /// surface on every frame, so only surfaces floating over moving or detailed
+  /// content (navigation, sheets, dialogs, photos) turn it on. On the plain
+  /// page background a blur is invisible, and cards there leave it off.
+  final bool blursBackdrop;
 
   @override
   State<LiquidGlassSurface> createState() => _LiquidGlassSurfaceState();
@@ -45,12 +52,19 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface> {
   @override
   void initState() {
     super.initState();
-    if (ui.ImageFilter.isShaderFilterSupported) _loadShader();
+    if (widget.blursBackdrop && ui.ImageFilter.isShaderFilterSupported) {
+      _loadShader();
+    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (widget.blursBackdrop) _trackGeometry();
+  }
+
+  /// Keeps the refraction aligned while the route or an ancestor list moves.
+  void _trackGeometry() {
     final animation = ModalRoute.of(context)?.animation;
     if (_routeAnimation != animation) {
       _routeAnimation?.removeListener(_scheduleGeometryUpdate);
@@ -87,7 +101,7 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface> {
   }
 
   void _scheduleGeometryUpdate() {
-    if (!mounted || _geometryUpdateScheduled) return;
+    if (!widget.blursBackdrop || !mounted || _geometryUpdateScheduled) return;
     _geometryUpdateScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _geometryUpdateScheduled = false;
@@ -212,7 +226,7 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface> {
             key: _surfaceKey,
             borderRadius: radius,
             child: BackdropFilter(
-              enabled: !highContrast,
+              enabled: widget.blursBackdrop && !highContrast,
               filter: filter,
               child: AnimatedContainer(
                 duration: duration,

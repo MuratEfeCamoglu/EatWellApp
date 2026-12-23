@@ -83,6 +83,7 @@ class _LiquidGlassNavigationBarState extends State<LiquidGlassNavigationBar> {
             children: [
               Expanded(
                 child: LiquidGlassSurface(
+                  blursBackdrop: true,
                   duration: duration,
                   child: SizedBox(
                     height: height,
@@ -233,6 +234,7 @@ class _LiquidGlassNavigationBarState extends State<LiquidGlassNavigationBar> {
               ),
               const SizedBox(width: 10),
               LiquidGlassSurface(
+                blursBackdrop: true,
                 duration: duration,
                 child: SizedBox.square(
                   dimension: 60,

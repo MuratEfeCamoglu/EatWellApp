@@ -24,6 +24,7 @@ class LiquidGlassDialog extends StatelessWidget {
     insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
     constraints: BoxConstraints(maxWidth: maxWidth),
     child: LiquidGlassSurface(
+      blursBackdrop: true,
       borderRadius: 32,
       child: SingleChildScrollView(padding: padding, child: child),
     ),
@@ -127,6 +128,7 @@ Future<T?> showLiquidGlassBottomSheet<T>({
         12 + MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: LiquidGlassSurface(
+        blursBackdrop: true,
         borderRadius: 28,
         child: ConstrainedBox(
           constraints: BoxConstraints(

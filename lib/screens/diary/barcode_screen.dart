@@ -431,6 +431,7 @@ class _SheetCard extends StatelessWidget {
         reduceMotion: MediaQuery.disableAnimationsOf(context),
       ),
       child: LiquidGlassSurface(
+        blursBackdrop: true,
         borderRadius: 24,
         child: Padding(padding: const EdgeInsets.all(16), child: child),
       ),
