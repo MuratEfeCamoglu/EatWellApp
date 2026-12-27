@@ -80,6 +80,7 @@ flutter:
     - shaders/navigation_glass.frag
 
   assets:
+    - assets/denge_mark.png
     - assets/foods/
     - assets/recipes/
 

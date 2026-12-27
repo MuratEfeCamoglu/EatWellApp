@@ -6,11 +6,7 @@ import '../../data/app_state.dart';
 import '../../router.dart';
 import '../../widgets/liquid_glass_surface.dart';
 
-/// Port of project/Main.dc.html — full-bleed green splash with the Denge
-/// leaf mark. Advances to onboarding after a short delay or on tap.
-///
-/// Simplification: the two-tone leaf mark from the design is recreated with
-/// a single [Icons.eco_rounded] glyph rather than a pixel-exact SVG redraw.
+/// Denge mark shared with the native launch screens.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -84,15 +80,19 @@ class _SplashScreenState extends State<SplashScreen> {
                   children: [
                     LiquidGlassSurface(
                       borderRadius: 32,
+                      tint: _green,
                       child: SizedBox(
                         width: 112,
                         height: 112,
-                        child: Icon(
-                          Icons.eco_rounded,
-                          size: 64,
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? Colors.white
-                              : _green,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Image.asset(
+                            'assets/denge_mark.png',
+                            color: Theme.of(context).brightness == Brightness.light
+                                ? _green
+                                : null,
+                            semanticLabel: 'Denge logosu',
+                          ),
                         ),
                       ),
                     ),
