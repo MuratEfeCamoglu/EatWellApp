@@ -40,6 +40,7 @@ void main() {
       expect(found.food.fatG, 28.4);
       expect(found.food.servingLabel, '100 g');
       expect(found.imageUrl, 'https://img/x.jpg');
+      expect(found.food.imageUrl, 'https://img/x.jpg');
     });
 
     test('converts kJ energy when kcal is missing', () {

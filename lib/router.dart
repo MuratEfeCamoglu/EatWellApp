@@ -84,7 +84,9 @@ class AppRoutes {
   /// rather than through the named-route table above.
   static Route<void> pushFoodDetail(
     FoodItem food, {
+    DateTime? day,
     MealType? initialMeal,
+    double initialAmount = 1,
     FoodLogSource source = FoodLogSource.catalog,
     String? sourceRef,
   }) {
@@ -92,6 +94,8 @@ class AppRoutes {
       settings: const RouteSettings(name: foodDetail),
       builder: (_) => FoodDetailScreen(
         food: food,
+        initialAmount: initialAmount,
+        day: day,
         initialMeal: initialMeal,
         source: source,
         sourceRef: sourceRef,
@@ -104,6 +108,7 @@ class AppRoutes {
   static Route<void> pushCustomFood({
     String initialName = '',
     String? barcode,
+    DateTime? day,
     MealType? initialMeal,
     CustomFood? existing,
   }) {
@@ -112,6 +117,7 @@ class AppRoutes {
       builder: (_) => CustomFoodScreen(
         initialName: initialName,
         barcode: barcode,
+        day: day,
         initialMeal: initialMeal,
         existing: existing,
       ),
@@ -130,17 +136,17 @@ class AppRoutes {
   /// Pushes the food search screen, optionally pre-targeting [initialMeal]
   /// (e.g. tapping "+" on the Diary's breakfast card) instead of always
   /// defaulting to whichever meal fits the current time of day.
-  static Route<void> pushSearch({MealType? initialMeal}) {
+  static Route<void> pushSearch({DateTime? day, MealType? initialMeal}) {
     return MaterialPageRoute(
       settings: const RouteSettings(name: search),
-      builder: (_) => SearchScreen(initialMeal: initialMeal),
+      builder: (_) => SearchScreen(day: day, initialMeal: initialMeal),
     );
   }
 
-  static Route<void> pushBarcode({MealType? initialMeal}) {
+  static Route<void> pushBarcode({DateTime? day, MealType? initialMeal}) {
     return MaterialPageRoute(
       settings: const RouteSettings(name: barcode),
-      builder: (_) => BarcodeScreen(initialMeal: initialMeal),
+      builder: (_) => BarcodeScreen(day: day, initialMeal: initialMeal),
     );
   }
 
@@ -152,11 +158,13 @@ class AppRoutes {
   }
 
   static Route<void> pushRecipeRecommendations({
+    DateTime? day,
     MealType? initialMeal,
     String initialQuery = '',
   }) => MaterialPageRoute(
     settings: const RouteSettings(name: recipeRecommendations),
     builder: (_) => RecipeRecommendationScreen(
+      day: day,
       initialMeal: initialMeal,
       initialQuery: initialQuery,
     ),
@@ -165,6 +173,7 @@ class AppRoutes {
   static Route<void> pushRecipeDetail(
     Recipe recipe, {
     String? heroTag,
+    DateTime? day,
     MealType? initialMeal,
     bool selectPortionBeforeLogging = false,
   }) {
@@ -173,6 +182,7 @@ class AppRoutes {
       builder: (_) => RecipeDetailScreen(
         recipe: recipe,
         heroTag: heroTag,
+        day: day,
         initialMeal: initialMeal,
         selectPortionBeforeLogging: selectPortionBeforeLogging,
       ),

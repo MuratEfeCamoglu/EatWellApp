@@ -1,3 +1,4 @@
+import '../../widgets/day_summary_builder.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -26,9 +27,11 @@ const _mealNames = {
 class RecipeRecommendationScreen extends StatefulWidget {
   const RecipeRecommendationScreen({
     super.key,
+    this.day,
     this.initialMeal,
     this.initialQuery = '',
   });
+  final DateTime? day;
   final MealType? initialMeal;
   final String initialQuery;
 
@@ -397,11 +400,14 @@ class _RecipeRecommendationScreenState
     );
   }
 
-  Widget _resultsStep(BuildContext context) {
+  Widget _resultsStep(BuildContext context) => DaySummaryBuilder(
+    day: widget.day,
+    builder: (context, summary) => _results(context, summary.kcal),
+  );
+  Widget _results(BuildContext context, int consumed) {
     final state = context.watch<AppState>();
     final theme = Theme.of(context);
-    final remaining = (state.user.calorieGoal - state.caloriesConsumedToday)
-        .clamp(0, 99999);
+    final remaining = (state.user.calorieGoal - consumed).clamp(0, 99999);
     final matches = recommendRecipes(
       recipes: MockData.recipes,
       available: _available,
@@ -501,6 +507,7 @@ class _RecipeRecommendationScreenState
         onTap: () => Navigator.of(context).push(
           AppRoutes.pushRecipeDetail(
             recipe,
+            day: widget.day,
             initialMeal: _meal,
             selectPortionBeforeLogging: true,
           ),

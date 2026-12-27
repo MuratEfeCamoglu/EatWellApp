@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/liquid_glass_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
@@ -10,16 +9,8 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_back_button.dart';
 import '../../widgets/section_card.dart';
-import '../search/search_screen.dart' show defaultMealForNow;
 import 'recipes_screen.dart';
 import '../../widgets/liquid_glass_surface.dart';
-
-const _mealLabels = {
-  MealType.breakfast: 'Kahvaltı',
-  MealType.lunch: 'Öğle yemeği',
-  MealType.dinner: 'Akşam yemeği',
-  MealType.snack: 'Ara öğün',
-};
 
 /// Recipe detail: collapsing photo header, time/serving/difficulty stats,
 /// per-serving macros, tick-off ingredients and steps, and an "add to
@@ -29,11 +20,13 @@ class RecipeDetailScreen extends StatefulWidget {
     super.key,
     required this.recipe,
     this.heroTag,
+    this.day,
     this.initialMeal,
     this.selectPortionBeforeLogging = false,
   });
 
   final Recipe recipe;
+  final DateTime? day;
   final MealType? initialMeal;
   final bool selectPortionBeforeLogging;
 
@@ -51,73 +44,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   Recipe get recipe => widget.recipe;
 
   Future<void> _addToDiary() async {
-    if (widget.selectPortionBeforeLogging) {
-      await Navigator.of(context).push(
-        AppRoutes.pushFoodDetail(
-          recipe.asServing,
-          initialMeal: widget.initialMeal,
-          source: FoodLogSource.recipe,
-        ),
-      );
-      return;
-    }
-    final meal = await showLiquidGlassBottomSheet<MealType>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(
-                'Hangi öğüne eklensin?',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            for (final type in MealType.values)
-              ListTile(
-                leading: Icon(
-                  type == defaultMealForNow()
-                      ? Icons.radio_button_checked_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                ),
-                title: Text(_mealLabels[type]!),
-                onTap: () => Navigator.of(context).pop(type),
-              ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-        ),
+    await Navigator.of(context).push(
+      AppRoutes.pushFoodDetail(
+        recipe.asServing,
+        day: widget.day,
+        initialMeal: widget.initialMeal,
+        source: FoodLogSource.recipe,
       ),
     );
-    if (meal == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await context.read<AppState>().addFoodToMeal(
-        meal,
-        recipe.asServing,
-        1,
-        source: FoodLogSource.recipe,
-      );
-    } catch (_) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Tarif kaydedilemedi, lütfen tekrar dene.'),
-          ),
-        );
-      return;
-    }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            '1 porsiyon ${recipe.title} ${_mealLabels[meal]} listesine eklendi',
-          ),
-        ),
-      );
   }
 
   @override
@@ -149,8 +83,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       : Icons.favorite_border_rounded,
                   color: colors.streak,
                   tooltip: favorite ? 'Favorilerden çıkar' : 'Favorilere ekle',
-                  onTap: () =>
-                      context.read<AppState>().toggleFavoriteRecipe(recipe),
+                  onTap: () => toggleRecipeFavorite(context, recipe),
                 ),
               ],
             ),

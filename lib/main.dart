@@ -10,6 +10,7 @@ import 'data/db/app_database.dart';
 import 'data/local_reminder_scheduler.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
+import 'widgets/glass_notice.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -81,7 +82,11 @@ class _DengeAppState extends State<DengeApp> with WidgetsBindingObserver {
     if (error != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _messengerKey.currentState?.showSnackBar(
-          SnackBar(content: Text(error), duration: const Duration(seconds: 8)),
+          glassNotice(
+            error: true,
+            content: Text(error),
+            duration: const Duration(seconds: 8),
+          ),
         );
       });
     }

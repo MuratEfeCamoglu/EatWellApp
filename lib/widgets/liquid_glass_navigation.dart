@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
-import '../theme/app_theme.dart';
 import 'liquid_glass_surface.dart';
 
 class LiquidGlassNavigationBar extends StatefulWidget {
@@ -67,7 +66,7 @@ class _LiquidGlassNavigationBarState extends State<LiquidGlassNavigationBar> {
       68.0,
       36 + MediaQuery.textScalerOf(context).scale(11) * 2.1,
     );
-    final accent = AppTheme.primaryText(theme.brightness);
+    final accent = scheme.onPrimaryContainer;
     final position = _dragPosition ?? widget.currentIndex.toDouble();
     final highlightedIndex = position.round();
 

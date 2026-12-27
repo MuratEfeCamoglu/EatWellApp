@@ -1,3 +1,4 @@
+import 'package:denge/screens/diary/diary_screen.dart';
 import 'package:denge/data/app_state.dart';
 import 'package:denge/data/mock_data.dart';
 import 'package:denge/data/models.dart';
@@ -50,6 +51,32 @@ void main() {
         ),
       ),
     );
+  }
+
+  for (final dark in [false, true]) {
+    testWidgets('Tabs keep the same app theme (dark=$dark)', (tester) async {
+      await pumpHome(tester, const MainShell(), dark: dark);
+      final expectedBackground = dark
+          ? const Color(0xFF0C0C0E)
+          : const Color(0xFFF5F8F4);
+      final navigation = find.byType(LiquidGlassNavigationBar);
+
+      void expectPalette(Finder screen) {
+        expect(
+          Theme.of(tester.element(screen)).scaffoldBackgroundColor,
+          expectedBackground,
+        );
+        expect(
+          Theme.of(tester.element(navigation)).scaffoldBackgroundColor,
+          expectedBackground,
+        );
+      }
+
+      expectPalette(find.text('Bugünkü kaloriler'));
+      await tester.tap(find.byTooltip('Günlük'));
+      await tester.pumpAndSettle();
+      expectPalette(find.byType(DiaryScreen, skipOffstage: false));
+    });
   }
 
   testWidgets('the water goal accepts typed litres and 250 ml steps', (

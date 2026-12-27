@@ -40,6 +40,32 @@ void main() {
     return db;
   }
 
+  for(final useDb in [true,false]){
+    test('past entries stay on their day when copied, moved or undone (db=$useDb)',()async{
+      final state=await loaded(db:useDb?memoryDb():null);
+      final day=DateTime(2026,10,6);
+      final today=await state.addFoodToMeal(MealType.lunch,menemen,1);
+      final entry=await state.addFoodToMeal(MealType.breakfast,menemen,0.15,day:day,source:FoodLogSource.barcode,sourceRef:'3017620422003');
+      expect(state.recentProducts.single.amount,0.15);
+      final copy=await state.copyEntry(entry,MealType.snack);
+      expect(copy.id,isNot(entry.id));
+      expect(copy.date,'2026-10-06');
+      expect(copy.sourceRef,entry.sourceRef);
+      expect(copy.kcal,entry.kcal);
+      expect(copy.proteinG,entry.proteinG);
+      await state.updateEntry(entry.id,meal:MealType.dinner);
+      final rows=await state.watchEntriesForDate(day).first;
+      expect(rows.map((e)=>e.meal),unorderedEquals([MealType.dinner,MealType.snack]));
+      expect(rows.every((e)=>e.amount==0.15),isTrue);
+      await state.deleteEntry(copy.id);
+      expect((await state.watchEntriesForDate(day).first).single.id,entry.id);
+      await state.restoreEntry(copy.id);
+      expect((await state.watchEntriesForDate(day).first).length,2);
+      await expectLater(state.addFoodToMeal(MealType.dinner,menemen,1,day:DateTime(2026,10,8)),throwsArgumentError);
+      expect(state.todayEntries.single.id,today.id);
+    });
+  }
+
   test('loads without a database (existing widget tests rely on this)',
       () async {
     final state = await loaded();
@@ -55,6 +81,28 @@ void main() {
   });
 
   group('diary', () {
+    test('barcode grams retain original calorie basis after database reload',
+        () async {
+      final db = memoryDb();
+      final first = await loaded(db: db, autoDispose: false);
+      const spread = FoodItem(
+        name: 'Nutella', brand: 'Ferrero', caloriesPer100g: 539,
+        proteinG: 6.3, carbsG: 57.5, fatG: 30.9, portionSize: 15,
+      );
+      final entry = await first.addFoodToMeal(
+        MealType.breakfast, spread, 0.15,
+        source: FoodLogSource.barcode, sourceRef: '3017620422003',
+      );
+      expect(entry.kcal, 81);
+      first.dispose();
+      final second = await loaded(db: db);
+      expect(second.recentProducts.single.food.portionSize, 15);
+      await second.updateEntry(entry.id, amount: 1);
+      expect(second.todayEntries.single.kcal, 539);
+      await second.removeRecentProduct('3017620422003');
+      expect(second.todayEntries.single.id, entry.id);
+    });
+
     test('addFoodToMeal raises calories and macros (no database)', () async {
       final state = await loaded();
       await state.addFoodToMeal(MealType.breakfast, menemen, 2);

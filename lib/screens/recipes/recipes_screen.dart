@@ -7,6 +7,7 @@ import '../../data/models.dart';
 import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/liquid_glass_surface.dart';
 import '../../widgets/section_card.dart';
 
@@ -85,17 +86,15 @@ class _RecipesScreenState extends State<RecipesScreen> {
         r.ingredients.any((i) => i.toLowerCase().contains(q));
   }
 
-  /// Recipes that fit in [remainingKcal], most protein per calorie first —
-  /// falls back to the whole catalog when the day's budget is used up.
+  /// Recipes that fit in [remainingKcal], most protein per calorie first.
   List<Recipe> _forYou(int remainingKcal) {
     final fitting = MockData.recipes
         .where((r) => r.calories <= remainingKcal)
         .toList();
-    final pool = fitting.isEmpty ? [...MockData.recipes] : fitting;
-    pool.sort(
+    fitting.sort(
       (a, b) => (b.proteinG / b.calories).compareTo(a.proteinG / a.calories),
     );
-    return pool.take(6).toList();
+    return fitting.take(6).toList();
   }
 
   void _open(Recipe recipe, String heroTag) {
@@ -125,8 +124,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
 
     final remainingKcal = (state.user.calorieGoal - state.caloriesConsumedToday)
         .clamp(0, 99999);
-    final showForYou = _selected == _all && _query.isEmpty;
-    final forYou = showForYou ? _forYou(remainingKcal) : const <Recipe>[];
+    final forYou = _selected == _all && _query.isEmpty && remainingKcal > 0
+        ? _forYou(remainingKcal)
+        : const <Recipe>[];
 
     return Scaffold(
       body: SafeArea(
@@ -135,10 +135,10 @@ class _RecipesScreenState extends State<RecipesScreen> {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.pageInset(context),
                   AppSpacing.md,
-                  AppSpacing.xl,
+                  AppSpacing.pageInset(context),
                   0,
                 ),
                 child: Row(
@@ -162,7 +162,12 @@ class _RecipesScreenState extends State<RecipesScreen> {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.pageInset(context),
+                  20,
+                  AppSpacing.pageInset(context),
+                  4,
+                ),
                 child: SectionCard(
                   onTap: () => Navigator.of(
                     context,
@@ -202,10 +207,10 @@ class _RecipesScreenState extends State<RecipesScreen> {
                 curve: Curves.easeOut,
                 child: _searching
                     ? Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.xl,
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.pageInset(context),
                           AppSpacing.lg,
-                          AppSpacing.xl,
+                          AppSpacing.pageInset(context),
                           0,
                         ),
                         child: LiquidGlassSurface(
@@ -226,12 +231,12 @@ class _RecipesScreenState extends State<RecipesScreen> {
             ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 48 + AppSpacing.lg * 2,
+                height: 48 + AppSpacing.sectionGap(context) * 2,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
-                    vertical: AppSpacing.lg,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageInset(context),
+                    vertical: AppSpacing.sectionGap(context),
                   ),
                   itemCount: tags.length,
                   separatorBuilder: (_, __) =>
@@ -252,11 +257,11 @@ class _RecipesScreenState extends State<RecipesScreen> {
                 ),
               ),
             ),
-            if (showForYou) ...[
+            if (forYou.isNotEmpty) ...[
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pageInset(context),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,15 +286,15 @@ class _RecipesScreenState extends State<RecipesScreen> {
                   height: 250,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.xl,
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.pageInset(context),
                       AppSpacing.md,
-                      AppSpacing.xl,
+                      AppSpacing.pageInset(context),
                       AppSpacing.sm,
                     ),
                     itemCount: forYou.length,
                     separatorBuilder: (_, __) =>
-                        const SizedBox(width: AppSpacing.lg),
+                        SizedBox(width: AppSpacing.sectionGap(context)),
                     itemBuilder: (context, i) {
                       final recipe = forYou[i];
                       final heroTag = 'foryou-${recipe.title}';
@@ -305,10 +310,10 @@ class _RecipesScreenState extends State<RecipesScreen> {
             ],
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.pageInset(context),
                   AppSpacing.lg,
-                  AppSpacing.xl,
+                  AppSpacing.pageInset(context),
                   AppSpacing.md,
                 ),
                 child: Row(
@@ -339,18 +344,18 @@ class _RecipesScreenState extends State<RecipesScreen> {
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.pageInset(context),
                   0,
-                  AppSpacing.xl,
+                  AppSpacing.pageInset(context),
                   120,
                 ),
                 sliver: SliverGrid.builder(
                   itemCount: filtered.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    mainAxisSpacing: AppSpacing.lg,
-                    crossAxisSpacing: AppSpacing.lg,
+                    mainAxisSpacing: AppSpacing.sectionGap(context),
+                    crossAxisSpacing: AppSpacing.sectionGap(context),
                     childAspectRatio: 0.74,
                   ),
                   itemBuilder: (context, i) {
@@ -493,7 +498,7 @@ class _FavoriteButton extends StatelessWidget {
       borderRadius: 100,
       child: InkWell(
         customBorder: const CircleBorder(),
-        onTap: () => context.read<AppState>().toggleFavoriteRecipe(recipe),
+        onTap: () => toggleRecipeFavorite(context, recipe),
         child: SizedBox(
           width: 36,
           height: 36,
@@ -738,33 +743,38 @@ class _GridRecipeCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        recipe.tag.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 10,
-                          letterSpacing: 0.6,
-                          fontWeight: FontWeight.w900,
-                          color: recipeTagColor(
-                            recipe,
-                            brightness: theme.brightness,
+                  Flexible(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          recipe.tag.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 0.6,
+                            fontWeight: FontWeight.w900,
+                            color: recipeTagColor(
+                              recipe,
+                              brightness: theme.brightness,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        recipe.title,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          height: 1.2,
+                        const SizedBox(height: 2),
+                        Flexible(
+                          child: Text(
+                            recipe.title,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              height: 1.2,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   _MetaRow(recipe: recipe),
                 ],
@@ -786,10 +796,10 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.pageInset(context),
         AppSpacing.xl,
-        AppSpacing.xl,
-        AppSpacing.xl,
+        AppSpacing.pageInset(context),
         120,
       ),
       child: Column(
@@ -813,4 +823,20 @@ class _EmptyState extends StatelessWidget {
       ),
     );
   }
+}
+
+void toggleRecipeFavorite(BuildContext context, Recipe recipe) {
+  final state = context.read<AppState>();
+  state.toggleFavoriteRecipe(recipe);
+  ScaffoldMessenger.of(context)
+    ..removeCurrentSnackBar()
+    ..showSnackBar(
+      glassNotice(
+        content: Text(
+          state.isFavoriteRecipe(recipe)
+              ? 'Tarif favorilerine eklendi'
+              : 'Tarif favorilerinden çıkarıldı',
+        ),
+      ),
+    );
 }

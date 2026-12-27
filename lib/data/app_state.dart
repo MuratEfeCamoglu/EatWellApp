@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth.dart';
+import 'barcode_history.dart';
 import 'custom_food.dart';
 import 'db/app_database.dart';
 import 'db/date_key.dart';
@@ -199,8 +200,7 @@ class AppState extends ChangeNotifier {
   bool _profileSyncAgain = false;
 
   // ---- push sync (B4)
-  bool get _syncEnabled =>
-      syncBackend != null && isSignedIn && hasCloudConsent;
+  bool get _syncEnabled => syncBackend != null && isSignedIn && hasCloudConsent;
   SyncStatus _syncStatus = SyncStatus.pending;
   SyncStatus get syncStatus => _syncEnabled ? _syncStatus : SyncStatus.off;
 
@@ -256,7 +256,10 @@ class AppState extends ChangeNotifier {
     required String password,
   }) async {
     final result = await _auth.signUp(
-        email: email.trim(), password: password, name: name.trim());
+      email: email.trim(),
+      password: password,
+      name: name.trim(),
+    );
     draft
       ..name = name.trim()
       ..email = email.trim();
@@ -322,9 +325,11 @@ class AppState extends ChangeNotifier {
     if (!setupComplete) return null;
     final c = consent;
     return ProfileSnapshot(
-      createdAt: (memberSince ?? DateTime.fromMillisecondsSinceEpoch(_profileUpdatedAt))
-          .toUtc()
-          .millisecondsSinceEpoch,
+      createdAt:
+          (memberSince ??
+                  DateTime.fromMillisecondsSinceEpoch(_profileUpdatedAt))
+              .toUtc()
+              .millisecondsSinceEpoch,
       updatedAt: _profileUpdatedAt,
       name: user.name,
       email: user.email,
@@ -373,13 +378,17 @@ class AppState extends ChangeNotifier {
     if (consentVersion != null && consentAt != null) {
       consent = ConsentRecord(
         version: consentVersion,
-        acceptedAt:
-            DateTime.fromMillisecondsSinceEpoch(consentAt, isUtc: true).toLocal(),
+        acceptedAt: DateTime.fromMillisecondsSinceEpoch(
+          consentAt,
+          isUtc: true,
+        ).toLocal(),
       );
     }
     setupComplete = true;
-    memberSince ??=
-        DateTime.fromMillisecondsSinceEpoch(s.createdAt, isUtc: true).toLocal();
+    memberSince ??= DateTime.fromMillisecondsSinceEpoch(
+      s.createdAt,
+      isUtc: true,
+    ).toLocal();
     _profileUpdatedAt = s.updatedAt;
     notifyListeners();
 
@@ -411,7 +420,8 @@ class AppState extends ChangeNotifier {
         prefs.setString(_kActivity, activityLevel!.name),
       if (weightGoal != null) prefs.setString(_kGoalType, weightGoal!.name),
       if (c != null) prefs.setString(_kConsentVersion, c.version),
-      if (c != null) prefs.setString(_kConsentAt, c.acceptedAt.toIso8601String()),
+      if (c != null)
+        prefs.setString(_kConsentAt, c.acceptedAt.toIso8601String()),
     ]);
   }
 
@@ -527,10 +537,14 @@ class AppState extends ChangeNotifier {
         developer.log('Sync failed', error: e, stackTrace: st);
         _syncFailures++;
         _syncStatus = SyncStatus.error;
-        final backoff = Duration(seconds: 30 * (1 << (_syncFailures - 1).clamp(0, 5)));
-        _scheduleRetry(backoff < const Duration(minutes: 15)
-            ? backoff
-            : const Duration(minutes: 15));
+        final backoff = Duration(
+          seconds: 30 * (1 << (_syncFailures - 1).clamp(0, 5)),
+        );
+        _scheduleRetry(
+          backoff < const Duration(minutes: 15)
+              ? backoff
+              : const Duration(minutes: 15),
+        );
       } finally {
         _syncRun = null;
         notifyListeners();
@@ -584,23 +598,24 @@ class AppState extends ChangeNotifier {
   /// Legacy per-meal view used by Home: one card per meal with the food
   /// names joined by commas, derived from [todayEntries].
   List<MealEntry> get todaysMeals => [
-        for (final type in MealType.values)
-          _mealEntry(type, _todaySummary.meal(type)),
-      ];
+    for (final type in MealType.values)
+      _mealEntry(type, _todaySummary.meal(type)),
+  ];
 
   static MealEntry _mealEntry(MealType type, MealSummary meal) => MealEntry(
-        type: type,
-        title: _mealTitles[type]!,
-        description: meal.entries.isEmpty
-            ? 'Henüz eklenmedi'
-            : meal.entries.map((e) => e.foodName).join(', '),
-        calories: meal.kcal,
-        logged: meal.entries.isNotEmpty,
-      );
+    type: type,
+    title: _mealTitles[type]!,
+    description: meal.entries.isEmpty
+        ? 'Henüz eklenmedi'
+        : meal.entries.map((e) => e.foodName).join(', '),
+    calories: meal.kcal,
+    logged: meal.entries.isNotEmpty,
+  );
 
   double get proteinConsumedG => _todaySummary.proteinG;
   double get carbsConsumedG => _todaySummary.carbsG;
   double get fatConsumedG => _todaySummary.fatG;
+
   /// Glasses drunk today; reloaded for the new day after midnight.
   int get waterGlasses => _waterGlasses;
   int _waterGlasses = 0;
@@ -641,7 +656,7 @@ class AppState extends ChangeNotifier {
   Set<String> _loggedDates = const {};
 
   Set<String> get _datesForStats => _foodLog == null
-      ? {if (todayEntries.isNotEmpty) _todayKey}
+      ? {for (final e in _memoryEntries) e.date}
       : _loggedDates;
 
   /// Current logging streak, always derived from the diary (never stored).
@@ -685,10 +700,14 @@ class AppState extends ChangeNotifier {
   /// Titles of recipes the user has hearted, persisted across restarts.
   final Set<String> favoriteRecipes = {};
 
-  bool isFavoriteRecipe(Recipe recipe) => favoriteRecipes.contains(recipe.title);
+  bool isFavoriteRecipe(Recipe recipe) =>
+      favoriteRecipes.contains(recipe.title);
 
-  void toggleFavoriteRecipe(Recipe recipe) {
-    if (!favoriteRecipes.remove(recipe.title)) favoriteRecipes.add(recipe.title);
+  void toggleFavoriteRecipe(Recipe recipe) =>
+      toggleFavoriteRecipeTitle(recipe.title);
+
+  void toggleFavoriteRecipeTitle(String title) {
+    if (!favoriteRecipes.remove(title)) favoriteRecipes.add(title);
     notifyListeners();
     _prefs?.setStringList(_kFavoriteRecipes, favoriteRecipes.toList());
   }
@@ -720,7 +739,9 @@ class AppState extends ChangeNotifier {
   /// One-time copy of a pre-database install's profile weight into
   /// `weight_entries`, dated today, so its chart doesn't start empty.
   Future<void> _migrateLegacyWeight(
-      WeightRepository repo, SharedPreferences prefs) async {
+    WeightRepository repo,
+    SharedPreferences prefs,
+  ) async {
     if (prefs.getBool(_kWeightMigrated) ?? false) return;
     if (await repo.latest() == null && user.weightKg > 0) {
       await repo.addEntry(user.weightKg, clock());
@@ -785,10 +806,14 @@ class AppState extends ChangeNotifier {
     weeklyPaceKg = prefs.getDouble(_kWeeklyPace) ?? 0.5;
     gender = enumByName(Gender.values, prefs.getString(_kGender));
     age = prefs.getInt(_kAge);
-    activityLevel = enumByName(ActivityLevel.values, prefs.getString(_kActivity));
+    activityLevel = enumByName(
+      ActivityLevel.values,
+      prefs.getString(_kActivity),
+    );
     weightGoal = enumByName(WeightGoal.values, prefs.getString(_kGoalType));
-    notificationSettings =
-        NotificationSettings.fromJson(prefs.getString(_kNotifications));
+    notificationSettings = NotificationSettings.fromJson(
+      prefs.getString(_kNotifications),
+    );
     _profileUpdatedAt = prefs.getInt(_kProfileUpdatedAt) ?? 0;
     _cloudConsentVersion = prefs.getString(_kCloudConsentVersion);
     final cloudAt = prefs.getString(_kCloudConsentAt);
@@ -796,7 +821,9 @@ class AppState extends ChangeNotifier {
     final syncedAt = prefs.getString(_kLastSyncedAt);
     lastSyncedAt = syncedAt == null ? null : DateTime.tryParse(syncedAt);
     final memberSinceStr = prefs.getString(_kMemberSince);
-    memberSince = memberSinceStr == null ? null : DateTime.tryParse(memberSinceStr);
+    memberSince = memberSinceStr == null
+        ? null
+        : DateTime.tryParse(memberSinceStr);
     if (setupComplete) {
       user = UserProfile(
         name: prefs.getString(_kName) ?? '',
@@ -871,7 +898,8 @@ class AppState extends ChangeNotifier {
       prefs.setDouble(_kHeight, heightCm),
       if (gender != null) prefs.setString(_kGender, gender.name),
       if (age != null) prefs.setInt(_kAge, age),
-      if (activityLevel != null) prefs.setString(_kActivity, activityLevel.name),
+      if (activityLevel != null)
+        prefs.setString(_kActivity, activityLevel.name),
     ]);
     await _touchProfile();
   }
@@ -935,8 +963,9 @@ class AppState extends ChangeNotifier {
   /// denied (the choice is still saved so it works once allowed in system
   /// settings). Throws if scheduling itself fails.
   Future<bool> updateNotificationSettings(NotificationSettings settings) async {
-    final granted =
-        settings.anyEnabled ? await reminders.requestPermission() : true;
+    final granted = settings.anyEnabled
+        ? await reminders.requestPermission()
+        : true;
     notificationSettings = settings;
     notifyListeners();
     final prefs = await _prefsOrLoad();
@@ -968,6 +997,7 @@ class AppState extends ChangeNotifier {
     customFoods = const [];
     _loggedDates = const {};
     _memoryDeleted.clear();
+    _memoryEntries.clear();
     _waterGlasses = 0;
     gender = null;
     age = null;
@@ -988,6 +1018,119 @@ class AppState extends ChangeNotifier {
     await load(db: db);
   }
 
+  String get _favoriteFoodKey => 'favorite_foods_v1_${account?.id ?? 'local'}';
+
+  List<RecentProduct> get favoriteFoods {
+    final products = <RecentProduct>[];
+    for (final raw
+        in _prefs?.getStringList(_favoriteFoodKey) ?? const <String>[]) {
+      final saved = RecentProduct.decode(raw);
+      if (saved == null) continue;
+      if (saved.customId == null) {
+        products.add(saved);
+      } else {
+        final current = customFoods
+            .where((f) => f.id == saved.customId)
+            .firstOrNull;
+        if (current != null) {
+          products.add(
+            RecentProduct(
+              current.barcode ?? '',
+              current.asFoodItem,
+              customId: current.id,
+            ),
+          );
+        }
+      }
+    }
+    return products;
+  }
+
+  bool isFavoriteFood(RecentProduct product) =>
+      favoriteFoods.any((p) => p.identity == product.identity);
+
+  Future<void> toggleFavoriteFood(RecentProduct product) async {
+    final key = _favoriteFoodKey;
+    final prefs = await _prefsOrLoad();
+    if (key != _favoriteFoodKey) return;
+    final items = favoriteFoods;
+    final index = items.indexWhere((p) => p.identity == product.identity);
+    if (index < 0) {
+      items.insert(0, product);
+    } else {
+      items.removeAt(index);
+    }
+    if (!await prefs.setStringList(
+      key,
+      items.map((p) => p.encode()).toList(),
+    )) {
+      throw StateError('Favoriler kaydedilemedi.');
+    }
+    notifyListeners();
+  }
+
+  String get _historyKey => 'recent_barcodes_v1_${account?.id ?? 'local'}';
+  List<RecentProduct> get recentProducts {
+    final products = <RecentProduct>[];
+    for (final raw in _prefs?.getStringList(_historyKey) ?? const <String>[]) {
+      final item = RecentProduct.decode(raw);
+      if (item == null) continue;
+      final custom = customFoodForBarcode(item.code);
+      if (custom != null) {
+        products.add(
+          RecentProduct(
+            item.code,
+            custom.asFoodItem,
+            customId: custom.id,
+            amount: custom.asFoodItem.servingLabel == item.food.servingLabel
+                ? item.amount
+                : 1,
+          ),
+        );
+      } else if (item.customId == null) {
+        products.add(item);
+      }
+    }
+    return products;
+  }
+
+  // Use the unrounded serving basis only when it reproduces the frozen
+  // entry. A different formulation must never replace historical values.
+  FoodItem? barcodeBasis(FoodLogEntry entry) {
+    if (entry.source != FoodLogSource.barcode) return null;
+    final food = recentProducts
+        .where((p) => p.code == entry.sourceRef)
+        .firstOrNull
+        ?.food;
+    if (food == null ||
+        food.name != entry.foodName ||
+        food.brand != entry.brand ||
+        food.servingLabel != entry.servingLabel ||
+        (food.caloriesPer100g * entry.amount).round() != entry.kcal ||
+        (food.proteinG * entry.amount - entry.proteinG).abs() > 0.00001 ||
+        (food.carbsG * entry.amount - entry.carbsG).abs() > 0.00001 ||
+        (food.fatG * entry.amount - entry.fatG).abs() > 0.00001) {
+      return null;
+    }
+    return food;
+  }
+
+  Future<void> _writeHistory(List<RecentProduct> items) async {
+    final key = _historyKey;
+    final prefs = _prefs ?? await _prefsOrLoad();
+    if (!await prefs.setStringList(
+      key,
+      items.take(30).map((p) => p.encode()).toList(),
+    )) {
+      throw StateError('Barkod geçmişi kaydedilemedi.');
+    }
+  }
+
+  Future<void> removeRecentProduct(String code) async {
+    await _writeHistory(recentProducts..removeWhere((p) => p.code == code));
+    notifyListeners();
+  }
+
   /// The user's own foods, sorted by name.
   List<CustomFood> customFoods = const [];
   CustomFoodRepository? _customFoodRepo;
@@ -1005,7 +1148,8 @@ class AppState extends ChangeNotifier {
 
   void _setMemoryCustomFoods(List<CustomFood> foods) {
     customFoods = List.unmodifiable(
-        [...foods]..sort((a, b) => a.name.compareTo(b.name)));
+      [...foods]..sort((a, b) => a.name.compareTo(b.name)),
+    );
   }
 
   /// Saves a new own food and returns it with its id. Throws on failure.
@@ -1026,8 +1170,9 @@ class AppState extends ChangeNotifier {
   Future<void> updateCustomFood(CustomFood food) async {
     final repo = _customFoodRepo;
     if (repo == null) {
-      _setMemoryCustomFoods(
-          [for (final f in customFoods) f.id == food.id ? food : f]);
+      _setMemoryCustomFoods([
+        for (final f in customFoods) f.id == food.id ? food : f,
+      ]);
     } else {
       await repo.update(food, clock());
       customFoods = List.unmodifiable(await repo.all());
@@ -1040,7 +1185,10 @@ class AppState extends ChangeNotifier {
   Future<void> deleteCustomFood(String id) async {
     final repo = _customFoodRepo;
     if (repo == null) {
-      _setMemoryCustomFoods([for (final f in customFoods) if (f.id != id) f]);
+      _setMemoryCustomFoods([
+        for (final f in customFoods)
+          if (f.id != id) f,
+      ]);
     } else {
       await repo.delete(id, clock());
       customFoods = List.unmodifiable(await repo.all());
@@ -1083,8 +1231,11 @@ class AppState extends ChangeNotifier {
         await db.purgeSoftDeleted(clock(), requireSynced: isSignedIn);
       } catch (e, st) {
         // Housekeeping only; never block the app on it.
-        developer.log('Purging old deleted rows failed',
-            error: e, stackTrace: st);
+        developer.log(
+          'Purging old deleted rows failed',
+          error: e,
+          stackTrace: st,
+        );
       }
       _db = db;
       await _tablesSub?.cancel();
@@ -1125,7 +1276,7 @@ class AppState extends ChangeNotifier {
 
     final repo = _foodLog;
     if (repo == null) {
-      _setTodayEntries(const []);
+      _refreshMemory();
       _waterGlasses = 0;
     } else {
       try {
@@ -1137,13 +1288,18 @@ class AppState extends ChangeNotifier {
         _setTodayEntries(const []);
       }
       final key = _todayKey;
-      _todaySub = repo.watchDate(key).listen((entries) {
-        if (key != _todayKey) return;
-        _setTodayEntries(entries);
-        notifyListeners();
-      }, onError: (Object e, StackTrace st) {
-        developer.log('Watching today failed', error: e, stackTrace: st);
-      });
+      _todaySub = repo
+          .watchDate(key)
+          .listen(
+            (entries) {
+              if (key != _todayKey) return;
+              _setTodayEntries(entries);
+              notifyListeners();
+            },
+            onError: (Object e, StackTrace st) {
+              developer.log('Watching today failed', error: e, stackTrace: st);
+            },
+          );
       final nextMidnight = DateTime(now.year, now.month, now.day + 1);
       _midnightTimer = Timer(
         nextMidnight.difference(now) + const Duration(seconds: 1),
@@ -1161,12 +1317,17 @@ class AppState extends ChangeNotifier {
   }
 
   /// Live entries of the local day containing [day], for the Diary's day
-  /// browser. Without a database only today has (in-memory) entries.
+  /// browser. Without a database, entries last for this session.
   Stream<List<FoodLogEntry>> watchEntriesForDate(DateTime day) {
     final key = dateKey(day);
     final repo = _foodLog;
     if (repo == null) {
-      return Stream.value(key == _todayKey ? todayEntries : const []);
+      return Stream.multi((sink) {
+        void emit() => sink.add(_memoryDay(key));
+        addListener(emit);
+        sink.onCancel = () => removeListener(emit);
+        emit();
+      });
     }
     return repo.watchDate(key);
   }
@@ -1331,33 +1492,87 @@ class AppState extends ChangeNotifier {
   /// Adds [amount] servings (matching [food]'s serving size) of [food] to
   /// today's [type] meal and saves it. Throws if the write fails so the
   /// calling screen can tell the user.
-  Future<void> addFoodToMeal(
+  Future<FoodLogEntry> addFoodToMeal(
     MealType type,
     FoodItem food,
     double amount, {
     FoodLogSource source = FoodLogSource.catalog,
     String? sourceRef,
+    DateTime? day,
   }) async {
     await rollOverDayIfNeeded();
     final now = clock();
-    final draft = FoodLogEntry.fromFood(food, amount, type, now,
-        source: source, sourceRef: sourceRef);
-    final repo = _foodLog;
-    if (repo == null) {
-      _setTodayEntries([
-        ...todayEntries,
-        draft.copyWith(id: 'mem-${_memoryIds++}'),
-      ]);
-    } else {
-      await repo.add(draft, now);
-      await _refreshToday(repo);
+    final owner = _historyKey;
+    final draft = FoodLogEntry.fromFood(
+      food,
+      amount,
+      type,
+      now,
+      source: source,
+      sourceRef: sourceRef,
+    ).copyWith(date: dateKey(day ?? now));
+    final saved = await _insertEntry(draft, now);
+    final code = switch (source) {
+      FoodLogSource.barcode => sourceRef,
+      FoodLogSource.custom =>
+        customFoods.where((f) => f.id == sourceRef).firstOrNull?.barcode,
+      _ => null,
+    };
+    if (code != null && code.isNotEmpty && owner == _historyKey) {
+      try {
+        await _writeHistory([
+          RecentProduct(
+            code,
+            food,
+            amount: amount,
+            customId: source == FoodLogSource.custom ? sourceRef : null,
+          ),
+          ...recentProducts.where((p) => p.code != code),
+        ]);
+      } catch (e, st) {
+        // History is optional. The confirmed diary write already succeeded.
+        developer.log('Barcode history write failed', error: e, stackTrace: st);
+      }
     }
     notifyListeners();
+    return saved;
   }
 
   /// In-memory fallback (no database): ids for new entries and the
   /// deleted ones kept around so "Geri al" can still restore them.
+  final _memoryEntries = <FoodLogEntry>[];
+  List<FoodLogEntry> _memoryDay(String key) =>
+      _memoryEntries.where((e) => e.date == key).toList();
+  void _refreshMemory() => _setTodayEntries(_memoryDay(_todayKey));
   int _memoryIds = 0;
+
+  Future<FoodLogEntry> _insertEntry(FoodLogEntry draft, DateTime now) async {
+    if (draft.date.compareTo(dateKey(now)) > 0) {
+      throw ArgumentError('Gelecek güne kayıt eklenemez.');
+    }
+    final repo = _foodLog;
+    if (repo == null) {
+      final saved = draft.copyWith(id: 'mem-${_memoryIds++}');
+      _memoryEntries.add(saved);
+      _refreshMemory();
+      return saved;
+    }
+    final saved = await repo.add(draft, now);
+    await _refreshToday(repo);
+    return saved;
+  }
+
+  Future<FoodLogEntry> copyEntry(FoodLogEntry entry, MealType target) async {
+    await rollOverDayIfNeeded();
+    final now = clock();
+    final saved = await _insertEntry(
+      entry.copyWith(meal: target, loggedAt: now.toUtc()),
+      now,
+    );
+    notifyListeners();
+    return saved;
+  }
+
   final Map<String, (int, FoodLogEntry)> _memoryDeleted = {};
 
   Future<void> _refreshToday(FoodLogRepository repo) async {
@@ -1369,10 +1584,10 @@ class AppState extends ChangeNotifier {
   Future<void> deleteEntry(String id) async {
     final repo = _foodLog;
     if (repo == null) {
-      final index = todayEntries.indexWhere((e) => e.id == id);
-      if (index == -1) return;
-      _memoryDeleted[id] = (index, todayEntries[index]);
-      _setTodayEntries([...todayEntries]..removeAt(index));
+      final index = _memoryEntries.indexWhere((e) => e.id == id);
+      if (index < 0) return;
+      _memoryDeleted[id] = (index, _memoryEntries.removeAt(index));
+      _refreshMemory();
     } else {
       await repo.delete(id, clock());
       await _refreshToday(repo);
@@ -1387,8 +1602,8 @@ class AppState extends ChangeNotifier {
       final removed = _memoryDeleted.remove(id);
       if (removed == null) return;
       final (index, entry) = removed;
-      _setTodayEntries([...todayEntries]
-        ..insert(index.clamp(0, todayEntries.length), entry));
+      _memoryEntries.insert(index.clamp(0, _memoryEntries.length), entry);
+      _refreshMemory();
     } else {
       await repo.restore(id, clock());
       await _refreshToday(repo);
@@ -1398,18 +1613,30 @@ class AppState extends ChangeNotifier {
 
   /// Changes an entry's serving count (kcal/macros scale with it) and/or
   /// moves it to another meal. Throws if the write fails.
-  Future<void> updateEntry(String id, {double? amount, MealType? meal}) async {
+  Future<void> updateEntry(
+    String id, {
+    double? amount,
+    MealType? meal,
+    FoodLogEntry? original,
+  }) async {
+    final existing =
+        original ?? todayEntries.where((e) => e.id == id).firstOrNull;
+    final basis = existing == null || existing.id != id
+        ? null
+        : barcodeBasis(existing);
+    final kcal = basis == null || amount == null
+        ? null
+        : (basis.caloriesPer100g * amount).round();
     final repo = _foodLog;
     if (repo == null) {
-      _setTodayEntries([
-        for (final e in todayEntries)
-          if (e.id != id)
-            e
-          else
-            (amount == null ? e : e.withAmount(amount)).copyWith(meal: meal),
-      ]);
+      final index = _memoryEntries.indexWhere((e) => e.id == id);
+      if (index < 0) return;
+      final e = _memoryEntries[index];
+      _memoryEntries[index] = (amount == null ? e : e.withAmount(amount))
+          .copyWith(meal: meal, kcal: kcal);
+      _refreshMemory();
     } else {
-      await repo.update(id, clock(), amount: amount, meal: meal);
+      await repo.update(id, clock(), amount: amount, meal: meal, kcal: kcal);
       await _refreshToday(repo);
     }
     notifyListeners();

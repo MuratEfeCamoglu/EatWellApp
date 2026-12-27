@@ -1,14 +1,15 @@
+import '../../theme/app_theme.dart';
 import 'package:flutter/material.dart';
-
-import '../../widgets/liquid_glass_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
 import '../../router.dart';
-import '../auth/cloud_consent_screen.dart' show syncStatusLabel;
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/glass_notice.dart';
+import '../../widgets/liquid_glass_dialog.dart';
 import '../../widgets/section_card.dart';
+import '../auth/cloud_consent_screen.dart' show syncStatusLabel;
 
 /// Denge's Settings screen (project/Settings.dc.html / Settings-dark.dc.html):
 /// grouped reminder/appearance/account rows (reminders open the shared
@@ -46,7 +47,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (confirmed != true || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     await context.read<AppState>().signOut();
-    messenger.showSnackBar(const SnackBar(content: Text('Çıkış yapıldı')));
+    messenger.showSnackBar(glassNotice(content: Text('Çıkış yapıldı')));
   }
 
   Future<void> _confirmDeleteAll() async {
@@ -81,7 +82,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await context.read<AppState>().deleteAllData();
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(
+        glassNotice(
+          error: true,
           content: Text('Veriler silinemedi, lütfen tekrar dene.'),
         ),
       );
@@ -102,7 +104,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.pageInset(context),
+                  8,
+                  AppSpacing.pageInset(context),
+                  0,
+                ),
                 child: Row(
                   children: [
                     const AppBackButton(),
@@ -118,7 +125,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.pageInset(context),
+                  24,
+                  AppSpacing.pageInset(context),
+                  0,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -139,7 +151,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: AppSpacing.sectionGap(context, light: 24)),
                     _SectionHeader('GÖRÜNÜM'),
                     const SizedBox(height: 8),
                     SectionCard(
@@ -177,7 +189,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: AppSpacing.sectionGap(context, light: 24)),
                     _SectionHeader('HESAP'),
                     const SizedBox(height: 8),
                     SectionCard(
@@ -204,7 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: AppSpacing.sectionGap(context, light: 24)),
                     Consumer<AppState>(
                       builder: (context, state, _) {
                         final account = state.account;
@@ -227,7 +239,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ).push(AppRoutes.pushCloudConsent()),
                                 ),
                               ),
-                              const SizedBox(height: 16),
+                              SizedBox(height: AppSpacing.sectionGap(context)),
                               Text(
                                 'Giriş yapıldı: ${account.email}',
                                 textAlign: TextAlign.center,
@@ -274,7 +286,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         );
                       },
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: AppSpacing.sectionGap(context)),
                     Center(
                       child: Text(
                         'Denge · Sürüm 1.0.0',

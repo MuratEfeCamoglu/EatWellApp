@@ -4,8 +4,9 @@ import 'package:provider/provider.dart';
 import '../../data/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
-import '../../widgets/section_card.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/liquid_glass_surface.dart';
+import '../../widgets/section_card.dart';
 
 /// Denge's "Dil ve erişilebilirlik" (Language & accessibility) screen,
 /// reached from Settings. Unlike the row it replaces, everything here is
@@ -70,7 +71,7 @@ class LanguageAccessibilityScreen extends StatelessWidget {
                               ScaffoldMessenger.of(context)
                                 ..hideCurrentSnackBar()
                                 ..showSnackBar(
-                                  const SnackBar(
+                                  glassNotice(
                                     content: Text(
                                       'İngilizce desteği yakında ekleniyor',
                                     ),

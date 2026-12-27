@@ -11,6 +11,12 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestScanner extends MobileScannerPlatform {
+  Rect? window;
+  @override
+  Future<void> updateScanWindow(Rect? window) async {
+    this.window = window;
+  }
+
   final captures = StreamController<BarcodeCapture?>.broadcast();
 
   @override
@@ -68,7 +74,25 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Barkod tara'));
-    await tester.pumpAndSettle();
+    // The scanner sweep animates until a code is captured.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(scanner.window, isNotNull);
+    expect(scanner.window!.width, lessThan(1));
+    expect(find.text('Barkodu elle gir'), findsOneWidget);
+    scanner.captures.add(
+      const BarcodeCapture(
+        barcodes: [
+          Barcode(
+            rawValue: 'https://example.com',
+            format: BarcodeFormat.qrCode,
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Barkodu elle gir'), findsOneWidget);
 
     scanner.captures.add(
       const BarcodeCapture(

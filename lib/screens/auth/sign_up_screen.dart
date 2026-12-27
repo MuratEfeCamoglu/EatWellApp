@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-
-import '../../widgets/liquid_glass_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
@@ -10,6 +8,8 @@ import '../../data/profile_validation.dart' show validateEmail;
 import '../../router.dart';
 import '../../widgets/allergy_fields.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/glass_notice.dart';
+import '../../widgets/liquid_glass_dialog.dart';
 import '../../widgets/liquid_glass_surface.dart';
 
 /// Port of project/SignUp.dc.html.
@@ -64,7 +64,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (mounted) setState(() => _busy = false);
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(f.message)));
+        ..showSnackBar(glassNotice(error: true, content: Text(f.message)));
       return;
     }
     if (!mounted) return;

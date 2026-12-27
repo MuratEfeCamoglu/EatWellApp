@@ -16,6 +16,7 @@ class DengeColors extends ThemeExtension<DengeColors> {
     required this.protein,
     required this.carbs,
     required this.fat,
+    this.darkGlassRimOpacity = 0.32,
   });
 
   final Color divider;
@@ -31,6 +32,7 @@ class DengeColors extends ThemeExtension<DengeColors> {
   final Color protein;
   final Color carbs;
   final Color fat;
+  final double darkGlassRimOpacity;
 
   static const light = DengeColors(
     divider: Color(0xFFE1E9E3),
@@ -70,6 +72,7 @@ class DengeColors extends ThemeExtension<DengeColors> {
     Color? protein,
     Color? carbs,
     Color? fat,
+    double? darkGlassRimOpacity,
   }) {
     return DengeColors(
       divider: divider ?? this.divider,
@@ -82,6 +85,7 @@ class DengeColors extends ThemeExtension<DengeColors> {
       protein: protein ?? this.protein,
       carbs: carbs ?? this.carbs,
       fat: fat ?? this.fat,
+      darkGlassRimOpacity: darkGlassRimOpacity ?? this.darkGlassRimOpacity,
     );
   }
 
@@ -93,13 +97,19 @@ class DengeColors extends ThemeExtension<DengeColors> {
       trackBackground: Color.lerp(trackBackground, other.trackBackground, t)!,
       streak: Color.lerp(streak, other.streak, t)!,
       streakContainer: Color.lerp(streakContainer, other.streakContainer, t)!,
-      streakOnContainer:
-          Color.lerp(streakOnContainer, other.streakOnContainer, t)!,
+      streakOnContainer: Color.lerp(
+        streakOnContainer,
+        other.streakOnContainer,
+        t,
+      )!,
       water: Color.lerp(water, other.water, t)!,
       waterContainer: Color.lerp(waterContainer, other.waterContainer, t)!,
       protein: Color.lerp(protein, other.protein, t)!,
       carbs: Color.lerp(carbs, other.carbs, t)!,
       fat: Color.lerp(fat, other.fat, t)!,
+      darkGlassRimOpacity:
+          darkGlassRimOpacity +
+          (other.darkGlassRimOpacity - darkGlassRimOpacity) * t,
     );
   }
 }

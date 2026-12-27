@@ -5,6 +5,7 @@ import '../../data/app_state.dart';
 import '../../data/auth.dart';
 import '../../router.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/liquid_glass_surface.dart';
 
 /// Port of project/Login.dc.html.
@@ -58,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) setState(() => _busy = false);
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(f.message)));
+        ..showSnackBar(glassNotice(error: true, content: Text(f.message)));
       return;
     }
     if (!mounted) return;

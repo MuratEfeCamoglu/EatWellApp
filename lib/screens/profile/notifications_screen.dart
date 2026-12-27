@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-
-import '../../widgets/liquid_glass_time_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
 import '../../data/reminders.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/form_parts.dart';
+import '../../widgets/glass_notice.dart';
+import '../../widgets/liquid_glass_time_picker.dart';
 import '../../widgets/section_card.dart';
 
 /// "Bildirimler": meal, water and weekly-summary reminders. Every change is
@@ -25,7 +25,8 @@ class NotificationsScreen extends StatelessWidget {
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(
+            glassNotice(
+              error: true,
               content: Text(
                 'Bildirim izni verilmedi. Hatırlatıcıların gelmesi '
                 'için telefonunun ayarlarından Denge\'ye izin ver.',
@@ -38,7 +39,8 @@ class NotificationsScreen extends StatelessWidget {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          glassNotice(
+            error: true,
             content: Text('Hatırlatıcılar ayarlanamadı, lütfen tekrar dene.'),
           ),
         );

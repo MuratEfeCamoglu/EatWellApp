@@ -47,17 +47,23 @@ class FoodLogDao extends DatabaseAccessor<AppDatabase> with _$FoodLogDaoMixin {
 
   /// Changes the number of servings, scaling kcal and macros by
   /// `amount / old amount` so the values frozen at log time stay the basis.
-  Future<void> updateAmount(String id, double amount, DateTime now) {
+  Future<void> updateAmount(
+    String id,
+    double amount,
+    DateTime now, {
+    int? kcal,
+  }) {
     return transaction(() async {
-      final row = await (select(foodLogEntries)..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
+      final row = await (select(
+        foodLogEntries,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
       if (row == null || row.amount <= 0) return;
       final factor = amount / row.amount;
       await _update(
         id,
         FoodLogEntriesCompanion(
           amount: Value(amount),
-          kcal: Value((row.kcal * factor).round()),
+          kcal: Value(kcal ?? (row.kcal * factor).round()),
           proteinG: Value(row.proteinG * factor),
           carbsG: Value(row.carbsG * factor),
           fatG: Value(row.fatG * factor),

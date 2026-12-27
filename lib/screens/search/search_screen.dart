@@ -1,9 +1,13 @@
-import 'package:flutter/material.dart';
+import '../../theme/app_theme.dart';
+import '../../data/food_measure.dart';
+import 'dart:async';
 
-import '../../widgets/liquid_glass_dialog.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/app_state.dart';
+import '../../data/barcode_history.dart';
 import '../../data/custom_food.dart';
 import '../../data/food_recognition.dart';
 import '../../data/food_search.dart';
@@ -13,7 +17,10 @@ import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
 import '../../widgets/food_image.dart';
+import '../../widgets/glass_notice.dart';
+import '../../widgets/liquid_glass_dialog.dart';
 import '../../widgets/liquid_glass_surface.dart';
+import 'meal_tray.dart';
 
 const _mealLabels = {
   MealType.breakfast: 'Kahvaltı',
@@ -45,11 +52,12 @@ MealType defaultMealForNow() {
 /// types (own foods listed first); tapping a result pushes
 /// [AppRoutes.pushFoodDetail].
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key, this.initialMeal});
+  const SearchScreen({super.key, this.day, this.initialMeal});
 
   /// The meal this search should add into; defaults to whichever meal fits
   /// the current time of day when not provided (e.g. entering via the
   /// floating "+" button rather than a specific meal card).
+  final DateTime? day;
   final MealType? initialMeal;
 
   @override
@@ -59,7 +67,7 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final _controller = TextEditingController();
   String _query = '';
-  late final MealType _meal = widget.initialMeal ?? defaultMealForNow();
+  late MealType _meal = widget.initialMeal ?? defaultMealForNow();
 
   /// Selected category filter; null shows every category as sections.
   FoodCategory? _category;
@@ -130,19 +138,97 @@ class _SearchScreenState extends State<SearchScreen> {
   void _addOwnFood() {
     FocusManager.instance.primaryFocus?.unfocus();
     Navigator.of(context).push(
-      AppRoutes.pushCustomFood(initialName: _query.trim(), initialMeal: _meal),
+      AppRoutes.pushCustomFood(
+        initialName: _query.trim(),
+        day: widget.day,
+        initialMeal: _meal,
+      ),
     );
   }
 
+  void _openRecipes() {
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).push(
+      AppRoutes.pushRecipeRecommendations(
+        day: widget.day,
+        initialMeal: _meal,
+        initialQuery: _query.trim(),
+      ),
+    );
+  }
+
+  Future<void> _chooseMeal() async {
+    FocusScope.of(context).unfocus();
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    final selected = await showLiquidGlassBottomSheet<MealType>(
+      context: context,
+      builder: (sheet) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final meal in MealType.values)
+            ListTile(
+              title: Text(_mealLabels[meal]!),
+              selected: meal == _meal,
+              trailing: meal == _meal ? const Icon(Icons.check_rounded) : null,
+              onTap: () => Navigator.pop(sheet, meal),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || selected == null || selected == _meal) return;
+    setState(() {
+      _meal = selected;
+      _category = null;
+    });
+  }
+
   Future<void> _recognizeFromPhoto() async {
+    FocusScope.of(context).unfocus();
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    if (prefs.getBool('foodPhotoTipSeen') != true) {
+      final confirmed = await showLiquidGlassBottomSheet<bool>(
+        context: context,
+        builder: (sheet) => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.camera_alt_outlined, size: 34),
+              const SizedBox(height: 12),
+              Text(
+                'Fotoğrafla yiyecek tanı',
+                style: Theme.of(sheet).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Tek bir yiyeceği iyi ışıkta, yakından çek. Örneğin bir yumurta veya dilim ekmek. Önerilerden yiyeceği seçip porsiyonu kendin belirleyebilirsin.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () => Navigator.pop(sheet, true),
+                icon: const Icon(Icons.camera_alt_rounded),
+                label: const Text('Fotoğraf çek'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted || confirmed != true) return;
+      unawaited(prefs.setBool('foodPhotoTipSeen', true));
+    }
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const LiquidGlassDialog(
-        maxWidth: 100,
-        child: SizedBox.square(
-          dimension: 40,
-          child: CircularProgressIndicator(strokeWidth: 3),
+      builder: (context) => const PopScope(
+        canPop: false,
+        child: LiquidGlassDialog(
+          maxWidth: 100,
+          child: SizedBox.square(
+            dimension: 40,
+            child: CircularProgressIndicator(strokeWidth: 3),
+          ),
         ),
       ),
     );
@@ -157,7 +243,7 @@ class _SearchScreenState extends State<SearchScreen> {
     if (result.error != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(result.error!)));
+        ..showSnackBar(glassNotice(error: true, content: Text(result.error!)));
       return;
     }
 
@@ -165,7 +251,8 @@ class _SearchScreenState extends State<SearchScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          glassNotice(
+            error: true,
             content: Text(
               'Fotoğraftan ne olduğunu anlayamadık. Elle aramayı dene.',
             ),
@@ -184,6 +271,7 @@ class _SearchScreenState extends State<SearchScreen> {
           Navigator.of(this.context).push(
             AppRoutes.pushFoodDetail(
               food,
+              day: widget.day,
               initialMeal: _meal,
               source: FoodLogSource.photo,
             ),
@@ -193,34 +281,39 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Future<void> _quickAdd(FoodItem food, {CustomFood? custom}) async {
+  Future<bool> _quickAdd(
+    FoodItem food, {
+    CustomFood? custom,
+    RecentProduct? recent,
+  }) async {
     final messenger = ScaffoldMessenger.of(context);
     final meal = _meal;
+    final state = context.read<AppState>();
+    late final FoodLogEntry saved;
     try {
-      await context.read<AppState>().addFoodToMeal(
+      saved = await state.addFoodToMeal(
         meal,
         food,
-        1,
-        source: custom == null ? FoodLogSource.catalog : FoodLogSource.custom,
-        sourceRef: custom?.id,
+        recent?.amount ?? 1,
+        day: widget.day,
+        source:
+            recent?.source ??
+            (custom == null ? FoodLogSource.catalog : FoodLogSource.custom),
+        sourceRef: recent?.sourceRef ?? custom?.id,
       );
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          glassNotice(
+            error: true,
             content: Text('Yiyecek kaydedilemedi, lütfen tekrar dene.'),
           ),
         );
-      return;
+      return false;
     }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('${food.name} ${_mealLabels[meal]} listesine eklendi'),
-        ),
-      );
+    showFoodAdded(messenger, state, saved);
+    return true;
   }
 
   @override
@@ -233,7 +326,9 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.dengeColors;
-    final custom = context.watch<AppState>().customFoods;
+    final state = context.watch<AppState>();
+    final custom = state.customFoods;
+    final favorites = state.favoriteFoods;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final results = searchFoods(
       catalog: MockData.searchResults,
@@ -243,48 +338,112 @@ class _SearchScreenState extends State<SearchScreen> {
       category: _category,
     );
     final entries = _grouped(results.custom, results.catalog);
+    final q = foldForSearch(_query.trim());
+    final recent = context
+        .read<AppState>()
+        .recentProducts
+        .where(
+          (p) =>
+              _category == null &&
+              (q.isEmpty ||
+                  p.code.contains(q) ||
+                  foldForSearch('${p.food.name} ${p.food.brand}').contains(q)),
+        )
+        .toList();
+    if (recent.isNotEmpty) entries.insert(0, recent);
     final categories = _availableCategories(custom);
 
+    final tray = MealTray(
+      day: widget.day,
+      meal: _meal,
+      title: _mealLabels[_meal]!,
+    );
+    final compact =
+        MediaQuery.sizeOf(context).height -
+            MediaQuery.viewInsetsOf(context).bottom <
+        480;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: tray,
+      ),
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
-            // Header: back button + (decorative, non-interactive) meal title.
+            // Changing the meal keeps the search text and resets the category.
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.pageInset(context),
+                compact ? 0 : 12,
+                AppSpacing.pageInset(context),
+                0,
+              ),
               child: Row(
                 children: [
                   AppBackButton(),
                   Expanded(
                     child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              _mealAddLabels[_meal]!,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleMedium,
-                            ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: _chooseMeal,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 10,
                           ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: theme.colorScheme.onSurface,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  widget.day == null
+                                      ? _mealAddLabels[_meal]!
+                                      : '${widget.day!.day}.${widget.day!.month} · ${_mealAddLabels[_meal]}',
+                                  textAlign: TextAlign.center,
+                                  maxLines: compact ? 1 : 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 48),
+                  if (compact)
+                    LiquidGlassSurface(
+                      showShadow: false,
+                      tint: theme.colorScheme.primary,
+                      child: IconButton(
+                        key: const ValueKey('find-recipes-from-ingredients'),
+                        tooltip: 'Malzemelerimle tarif bul',
+                        onPressed: _openRecipes,
+                        icon: const Icon(Icons.auto_awesome_rounded),
+                      ),
+                    )
+                  else
+                    const SizedBox(width: 48),
                 ],
               ),
             ),
             // Search field + barcode + photo-recognition buttons.
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.pageInset(context),
+                compact ? 4 : AppSpacing.sectionGap(context),
+                AppSpacing.pageInset(context),
+                0,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -316,9 +475,12 @@ class _SearchScreenState extends State<SearchScreen> {
                     icon: Icons.qr_code_scanner_rounded,
                     filled: true,
                     tooltip: 'Barkod tara',
-                    onTap: () => Navigator.of(
-                      context,
-                    ).push(AppRoutes.pushBarcode(initialMeal: _meal)),
+                    onTap: () => Navigator.of(context).push(
+                      AppRoutes.pushBarcode(
+                        day: widget.day,
+                        initialMeal: _meal,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   _SquareIconButton(
@@ -330,11 +492,58 @@ class _SearchScreenState extends State<SearchScreen> {
                 ],
               ),
             ),
-            // Leave room for results and the create action above the keyboard.
-            if (!keyboardOpen) ...[
+            if (!compact)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.pageInset(context),
+                  10,
+                  AppSpacing.pageInset(context),
+                  2,
+                ),
+                child: LiquidGlassSurface(
+                  borderRadius: 20,
+                  showShadow: false,
+                  tint: theme.colorScheme.primary,
+                  child: InkWell(
+                    key: const ValueKey('find-recipes-from-ingredients'),
+                    onTap: _openRecipes,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 11,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 19,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Malzemelerimle tarif bul',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelLarge,
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right_rounded, size: 20),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (!keyboardOpen && !compact) ...[
               // Popular suggestion chips.
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.pageInset(context),
+                  16,
+                  AppSpacing.pageInset(context),
+                  0,
+                ),
                 child: Row(
                   children: [
                     Text(
@@ -382,12 +591,74 @@ class _SearchScreenState extends State<SearchScreen> {
               SizedBox(
                 height: 56,
                 child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.pageInset(context),
+                    12,
+                    AppSpacing.pageInset(context),
+                    4,
+                  ),
                   scrollDirection: Axis.horizontal,
-                  itemCount: categories.length + 1,
+                  itemCount: categories.length + (favorites.isEmpty ? 1 : 2),
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
                   itemBuilder: (context, i) {
-                    final category = i == 0 ? null : categories[i - 1];
+                    if (i == 1 && favorites.isNotEmpty) {
+                      return _CategoryChip(
+                        label: 'Favoriler',
+                        icon: Icons.favorite_rounded,
+                        selected: false,
+                        onTap: () {
+                          FocusScope.of(context).unfocus();
+                          showLiquidGlassBottomSheet<void>(
+                            context: context,
+                            builder: (sheet) => Column(
+                              children: [
+                                Text(
+                                  'Favori yiyecekler',
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                for (final item in favorites)
+                                  ListTile(
+                                    leading: FoodImage(
+                                      food: item.food,
+                                      size: 44,
+                                      radius: 12,
+                                      bg: colors.trackBackground,
+                                      fg: theme.colorScheme.primary,
+                                    ),
+                                    title: Text(item.food.name),
+                                    subtitle: Text(
+                                      [
+                                        if (item.food.brand.isNotEmpty)
+                                          item.food.brand,
+                                        item.food.servingLabel,
+                                      ].join(' · '),
+                                    ),
+                                    trailing: const Icon(
+                                      Icons.chevron_right_rounded,
+                                    ),
+                                    onTap: () {
+                                      Navigator.pop(sheet);
+                                      Navigator.of(context).push(
+                                        AppRoutes.pushFoodDetail(
+                                          item.food,
+                                          day: widget.day,
+                                          initialMeal: _meal,
+                                          source: item.source,
+                                          sourceRef: item.sourceRef,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                const SizedBox(height: 12),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    }
+                    final category = i == 0
+                        ? null
+                        : categories[i - (favorites.isEmpty ? 1 : 2)];
                     return _CategoryChip(
                       label: category?.label ?? 'Tümü',
                       icon: category?.icon ?? Icons.apps_rounded,
@@ -400,20 +671,39 @@ class _SearchScreenState extends State<SearchScreen> {
             ],
             const SizedBox(height: 4),
             Expanded(
-              child: results.isEmpty
+              child: entries.isEmpty
                   ? _SearchEmptyState(
                       query: _query,
-                      onScanBarcode: () => Navigator.of(
-                        context,
-                      ).push(AppRoutes.pushBarcode(initialMeal: _meal)),
+                      onScanBarcode: () => Navigator.of(context).push(
+                        AppRoutes.pushBarcode(
+                          day: widget.day,
+                          initialMeal: _meal,
+                        ),
+                      ),
                       onAddOwn: _addOwnFood,
                     )
                   : ListView.builder(
                       key: const ValueKey('food-search-results'),
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.pageInset(context),
+                        0,
+                        AppSpacing.pageInset(context),
+                        88,
+                      ),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
                       itemCount: entries.length,
                       itemBuilder: (context, i) {
                         final entry = entries[i];
+                        if (entry is List<RecentProduct>) {
+                          return _RecentBarcodes(
+                            items: entry,
+                            meal: _meal,
+                            day: widget.day,
+                            repeat: (item) =>
+                                _quickAdd(item.food, recent: item),
+                          );
+                        }
                         if (entry is _Section) {
                           return _CategoryHeader(
                             icon: entry.icon,
@@ -432,6 +722,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             onTap: () => Navigator.of(context).push(
                               AppRoutes.pushFoodDetail(
                                 food,
+                                day: widget.day,
                                 initialMeal: _meal,
                                 source: FoodLogSource.custom,
                                 sourceRef: entry.id,
@@ -450,36 +741,16 @@ class _SearchScreenState extends State<SearchScreen> {
                           bg: tint.bg,
                           fg: tint.fg,
                           onTap: () => Navigator.of(context).push(
-                            AppRoutes.pushFoodDetail(food, initialMeal: _meal),
+                            AppRoutes.pushFoodDetail(
+                              food,
+                              day: widget.day,
+                              initialMeal: _meal,
+                            ),
                           ),
                           onQuickAdd: () => _quickAdd(food),
                         );
                       },
                     ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-              child: OutlinedButton.icon(
-                key: const ValueKey('find-recipes-from-ingredients'),
-                onPressed: () {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  Navigator.of(context).push(
-                    AppRoutes.pushRecipeRecommendations(
-                      initialMeal: _meal,
-                      initialQuery: _query.trim(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.add_rounded),
-                label: const Text(
-                  'Malzemelerimle tarif bul',
-                  textAlign: TextAlign.center,
-                ),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                  foregroundColor: theme.colorScheme.primary,
-                ),
-              ),
             ),
           ],
         ),
@@ -645,7 +916,7 @@ class _FoodRow extends StatelessWidget {
   final Color bg;
   final Color fg;
   final VoidCallback onTap;
-  final VoidCallback onQuickAdd;
+  final Future<bool> Function() onQuickAdd;
   final VoidCallback? onLongPress;
 
   @override
@@ -714,21 +985,10 @@ class _FoodRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              LiquidGlassSurface(
-                borderRadius: 100,
-                tint: theme.colorScheme.primary,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: onQuickAdd,
-                  child: SizedBox(
-                    width: 48,
-                    height: 48,
-                    child: Icon(
-                      Icons.add_rounded,
-                      color: theme.colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-                ),
+              _QuickButton(
+                key: ValueKey((food.name, food.brand, food.servingLabel)),
+                add: onQuickAdd,
+                label: food.name,
               ),
             ],
           ),
@@ -755,7 +1015,12 @@ class _SearchEmptyState extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.dengeColors;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.pageInset(context),
+        24,
+        AppSpacing.pageInset(context),
+        24,
+      ),
       child: Column(
         children: [
           Container(
@@ -830,7 +1095,12 @@ class _PhotoMatchSheet extends StatelessWidget {
     final colors = context.dengeColors;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.pageInset(context),
+          16,
+          AppSpacing.pageInset(context),
+          24,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -903,6 +1173,223 @@ class _PhotoMatchSheet extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _QuickButton extends StatefulWidget {
+  const _QuickButton({super.key, required this.add, required this.label});
+  final Future<bool> Function() add;
+  final String label;
+  @override
+  State<_QuickButton> createState() => _QuickButtonState();
+}
+
+class _QuickButtonState extends State<_QuickButton> {
+  Timer? reset;
+  bool checked = false;
+  bool pending = false;
+  Future<void> tap() async {
+    if (pending) return;
+    pending = true;
+    try {
+      if (!await widget.add() || !mounted) return;
+    } finally {
+      pending = false;
+    }
+    reset?.cancel();
+    setState(() => checked = true);
+    reset = Timer(const Duration(milliseconds: 650), () {
+      if (mounted) setState(() => checked = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    reset?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return LiquidGlassSurface(
+      tint: scheme.primary,
+      borderRadius: 100,
+      child: IconButton(
+        tooltip: '${widget.label} ekle',
+        onPressed: tap,
+        icon: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
+          child: Icon(
+            checked ? Icons.check_rounded : Icons.add_rounded,
+            key: ValueKey(checked),
+            color: scheme.onPrimaryContainer,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RecentBarcodes extends StatelessWidget {
+  const _RecentBarcodes({
+    required this.items,
+    required this.meal,
+    this.day,
+    required this.repeat,
+  });
+  final Future<bool> Function(RecentProduct) repeat;
+  final DateTime? day;
+  final List<RecentProduct> items;
+  final MealType meal;
+
+  Future<void> _forget(BuildContext context, RecentProduct item) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await context.read<AppState>().removeRecentProduct(item.code);
+      if (messenger.mounted) {
+        messenger
+          ..removeCurrentSnackBar()
+          ..showSnackBar(
+            glassNotice(
+              content: Text('${item.food.name} geçmişten kaldırıldı'),
+            ),
+          );
+      }
+    } catch (_) {
+      if (messenger.mounted) {
+        messenger.showSnackBar(
+          glassNotice(
+            error: true,
+            content: const Text('Geçmiş güncellenemedi.'),
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 10),
+          child: Row(
+            children: [
+              Icon(
+                Icons.history_rounded,
+                color: theme.colorScheme.primary,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Son eklenenler',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              Icon(
+                Icons.qr_code_scanner_rounded,
+                color: theme.colorScheme.onSurfaceVariant,
+                size: 18,
+              ),
+            ],
+          ),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final item in items)
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: LiquidGlassSurface(
+                    borderRadius: 20,
+                    showShadow: false,
+                    tint: theme.colorScheme.primary,
+                    child: InkWell(
+                      key: ValueKey('recent-${item.code}'),
+                      onTap: () => Navigator.of(context).push(
+                        AppRoutes.pushFoodDetail(
+                          item.food,
+                          initialMeal: meal,
+                          day: day,
+                          initialAmount: item.amount,
+                          source: item.customId == null
+                              ? FoodLogSource.barcode
+                              : FoodLogSource.custom,
+                          sourceRef: item.customId ?? item.code,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 14,
+                          top: 8,
+                          bottom: 8,
+                        ),
+                        child: Row(
+                          children: [
+                            FoodImage(
+                              food: item.food,
+                              size: 42,
+                              radius: 12,
+                              bg: theme.colorScheme.surface,
+                              fg: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            SizedBox(
+                              width: 122,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.food.name,
+                                    style: theme.textTheme.titleSmall,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    [
+                                      servingText(
+                                        item.food.servingLabel,
+                                        item.amount,
+                                      ),
+                                      if (item.food.brand.isNotEmpty)
+                                        item.food.brand,
+                                    ].join(' · '),
+                                    style: theme.textTheme.bodySmall,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            _QuickButton(
+                              key: ValueKey('repeat-${item.code}'),
+                              label:
+                                  '${item.food.name} ${servingText(item.food.servingLabel, item.amount)}',
+                              add: () => repeat(item),
+                            ),
+                            IconButton(
+                              tooltip: '${item.food.name} geçmişten kaldır',
+                              onPressed: () => _forget(context, item),
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

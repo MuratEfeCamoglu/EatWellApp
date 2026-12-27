@@ -61,3 +61,42 @@ class DailySummary {
 
   bool get isEmpty => _meals.values.every((m) => m.entries.isEmpty);
 }
+
+/// Display groups only. Keep individual IDs for undo, sync and editing.
+class ServingGroup {
+  ServingGroup(this.items);
+  final List<FoodLogEntry> items;
+  FoodLogEntry get first => items.first;
+  double get amount => items.fold<double>(0, (n, e) => n + e.amount);
+  int get kcal => items.fold<int>(0, (n, e) => n + e.kcal);
+  String get count => amount
+      .toStringAsFixed(2)
+      .replaceFirst(RegExp(r'\.?0+$'), '')
+      .replaceAll('.', ',');
+}
+
+List<ServingGroup> groupServings(Iterable<FoodLogEntry> entries) {
+  final groups = <Record, List<FoodLogEntry>>{};
+  for (final e in entries) {
+    final unit = e.asServingFood;
+    final key = (
+      e.date,
+      e.meal,
+      e.source,
+      e.sourceRef,
+      e.foodName,
+      e.brand,
+      e.servingLabel,
+      // Per-entry kcal are rounded, so 15 g and 100 g of the same
+      // barcode can yield different reconstructed kcal per 100 g.
+      e.source == FoodLogSource.barcode && e.sourceRef != null
+          ? null
+          : unit.caloriesPer100g,
+      unit.proteinG.toStringAsFixed(5),
+      unit.carbsG.toStringAsFixed(5),
+      unit.fatG.toStringAsFixed(5),
+    );
+    (groups[key] ??= []).add(e);
+  }
+  return groups.values.map(ServingGroup.new).toList();
+}
