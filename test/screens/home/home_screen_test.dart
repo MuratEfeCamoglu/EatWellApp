@@ -53,6 +53,28 @@ void main() {
     );
   }
 
+  testWidgets('home greeting uses the local hour, including on resume', (
+    tester,
+  ) async {
+    var hour = 8;
+    state.clock = () => DateTime(2026, 10, 21, hour);
+    state.user = state.user.copyWith(name: 'Deniz Test');
+    await pumpHome(tester, const HomeScreen());
+    expect(find.text('Günaydın, Deniz'), findsOneWidget);
+
+    for (final (nextHour, greeting) in [
+      (12, 'İyi günler, Deniz'),
+      (18, 'İyi akşamlar, Deniz'),
+      (23, 'İyi geceler, Deniz'),
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      hour = nextHour;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text(greeting), findsOneWidget);
+    }
+  });
+
   for (final dark in [false, true]) {
     testWidgets('Tabs keep the same app theme (dark=$dark)', (tester) async {
       await pumpHome(tester, const MainShell(), dark: dark);
@@ -284,6 +306,12 @@ void main() {
     ]) {
       expect(find.byTooltip(label), findsOneWidget);
     }
+    final homeLabel = tester.getRect(find.text('Ana Sayfa'));
+    final glass = tester.getRect(
+      find.byKey(const ValueKey('navigation-glass-indicator')),
+    );
+    expect(homeLabel.left - glass.left, greaterThanOrEqualTo(6));
+    expect(glass.right - homeLabel.right, greaterThanOrEqualTo(6));
     expect(tester.takeException(), isNull);
   });
 

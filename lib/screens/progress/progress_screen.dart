@@ -114,16 +114,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('İlerleme', style: theme.textTheme.headlineLarge),
-                  _RoundIconButton(
-                    icon: Icons.calendar_month_rounded,
-                    onTap: () {},
-                  ),
-                ],
-              ),
+              Text('İlerleme', style: theme.textTheme.headlineLarge),
               SizedBox(height: AppSpacing.sectionGap(context)),
               _SegmentedTabs(
                 weekly: _weekly,
@@ -333,30 +324,6 @@ class SectionCardLike extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         child: child,
-      ),
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return LiquidGlassSurface(
-      borderRadius: 16,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Icon(icon, size: 20, color: scheme.onSurface),
-        ),
       ),
     );
   }

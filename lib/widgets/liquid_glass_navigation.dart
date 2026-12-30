@@ -62,10 +62,10 @@ class _LiquidGlassNavigationBarState extends State<LiquidGlassNavigationBar> {
     final duration = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 260);
-    final height = math.max(
-      68.0,
-      36 + MediaQuery.textScalerOf(context).scale(11) * 2.1,
-    );
+    final scaledLabelSize = MediaQuery.textScalerOf(context).scale(11);
+    final extraLargeLabels =
+        scaledLabelSize >= 11 * TextScaleOption.extraLarge.scale;
+    final height = math.max(68.0, 36 + scaledLabelSize * 2.1);
     final accent = scheme.onPrimaryContainer;
     final position = _dragPosition ?? widget.currentIndex.toDouble();
     final highlightedIndex = position.round();
@@ -192,24 +192,33 @@ class _LiquidGlassNavigationBarState extends State<LiquidGlassNavigationBar> {
                                                                   .onSurfaceVariant,
                                                       ),
                                                       const SizedBox(height: 3),
-                                                      Text(
-                                                        _labels[index],
-                                                        maxLines: 2,
-                                                        textAlign:
-                                                            TextAlign.center,
-                                                        style: theme
-                                                            .textTheme
-                                                            .labelSmall
-                                                            ?.copyWith(
-                                                              fontSize: 11,
-                                                              height: 1.05,
-                                                              color:
-                                                                  highlightedIndex ==
-                                                                      index
-                                                                  ? accent
-                                                                  : scheme
-                                                                        .onSurfaceVariant,
-                                                            ),
+                                                      Padding(
+                                                        padding:
+                                                            extraLargeLabels &&
+                                                                index == 0
+                                                            ? const EdgeInsets.symmetric(
+                                                                horizontal: 6,
+                                                              )
+                                                            : EdgeInsets.zero,
+                                                        child: Text(
+                                                          _labels[index],
+                                                          maxLines: 2,
+                                                          textAlign:
+                                                              TextAlign.center,
+                                                          style: theme
+                                                              .textTheme
+                                                              .labelSmall
+                                                              ?.copyWith(
+                                                                fontSize: 11,
+                                                                height: 1.05,
+                                                                color:
+                                                                    highlightedIndex ==
+                                                                        index
+                                                                    ? accent
+                                                                    : scheme
+                                                                          .onSurfaceVariant,
+                                                              ),
+                                                        ),
                                                       ),
                                                     ],
                                                   ),

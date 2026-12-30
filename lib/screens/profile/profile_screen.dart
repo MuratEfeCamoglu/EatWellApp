@@ -316,26 +316,9 @@ class ProfileScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Rozetler',
-                                style: textTheme.titleSmall?.copyWith(
-                                  fontSize: 16,
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () {},
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                                child: const Text('Tümü (4)'),
-                              ),
-                            ],
+                          Text(
+                            'Rozetler',
+                            style: textTheme.titleSmall?.copyWith(fontSize: 16),
                           ),
                           const SizedBox(height: 8),
                           Row(
@@ -417,12 +400,6 @@ class ProfileScreen extends StatelessWidget {
                             onTap: () => Navigator.of(
                               context,
                             ).push(AppRoutes.pushSettings()),
-                          ),
-                          _MenuRow(
-                            icon: Icons.help_outline_rounded,
-                            label: 'Yardım ve destek',
-                            showTopDivider: true,
-                            onTap: () {},
                           ),
                         ],
                       ),

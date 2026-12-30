@@ -34,6 +34,20 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   static const _weekdayNames = [
     'Pazartesi',
     'Salı',
@@ -91,7 +105,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final firstName = state.user.name.isEmpty
         ? ''
         : state.user.name.split(' ').first;
-    final greeting = firstName.isEmpty ? 'Günaydın' : 'Günaydın, $firstName';
+    final salutation = switch (now.hour) {
+      >= 5 && < 12 => 'Günaydın',
+      >= 12 && < 18 => 'İyi günler',
+      >= 18 && < 23 => 'İyi akşamlar',
+      _ => 'İyi geceler',
+    };
+    final greeting = firstName.isEmpty ? salutation : '$salutation, $firstName';
     final reduceMotion =
         state.reduceMotion || MediaQuery.disableAnimationsOf(context);
     final glassDuration = reduceMotion
