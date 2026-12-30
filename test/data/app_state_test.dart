@@ -965,6 +965,21 @@ void main() {
       expect(cloud.table('food_log_entries'), hasLength(1));
     });
 
+    test('a record the server rejects is not reported as up to date', () async {
+      final state = await start();
+      final bad = await state.addFoodToMeal(MealType.lunch, menemen, 1);
+      cloud.rejectIds.add(bad.id);
+      await state.logWeight(70.2);
+      await state.syncNow();
+      expect(state.syncStatus, SyncStatus.error);
+      expect(cloud.table('weight_entries'), hasLength(1)); // the rest went out
+
+      cloud.rejectIds.clear();
+      await state.syncNow();
+      expect(state.syncStatus, SyncStatus.upToDate);
+      expect(cloud.table('food_log_entries'), hasLength(1));
+    });
+
     test('signing out turns the status off', () async {
       final state = await start();
       await state.syncNow();

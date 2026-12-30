@@ -693,6 +693,7 @@ class AppState extends ChangeNotifier {
     return _syncRun = () async {
       _syncStatus = SyncStatus.syncing;
       notifyListeners();
+      var rejected = 0;
       try {
         do {
           _syncAgain = false;
@@ -701,10 +702,7 @@ class AppState extends ChangeNotifier {
           if (db != null && canSync()) {
             final engine = SyncEngine(db, backend, canSync: canSync);
             try {
-              final result = await engine.push();
-              if (result.failed > 0) {
-                developer.log('${result.failed} rows rejected by the server');
-              }
+              rejected = (await engine.push()).failed;
               await engine.pull();
             } finally {
               // Also after a failure: finished pages are already stored.
@@ -715,6 +713,13 @@ class AppState extends ChangeNotifier {
           }
         } while (_syncAgain && canSync());
         if (!canSync()) return;
+        // The rest went through, but "up to date" would be untrue while
+        // something exists only on this phone.
+        if (rejected > 0 || _profileSyncFailed) {
+          throw StateError(
+            '$rejected rows rejected, profile failed: $_profileSyncFailed',
+          );
+        }
         _syncFailures = 0;
         _syncStatus = SyncStatus.upToDate;
         lastSyncedAt = clock();

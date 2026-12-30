@@ -536,20 +536,27 @@ class _NavRow extends StatelessWidget {
               _RowIcon(icon),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  title,
-                  style: textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                // The status moves below the title when large text doesn't fit.
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  children: [
+                    Text(
+                      title,
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (trailingText != null)
+                      Text(
+                        trailingText!,
+                        style: textTheme.bodySmall?.copyWith(fontSize: 14),
+                      ),
+                  ],
                 ),
               ),
-              if (trailingText != null) ...[
-                Text(
-                  trailingText!,
-                  style: textTheme.bodySmall?.copyWith(fontSize: 14),
-                ),
-                const SizedBox(width: 4),
-              ],
+              if (trailingText != null) const SizedBox(width: 4),
               Icon(
                 Icons.chevron_right_rounded,
                 color: textTheme.bodyMedium?.color,

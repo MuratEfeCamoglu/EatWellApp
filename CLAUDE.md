@@ -258,7 +258,8 @@ Bir senkron turu sırayla: **profil → gönder → çek**. Aynı anda tek tur �
   birleşir) ve Ayarlar → Bulut yedekleme'deki **"Şimdi eşitle"** ile. Ağ hatasında artan
   aralıklarla (30 sn, 1 dk, 2 dk … en fazla 15 dk) tekrar denenir.
 - **Durum:** `AppState.syncStatus` (`off / pending / syncing / upToDate / error`; ekranda
-  Kapalı / Açık / Eşitleniyor… / Güncel / Eşitlenemedi) ve `lastSyncedAt`.
+  Kapalı / Açık / Eşitleniyor… / Güncel / Eşitlenemedi) ve `lastSyncedAt`. Sunucu bir satırı
+  reddederse veya profil gönderilemezse durum "Güncel" olmaz, tur yeniden denenir.
 - Repository'ler değişmez: senkron, `SyncDao`'daki ayrı sorguları kullanır (`dirtyRows`,
   `markSynced`, `adoptServerWater`, `applyRemote`).
 
