@@ -73,7 +73,7 @@ Hepsi fotoğraflı 51 sağlıklı Türk tarifi var. Tarifleri kahvaltı, çorba,
 - Animasyonları azaltma seçeneği
 - Profilin, hedeflerin, tercihlerin ve favori tariflerin cihazda saklanır; uygulama yeniden açıldığında kaldığın yerden devam edersin.
 - **Tüm verilerimi sil:** Yerel kayıtları ve ayarları temizler. Oturum açıkken bulut hesabını ve buluttaki verileri silme akışı henüz geliştirme aşamasındadır.
-- Hesap açmadan kullandığında sağlık ve beslenme verilerin cihazda kalır. Hesap açıp ayrıca bulut rızası verirsen profil ve yerel kayıtların Supabase'e yedeklenir. Kayıtların başka cihazdan geri çekilmesi henüz geliştirme aşamasındadır.
+- Hesap açmadan kullandığında sağlık ve beslenme verilerin cihazda kalır. Hesap açıp ayrıca bulut rızası verirsen profil ve yerel kayıtların Supabase'e yedeklenir. Başka bir cihazda aynı hesapla girip bulut rızası verince günlük, su, kilo ve kendi yiyeceklerin geri gelir; ekleme, düzenleme ve silmeler cihazlar arasında eşitlenir. Aynı kayıt iki yerde değiştiyse son değişiklik geçerli olur.
 
 ## Kullanılan teknolojiler
 

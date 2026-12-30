@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../app_database.dart';
+import '../edit_stamp.dart';
 import '../tables.dart';
 
 part 'food_log_dao.g.dart';
@@ -28,21 +29,23 @@ class FoodLogDao extends DatabaseAccessor<AppDatabase> with _$FoodLogDaoMixin {
 
   static int _ms(DateTime now) => now.toUtc().millisecondsSinceEpoch;
 
-  Future<void> _update(String id, FoodLogEntriesCompanion changes) =>
-      (update(foodLogEntries)..where((t) => t.id.equals(id))).write(changes);
+  Future<void> _update(
+          String id, FoodLogEntriesCompanion changes, DateTime now) =>
+      (update(foodLogEntries)..where((t) => t.id.equals(id)))
+          .write(stampEdit(changes, foodLogEntries.updatedAt, _ms(now)));
 
   /// Hides the entry (see CLAUDE.md §4.7) rather than removing the row.
   Future<void> softDelete(String id, DateTime now) => _update(
         id,
-        FoodLogEntriesCompanion(
-            deletedAt: Value(_ms(now)), updatedAt: Value(_ms(now))),
+        FoodLogEntriesCompanion(deletedAt: Value(_ms(now))),
+        now,
       );
 
   /// Undoes [softDelete] (the diary's "Geri al").
   Future<void> restore(String id, DateTime now) => _update(
         id,
-        FoodLogEntriesCompanion(
-            deletedAt: const Value(null), updatedAt: Value(_ms(now))),
+        const FoodLogEntriesCompanion(deletedAt: Value(null)),
+        now,
       );
 
   /// Changes the number of servings, scaling kcal and macros by
@@ -67,8 +70,8 @@ class FoodLogDao extends DatabaseAccessor<AppDatabase> with _$FoodLogDaoMixin {
           proteinG: Value(row.proteinG * factor),
           carbsG: Value(row.carbsG * factor),
           fatG: Value(row.fatG * factor),
-          updatedAt: Value(_ms(now)),
         ),
+        now,
       );
     });
   }
@@ -76,7 +79,8 @@ class FoodLogDao extends DatabaseAccessor<AppDatabase> with _$FoodLogDaoMixin {
   /// Moves the entry to another meal (`MealType.name`).
   Future<void> updateMeal(String id, String meal, DateTime now) => _update(
         id,
-        FoodLogEntriesCompanion(meal: Value(meal), updatedAt: Value(_ms(now))),
+        FoodLogEntriesCompanion(meal: Value(meal)),
+        now,
       );
 
   /// Distinct days (inclusive [from]..[to]) that have at least one entry;

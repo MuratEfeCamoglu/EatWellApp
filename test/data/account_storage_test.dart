@@ -226,4 +226,47 @@ void main() {
       expect(cloud.table('food_log_entries'), isEmpty);
     },
   );
+
+  test('rows still on their way never reach the next account', () async {
+    final cloud = FakeSyncBackend();
+    final state = await start(backend: cloud);
+    await state.signIn(email: alice, password: password);
+    await state.giveCloudConsent();
+    final aliceDb = databases.values.last;
+    cloud.seed('weight_entries', {
+      'id': 'k1',
+      'created_at': 1,
+      'updated_at': 1,
+      'deleted_at': null,
+      'date': '2026-11-03',
+      'kg': 67.5,
+      'measured_at': 1,
+    });
+
+    final asked = Completer<void>();
+    final gate = Completer<void>();
+    cloud.onFetchRows = (table) async {
+      if (table != 'weight_entries') return;
+      asked.complete();
+      await gate.future;
+    };
+    final syncing = state.syncNow();
+    await asked.future;
+    await auth.signIn(email: bob, password: password);
+    final changed = Completer<void>();
+    state.addListener(() {
+      if (state.externalSessionRevision > 0 && !changed.isCompleted) {
+        changed.complete();
+      }
+    });
+    gate.complete();
+    await syncing;
+    await changed.future.timeout(const Duration(seconds: 5));
+
+    expect(state.account?.email, bob);
+    expect(state.weightHistory, isEmpty);
+    for (final db in {legacy, aliceDb, ...databases.values}) {
+      expect(await db.select(db.weightEntries).get(), isEmpty);
+    }
+  });
 }

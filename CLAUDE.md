@@ -224,7 +224,7 @@ Aşama B1–B3 tamamlandı (ayrıntılar git geçmişinde). Alınan ve korunmas�
   açar; bu adres Supabase panelinde Authentication → URL Configuration → Redirect URLs listesinde
   olmalı.
 - Profil senkronu `decideProfileSync` (son yazan kazanır, hedefsiz bulut profili gerçek profili
-  ezmez); kilo geçmişinin kendisi B5'te gelir.
+  ezmez); kilo geçmişinin kendisi çekmeyle gelir.
 
 ### 13.4 Senkron algoritması (`lib/data/sync/sync_engine.dart`)
 
@@ -235,21 +235,31 @@ Bir senkron turu sırayla: **profil → gönder → çek**. Aynı anda tek tur �
   `synced_at = gönderilen updated_at` ve `server_updated_at` yazılır; satır bu arada değiştiyse
   işaretlenmez (B4 kararı). Su RPC'si farklı bir `id` dönerse yerel satır o `id` ile değiştirilir
   (aynı gün için tek satır kuralı korunur).
-- **Çek:** `server_updated_at > pulled_until` olan satırlar `server_updated_at` sırasıyla, 500'lük
-  sayfalarla alınır. Her satır için:
-  - Yerelde yoksa eklenir.
+- **Çek:** Satırlar `(server_updated_at, id)` sırasıyla, 500'lük sayfalarla alınır. Tur,
+  `pulled_until`'in 15 sn gerisinden (`SyncEngine.pullOverlap`) başlar: damgasını önce alıp geç
+  görünen satır kaçmasın diye. Sayfa sınırında `id` de karşılaştırılır; aynı milisaniyedeki
+  satırlar kaybolmaz. Her satır için:
+  - Yerelde yoksa eklenir; silinmiş olarak geliyorsa atlanır.
+  - Yerelde aynı sürüm varsa dokunulmaz (yoksa her tur ekranları ve zamanlayıcıyı uyandırır).
+  - Su satırı `id` ile değil `date` ile eşlenir, sunucunun `id`'si benimsenir.
   - Yerelde varsa ve gelen `updated_at` ≥ yerel `updated_at` ise üzerine yazılır; yerel satır daha
     yeniyse dokunulmaz (bir sonraki gönderimde o kazanır).
   - `deleted_at` dolu gelen satır yerelde de yumuşak silinir.
   - Yazılan her satırda `synced_at = updated_at` olur, böylece geri gönderilmez.
   - Sayfa bitince `pulled_until` güncellenir. Hepsi tek `transaction` içinde (§9).
+  - İstekten sonra hesap ve rıza yeniden kontrol edilir; değiştiyse sayfa atılır.
+- **Saat farkı:** Düzenlemeler `updated_at`'i `stampEdit` ile yazar (şimdi veya eski değer + 1,
+  hangisi büyükse). Saati geri kalmış telefondaki düzenleme böylece eski sayılmaz.
+- **Ekranlar:** Tur bitince `AppState._showSyncedRows` su, kilo, kendi yiyecekleri ve seriyi
+  yeniden okur. `_serializeAccountWork` içine alınmaz (hesap değişimi orada turun bitmesini bekler,
+  kilitlenir). Profil kilosu son ölçümden alınır.
 - **Ne zaman:** uygulama açılınca, öne gelince, her yazmadan 5 sn sonra (art arda yazmalar
   birleşir) ve Ayarlar → Bulut yedekleme'deki **"Şimdi eşitle"** ile. Ağ hatasında artan
   aralıklarla (30 sn, 1 dk, 2 dk … en fazla 15 dk) tekrar denenir.
 - **Durum:** `AppState.syncStatus` (`off / pending / syncing / upToDate / error`; ekranda
   Kapalı / Açık / Eşitleniyor… / Güncel / Eşitlenemedi) ve `lastSyncedAt`.
 - Repository'ler değişmez: senkron, `SyncDao`'daki ayrı sorguları kullanır (`dirtyRows`,
-  `markSynced`, `adoptServerWater`; çekme için B5'te `applyRemote`).
+  `markSynced`, `adoptServerWater`, `applyRemote`).
 
 ### 13.5 KVKK
 
@@ -287,14 +297,15 @@ Her aşama kendi başına çalışır durumda biter (§7'deki kurallarla aynı):
 
 #### Aşama B5: Çekme ve çoklu cihaz
 
-- [ ] `SyncEngine.pull()`, `sync_state`, sayfalama.
-- [ ] Silmelerin yayılması; 30 gün temizliğinin `synced_at` koşulu.
-- [ ] **Testler:** yeni satır ekleniyor; eski `updated_at` yerel yeni veriyi ezmiyor; silme
+- [x] `SyncEngine.pull()`, `sync_state`, sayfalama.
+- [x] Silmelerin yayılması; 30 gün temizliğinin `synced_at` koşulu.
+- [x] **Testler:** yeni satır ekleniyor; eski `updated_at` yerel yeni veriyi ezmiyor; silme
       yayılıyor; yarıda kesilen çekme bir sonraki turda kaldığı yerden devam ediyor; aynı gün iki
       cihazdan su tek satıra iniyor.
 
 **Kabul:** İki telefonda aynı hesap: birinde eklenen, düzenlenen ve silinen yiyecek diğerinde de
-aynı oluyor; su ve kilo da eşitleniyor.
+aynı oluyor; su ve kilo da eşitleniyor. (Sahte bulutla test edildi; iki gerçek telefon ve canlı
+Supabase ile deneme bekliyor.)
 
 #### Aşama B6: Oturum kapatma ve hesap silme
 

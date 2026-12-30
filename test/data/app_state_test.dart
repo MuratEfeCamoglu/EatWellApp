@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:denge/data/app_state.dart';
+import 'package:denge/data/db/date_key.dart';
 import 'package:denge/data/auth.dart';
 import 'package:denge/data/custom_food.dart';
 import 'package:denge/data/db/app_database.dart';
@@ -8,6 +9,7 @@ import 'package:denge/data/health_consent.dart';
 import 'package:denge/data/models.dart';
 import 'package:denge/data/reminders.dart';
 import 'package:denge/data/sync/profile_snapshot.dart';
+import 'package:drift/drift.dart' show QueryExecutor, QueryInterceptor, ApplyInterceptor;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
@@ -971,6 +973,137 @@ void main() {
     });
   });
 
+  group('pull sync (B5)', () {
+    late FakeSyncBackend cloud;
+    late int at;
+
+    setUp(() {
+      cloud = FakeSyncBackend();
+      at = now.toUtc().millisecondsSinceEpoch;
+    });
+
+    // A phone with its own database, signed in to the shared account.
+    Future<AppState> phone(
+        {bool consent = true, QueryInterceptor? interceptor}) async {
+      SharedPreferences.setMockInitialValues({});
+      final state = AppState.forTesting(
+          openDatabase: (_) => AppDatabase.forTesting(
+              interceptor == null
+                  ? NativeDatabase.memory()
+                  : NativeDatabase.memory().interceptWith(interceptor)))
+        ..clock = (() => now)
+        ..auth = (FakeAuthService()..addUser('ayse@ornek.com', 'sifre123'))
+        ..syncBackend = cloud;
+      addTearDown(state.dispose);
+      await state.load();
+      await state.signIn(email: 'ayse@ornek.com', password: 'sifre123');
+      if (consent) await state.giveCloudConsent();
+      return state;
+    }
+
+    Map<String, Object?> weight(String id, double kg, int measuredAt) => {
+          'id': id, 'created_at': at, 'updated_at': at, 'deleted_at': null,
+          'date': dateKey(now), 'kg': kg, 'measured_at': measuredAt,
+        };
+    Map<String, Object?> water(int glasses, int updatedAt) => {
+          'id': 'w1', 'created_at': at, 'updated_at': updatedAt,
+          'deleted_at': null, 'date': dateKey(now), 'glasses': glasses,
+        };
+
+    test('a new phone shows everything the first one saved', () async {
+      final first = await phone();
+      await first.completeSetup();
+      await first.addFoodToMeal(MealType.lunch, menemen, 1);
+      await first.setWaterGlasses(4);
+      await first.logWeight(68.4);
+      await first.addCustomFood(const CustomFood(
+          id: '', name: 'Ev ekmeği', servingLabel: '1 dilim',
+          kcalPerServing: 80, proteinG: 3, carbsG: 16, fatG: 0,
+          category: FoodCategory.hamurIsi, barcode: '869'));
+      await first.syncNow();
+
+      final second = await phone();
+      expect(second.syncStatus, SyncStatus.upToDate);
+      expect(second.setupComplete, isTrue);
+      expect(second.todayEntries.single.foodName, 'Menemen');
+      expect(second.caloriesConsumedToday, first.caloriesConsumedToday);
+      expect(second.streakDays, 1);
+      expect(second.waterGlasses, 4);
+      expect(second.weightHistory, hasLength(first.weightHistory.length));
+      expect(second.user.weightKg, 68.4);
+      expect(second.customFoodForBarcode('869')?.name, 'Ev ekmeği');
+
+      // ...and a deletion there disappears here.
+      await second.deleteEntry(second.todayEntries.single.id);
+      await second.syncNow();
+      await first.syncNow();
+      expect(first.todayEntries, isEmpty);
+      expect(first.streakDays, 0);
+    });
+
+    test('without cloud consent nothing is fetched', () async {
+      cloud.seed('water_logs', water(5, at));
+      final state = await phone(consent: false);
+      await state.syncNow();
+      expect(cloud.reads, isEmpty);
+      expect(state.waterGlasses, 0);
+    });
+
+    test('the profile weight follows the latest measurement', () async {
+      final state = await phone();
+      await state.completeSetup();
+      cloud
+        ..seed('weight_entries', weight('old', 90, at - 1000))
+        ..seed('weight_entries', weight('new', 66.6, at + 1000));
+      await state.syncNow();
+      expect(state.user.weightKg, 66.6);
+      final prefs = await SharedPreferences.getInstance();
+      final key = prefs.getKeys().singleWhere((k) => k.endsWith('user_weight'));
+      expect(prefs.getDouble(key), 66.6);
+      await state.syncNow();
+      expect(state.user.weightKg, 66.6);
+    });
+
+    test('water tapped during a pull stays on screen', () async {
+      final state = await phone();
+      cloud
+        ..seed('water_logs', water(5, at - 1000))
+        ..onFetchRows = (table) async {
+          if (table == 'water_logs') await state.setWaterGlasses(2);
+        };
+      await state.syncNow();
+      expect(state.waterGlasses, 2);
+      cloud.onFetchRows = null;
+      await state.syncNow();
+      expect(state.waterGlasses, 2);
+      expect(cloud.table('water_logs').values.single['glasses'], 2);
+    });
+
+    test('water tapped while the pulled value is being read stays', () async {
+      final reads = _SlowWaterRead();
+      final state = await phone(interceptor: reads);
+      cloud.seed('water_logs', water(5, at - 1000));
+      Future<void>? tap;
+      reads.duringRead = () => tap ??= state.setWaterGlasses(3);
+      await state.syncNow();
+      expect(tap, isNotNull);
+      await tap;
+      expect(state.waterGlasses, 3);
+    });
+
+    test('rows stored before a dropped connection are shown', () async {
+      final state = await phone();
+      cloud
+        ..seed('weight_entries', weight('k', 71, at))
+        ..onFetchRows = (table) async {
+          if (table == 'water_logs') throw Exception('offline');
+        };
+      await state.syncNow();
+      expect(state.syncStatus, SyncStatus.error);
+      expect(state.weightHistory.single.kg, 71);
+    });
+  });
+
   test('deleteAllData waits for a running sync, so it cannot bring data back',
       () async {
     final auth = FakeAuthService()..addUser('ayse@ornek.com', 'sifre123');
@@ -1000,4 +1133,22 @@ void main() {
     expect(state.user.name, '');
     expect((await loaded()).setupComplete, isFalse);
   });
+}
+
+/// Holds back the answer of "glasses of this day" so something else can
+/// happen between the read and its use.
+class _SlowWaterRead extends QueryInterceptor {
+  void Function()? duringRead;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+      QueryExecutor executor, String statement, List<Object?> args) async {
+    final rows = await super.runSelect(executor, statement, args);
+    if (duringRead != null &&
+        statement.startsWith('SELECT * FROM "water_logs"')) {
+      duringRead!();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    return rows;
+  }
 }

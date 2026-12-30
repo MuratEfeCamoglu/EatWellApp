@@ -45,8 +45,8 @@ class CustomFoodRepository {
           carbsG: Value(food.carbsG),
           fatG: Value(food.fatG),
           category: Value(food.category.name),
-          updatedAt: Value(now.toUtc().millisecondsSinceEpoch),
         ),
+        now,
       );
 
   Future<void> delete(String id, DateTime now) =>

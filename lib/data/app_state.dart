@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer' as developer;
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -213,7 +214,7 @@ class AppState extends ChangeNotifier {
   Future<void>? _profileSync;
   bool _profileSyncAgain = false;
 
-  // ---- push sync (B4)
+  // ---- record sync (B4 push, B5 pull)
   bool get _syncEnabled =>
       !_changingAccount &&
       syncBackend != null &&
@@ -435,7 +436,11 @@ class AppState extends ChangeNotifier {
 
   /// Marks the profile as changed now and pushes it in the background.
   Future<void> _touchProfile() async {
-    _profileUpdatedAt = clock().toUtc().millisecondsSinceEpoch;
+    // Always later than a profile pulled from a phone whose clock is ahead.
+    _profileUpdatedAt = max(
+      clock().toUtc().millisecondsSinceEpoch,
+      _profileUpdatedAt + 1,
+    );
     final prefs = await _prefsOrLoad();
     await prefs.setInt(_kProfileUpdatedAt, _profileUpdatedAt);
     unawaited(syncProfile());
@@ -517,7 +522,7 @@ class AppState extends ChangeNotifier {
     final c = consent;
     await Future.wait([
       prefs.setBool(_kSetupComplete, true),
-      // The weight history arrives with full sync (B5); don't let the
+      // The weight history arrives with the pull; don't let the
       // legacy migration invent a duplicate first entry meanwhile.
       prefs.setBool(_kWeightMigrated, true),
       prefs.setInt(_kProfileUpdatedAt, _profileUpdatedAt),
@@ -623,7 +628,8 @@ class AppState extends ChangeNotifier {
     return false;
   }
 
-  /// Runs a full sync now (profile, then local changes). Never throws; the
+  /// Runs a full sync now (profile, then local changes out, then other
+  /// devices' changes in; CLAUDE.md §13.4). Never throws; the
   /// outcome is in [syncStatus]. A failure is retried with growing pauses
   /// (30 s, 1 min, 2 min … up to 15 min). Concurrent calls share one run.
   Future<void> syncNow() {
@@ -649,13 +655,18 @@ class AppState extends ChangeNotifier {
           await syncProfile();
           final db = _db;
           if (db != null && canSync()) {
-            final result = await SyncEngine(
-              db,
-              backend,
-              canSync: canSync,
-            ).push();
-            if (result.failed > 0) {
-              developer.log('${result.failed} rows rejected by the server');
+            final engine = SyncEngine(db, backend, canSync: canSync);
+            try {
+              final result = await engine.push();
+              if (result.failed > 0) {
+                developer.log('${result.failed} rows rejected by the server');
+              }
+              await engine.pull();
+            } finally {
+              // Also after a failure: finished pages are already stored.
+              if (identical(db, _db) && account?.id == owner) {
+                await _showSyncedRows(db);
+              }
             }
           }
         } while (_syncAgain && canSync());
@@ -683,6 +694,39 @@ class AppState extends ChangeNotifier {
         notifyListeners();
       }
     }();
+  }
+
+  /// Reloads what screens read from this object after a sync wrote to [db].
+  /// Runs inside the sync, so it must not wait for [_serializeAccountWork]:
+  /// account changes wait for the sync there. Each value is therefore set
+  /// right after its own read, which keeps it in order with user writes.
+  Future<void> _showSyncedRows(AppDatabase db) async {
+    final foodLog = _foodLog, water = _water, weights = _weights;
+    final prefs = _prefs;
+    if (foodLog == null || water == null || weights == null) return;
+    await _refreshToday(foodLog);
+
+    final day = _todayKey, edits = _waterEdits;
+    final glasses = await water.glassesFor(day);
+    if (day == _todayKey && edits == _waterEdits && identical(db, _db)) {
+      _waterGlasses = glasses;
+    }
+    if (!identical(db, _db)) return;
+    await _loadCustomFoods();
+    if (!identical(db, _db)) return;
+
+    // The last measurement is the current weight, also when an older
+    // profile edit from another phone arrived with a previous one. Not a
+    // profile change of its own: every device derives the same value.
+    final profile = user;
+    await _reloadWeights(weights);
+    if (!setupComplete || weightHistory.isEmpty || !identical(user, profile)) {
+      return;
+    }
+    final kg = weightHistory.last.kg;
+    if (kg == user.weightKg) return;
+    user = user.copyWith(weightKg: kg);
+    await prefs?.setDouble(_kWeight, kg);
   }
 
   void _scheduleRetry(Duration delay) {
@@ -752,6 +796,7 @@ class AppState extends ChangeNotifier {
   /// Glasses drunk today; reloaded for the new day after midnight.
   int get waterGlasses => _waterGlasses;
   int _waterGlasses = 0;
+  int _waterEdits = 0;
   WaterRepository? _water;
 
   static const waterGlassMl = 250;
@@ -817,6 +862,7 @@ class AppState extends ChangeNotifier {
   Future<void> _saveWaterGlasses(int value) async {
     final previous = _waterGlasses;
     final glasses = value.clamp(0, maxWaterGlasses);
+    _waterEdits++;
     _waterGlasses = glasses;
     notifyListeners();
     final repo = _water;

@@ -84,6 +84,32 @@ class SupabaseSyncBackend implements SyncBackend {
     });
   }
 
+  @override
+  Future<List<Map<String, Object?>>> fetchRows(
+    String table, {
+    required int since,
+    String? afterId,
+    required int limit,
+  }) async {
+    final session = _session;
+    final mine = _client
+        .from(table)
+        .setHeader('Authorization', 'Bearer ${session.accessToken}')
+        .select()
+        .eq('user_id', session.user.id);
+    // Several rows may share a millisecond, so the id breaks the tie.
+    final page = afterId == null
+        ? mine.gte('server_updated_at', since)
+        : mine.or(
+            'server_updated_at.gt.$since,'
+            'and(server_updated_at.eq.$since,id.gt.$afterId)',
+          );
+    return page
+        .order('server_updated_at', ascending: true)
+        .order('id', ascending: true)
+        .limit(limit);
+  }
+
   /// Postgres refusing the data (constraint / RLS / bad input, SQLSTATE
   /// classes 22 and 23, or 42501) is a [SyncRejected]; everything else
   /// (network, 5xx) propagates unchanged so the sync retries later.

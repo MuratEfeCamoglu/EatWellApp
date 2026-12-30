@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
+import 'dart:math';
 
-import 'package:drift/drift.dart' show Table, TableInfo;
+import 'package:drift/drift.dart' show Insertable, Table, TableInfo;
 
 import '../db/app_database.dart';
 import 'row_mappers.dart';
@@ -20,13 +21,14 @@ class PushResult {
       PushResult(pushed: pushed + other.pushed, failed: failed + other.failed);
 }
 
-/// Sends local changes to the cloud (CLAUDE.md §13.4, "Gönder"). Pulling
-/// other devices' changes is Aşama B5.
+/// Sends local changes to the cloud and brings in those of the user's other
+/// devices (CLAUDE.md §13.4).
 class SyncEngine {
   SyncEngine(
     this._db,
     this._backend, {
     this.batchSize = 100,
+    this.pageSize = 500,
     bool Function()? canSync,
   }) : _canSync = canSync ?? _always;
 
@@ -36,6 +38,14 @@ class SyncEngine {
   final AppDatabase _db;
   final SyncBackend _backend;
   final int batchSize;
+
+  /// Rows fetched per pull request; below the server's 1000-row cap.
+  final int pageSize;
+
+  /// Each pull starts this much before the cursor. A write that got its
+  /// timestamp first can become visible after a later one; it would be
+  /// missed for good otherwise. Longer than the server lets a write run.
+  static const pullOverlap = Duration(seconds: 15);
 
   /// Pushes every dirty row of every table. Throws on network / server
   /// trouble (nothing is marked synced that didn't make it); a row the
@@ -145,5 +155,47 @@ class SyncEngine {
       }
     }
     return PushResult(pushed: pushed, failed: rejected.length);
+  }
+
+  /// Fetches what changed in the cloud since the last pull and merges it.
+  /// Returns how many local rows changed. Throws on network / server
+  /// trouble; finished pages are kept and the next pull goes on from there.
+  Future<int> pull() async =>
+      await _pullTable(_db.customFoods, customFoodFromServer) +
+      await _pullTable(_db.foodLogEntries, foodLogFromServer) +
+      await _pullTable(_db.weightEntries, weightFromServer) +
+      await _pullTable(_db.waterLogs, waterFromServer);
+
+  Future<int> _pullTable<D>(
+    TableInfo<Table, D> table,
+    Insertable<D> Function(Map<String, Object?>) fromServer,
+  ) async {
+    if (!_canSync()) return 0;
+    var cursor = await _db.syncDao.pulledUntil(table);
+    var since = max(0, cursor - pullOverlap.inMilliseconds);
+    String? afterId;
+    var changed = 0;
+    while (_canSync()) {
+      final rows = await _backend.fetchRows(
+        table.actualTableName,
+        since: since,
+        afterId: afterId,
+        limit: pageSize,
+      );
+      // The account may have changed or the consent been withdrawn while
+      // the request was on its way.
+      if (rows.isEmpty || !_canSync()) break;
+      since = (rows.last['server_updated_at']! as num).toInt();
+      afterId = rows.last['id']! as String;
+      cursor = max(cursor, since);
+      changed += await _db.syncDao.applyRemote(
+        table,
+        rows,
+        fromServer,
+        pulledUntil: cursor,
+      );
+      if (rows.length < pageSize) break;
+    }
+    return changed;
   }
 }

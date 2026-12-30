@@ -32,4 +32,15 @@ abstract class SyncBackend {
   /// Writes one day's water through `upsert_water` and returns the row the
   /// server now stores for that day (its `id` may differ from ours).
   Future<Map<String, Object?>> upsertWater(Map<String, Object?> row);
+
+  /// Up to [limit] of the signed-in user's rows of [table], deleted ones
+  /// included, in (`server_updated_at`, `id`) order. Starts at [since]
+  /// itself, or right after the row ([since], [afterId]) of the last page.
+  /// Fewer than [limit] rows means there is nothing more.
+  Future<List<Map<String, Object?>>> fetchRows(
+    String table, {
+    required int since,
+    String? afterId,
+    required int limit,
+  });
 }

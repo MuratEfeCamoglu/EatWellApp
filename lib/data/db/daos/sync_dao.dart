@@ -6,7 +6,7 @@ import '../tables.dart';
 part 'sync_dao.g.dart';
 
 /// Bookkeeping SQL for cloud sync, shared by every user table: which rows
-/// still have to go out and which are confirmed.
+/// still have to go out, which are confirmed, and what came in.
 @DriftAccessor(
     tables: [FoodLogEntries, WaterLogs, WeightEntries, CustomFoods, SyncState])
 class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
@@ -70,5 +70,77 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
       syncedAt: Value(serverUpdatedAt),
       serverUpdatedAt: Value(server['server_updated_at']! as int),
     ));
+  }
+
+  /// Largest `server_updated_at` pulled into [table] so far; 0 at first.
+  Future<int> pulledUntil(TableInfo<Table, dynamic> table) async =>
+      (await (select(syncState)
+                ..where((t) => t.entity.equals(table.actualTableName)))
+              .getSingleOrNull())
+          ?.pulledUntil ??
+      0;
+
+  /// Merges one page of server [rows] into [table] and moves its cursor to
+  /// [pulledUntil], all in one transaction: an interrupted pull either has
+  /// the whole page or fetches it again. Returns how many rows changed.
+  ///
+  /// The newer `updated_at` wins, so a local edit made meanwhile stays (and
+  /// is still sent). Rows already here in this version aren't rewritten;
+  /// otherwise every pull would wake the table streams. A deletion of a row
+  /// this phone never had is skipped.
+  Future<int> applyRemote<D>(
+    TableInfo<Table, D> table,
+    List<Map<String, Object?>> rows,
+    Insertable<D> Function(Map<String, Object?>) fromServer, {
+    required int pulledUntil,
+  }) {
+    // Two phones may create the same day's water under different ids; the
+    // day identifies the row and the server's id is adopted.
+    final key = table.actualTableName == waterLogs.actualTableName
+        ? 'date'
+        : 'id';
+    final keyColumn = table.columnsByName[key]! as GeneratedColumn<String>;
+    return transaction(() async {
+      final marks = List.filled(rows.length, '?').join(', ');
+      final local = {
+        if (rows.isNotEmpty)
+          for (final r in await customSelect(
+            'SELECT $key AS k, id, updated_at, synced_at, server_updated_at '
+            'FROM ${table.actualTableName} WHERE $key IN ($marks)',
+            variables: [
+              for (final row in rows) Variable.withString(row[key]! as String),
+            ],
+          ).get())
+            r.read<String>('k'): r,
+      };
+      var changed = 0;
+      await batch((b) {
+        for (final row in rows) {
+          final id = row[key]! as String;
+          final mine = local[id];
+          final updatedAt = (row['updated_at']! as num).toInt();
+          if (mine == null) {
+            if (row['deleted_at'] != null) continue;
+            b.insert(table, fromServer(row));
+          } else {
+            final localUpdatedAt = mine.read<int>('updated_at');
+            if (updatedAt < localUpdatedAt) continue;
+            if (updatedAt == localUpdatedAt &&
+                mine.read<String>('id') == row['id'] &&
+                mine.read<int?>('synced_at') == updatedAt &&
+                mine.read<int?>('server_updated_at') ==
+                    (row['server_updated_at']! as num).toInt()) {
+              continue;
+            }
+            b.update(table, fromServer(row),
+                where: (_) => keyColumn.equals(id));
+          }
+          changed++;
+        }
+      });
+      await into(syncState).insertOnConflictUpdate(SyncStateCompanion.insert(
+          entity: table.actualTableName, pulledUntil: pulledUntil));
+      return changed;
+    });
   }
 }

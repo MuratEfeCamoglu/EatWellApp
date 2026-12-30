@@ -21,6 +21,21 @@ class FakeSyncBackend implements SyncBackend {
   final List<(String table, int rows)> batches = [];
   int _clock = 1000;
 
+  /// Every [fetchRows] call, in order.
+  final List<({String table, int since, String? afterId, int rows})> reads = [];
+
+  /// Runs before each [fetchRows] answers: throw to simulate a dropped
+  /// connection, wait or write to simulate something happening meanwhile.
+  Future<void> Function(String table)? onFetchRows;
+
+  /// Puts a row in the cloud as if another device had sent it.
+  void seed(String tableName, Map<String, Object?> row, {int? serverTime}) =>
+      table(tableName)[row['id']! as String] = {
+        ...row,
+        'user_id': 'someone',
+        'server_updated_at': serverTime ?? ++_clock,
+      };
+
   Map<String, Map<String, Object?>> table(String name) =>
       tables.putIfAbsent(name, () => {});
 
@@ -84,5 +99,32 @@ class FakeSyncBackend implements SyncBackend {
         ..['server_updated_at'] = ++_clock;
     }
     return Map.of(sameDay);
+  }
+
+  @override
+  Future<List<Map<String, Object?>>> fetchRows(
+    String table, {
+    required int since,
+    String? afterId,
+    required int limit,
+  }) async {
+    if (failWith != null) throw failWith!;
+    int time(Map<String, Object?> r) => r['server_updated_at']! as int;
+    String id(Map<String, Object?> r) => r['id']! as String;
+    final rows = [
+      for (final r in this.table(table).values)
+        if (time(r) > since ||
+            time(r) == since &&
+                (afterId == null || id(r).compareTo(afterId) > 0))
+          Map.of(r),
+    ]..sort((a, b) {
+        final byTime = time(a).compareTo(time(b));
+        return byTime != 0 ? byTime : id(a).compareTo(id(b));
+      });
+    final page = rows.take(limit).toList();
+    // The answer is fixed before the hook: it is already on its way.
+    await onFetchRows?.call(table);
+    reads.add((table: table, since: since, afterId: afterId, rows: page.length));
+    return page;
   }
 }
