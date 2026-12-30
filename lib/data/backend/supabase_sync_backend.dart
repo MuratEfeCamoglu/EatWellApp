@@ -1,8 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
+import '../auth.dart';
 import '../sync/profile_snapshot.dart';
 import '../sync/row_mappers.dart';
 import '../sync/sync_backend.dart';
+import 'supabase_auth_service.dart' show mapAuthError;
 
 /// [SyncBackend] on the Supabase tables from `supabase/migrations/`. Row
 /// Level Security limits every query to the signed-in user's rows.
@@ -108,6 +110,22 @@ class SupabaseSyncBackend implements SyncBackend {
         .order('server_updated_at', ascending: true)
         .order('id', ascending: true)
         .limit(limit);
+  }
+
+  @override
+  Future<void> deleteAccount(String userId) async {
+    try {
+      if (_session.isExpired) await _client.auth.refreshSession();
+      final session = _session;
+      if (session.user.id != userId) {
+        throw const AuthFailure(AuthFailureCode.unknown);
+      }
+      await _client
+          .rpc<void>('delete_my_account')
+          .setHeader('Authorization', 'Bearer ${session.accessToken}');
+    } catch (e) {
+      throw mapAuthError(e);
+    }
   }
 
   /// Postgres refusing the data (constraint / RLS / bad input, SQLSTATE

@@ -49,7 +49,7 @@ Ortamda `flutter` yoksa komutu çalıştırmış gibi davranma, çalıştırıla
    Gece 23:30'da eklenen yemek o güne ait olur.
 7. **Silme:** Kayıtlar fiziksel olarak silinmez, `deleted_at` doldurulur (yumuşak silme). Tüm
    okuma sorguları `deleted_at IS NULL` filtresi uygular. Böylece silme işlemi de diğer cihazlara
-   senkronlanır. İstisnalar: "Tüm verilerimi sil" ve 30 günden eski silinmiş satırların temizliği.
+   senkronlanır. İstisnalar: veri/hesap silme ve 30 günden eski silinmiş satırların temizliği.
 
 ---
 
@@ -185,10 +185,11 @@ bugünkü gibi tamamen yerel çalışmaya devam eder.
 5. **Çakışma kuralı:** Son yazan kazanır (`updated_at` büyük olan). Sunucuda bir trigger, gelen
    satırın `updated_at` değeri mevcuttan küçükse güncellemeyi yok sayar; böylece eski bir cihaz
    yeni veriyi ezemez.
-6. **Hesap ve cihaz:** Bir cihazda aynı anda tek hesap. Hesapsız kullanırken biriken kayıtlar ilk
-   girişte (rıza verilince) o hesaba yüklenir. Hedef (B6): oturum kapatılırken önce bekleyen her
-   şey gönderilir, sonra yerel veritabanı temizlenir. **Şu an** çıkış yalnızca oturumu kapatır,
-   yerel kayıtlar telefonda kalır.
+6. **Hesap ve cihaz:** Aynı anda tek oturum. Her hesabın ve hesapsız kullanımın kendi veritabanı ve
+   ayarları vardır (`AccountPreferences`); hesapsız kayıtlar bir hesaba taşınmaz. Çıkışta önce
+   bekleyen kayıtlar gönderilir, gönderilemeyen varsa kullanıcı uyarılır. **Yerel kayıtlar çıkışta
+   silinmez:** hesaplar zaten ayrı durur; silmek bulut rızası vermeyenin tek kopyasını, herkesin de
+   buluta gitmeyen tercihlerini (favoriler, su hedefi) yok ederdi.
 7. **Gönderilmeyenler:** Yemek kataloğu ve tarifler (kodda), tema / yazı boyutu / hareket azaltma,
    bildirim tercihleri (cihaza özgü), tarif favorileri (şimdilik).
 
@@ -267,10 +268,14 @@ Bir senkron turu sırayla: **profil → gönder → çek**. Aynı anda tek tur �
   gerekir: `CloudConsentScreen`, sürümü `AppState.kCloudConsentVersion` (sağlık verisi rızasının
   `kConsentVersion`'ından ayrı; metin önemli ölçüde değişirse bu sürüm artırılır). Rıza verilmeden
   **hiçbir veri gönderilmez**; kullanıcı hesap açsa bile reddederse uygulama yerel çalışmaya devam eder.
-- Rıza Ayarlar → Bulut yedekleme'den geri alınabilir; senkron durur. Buluttaki verinin silinmesi
-  hesap silmeyle gelir (B6).
-- "Tüm verilerimi sil", oturum açıksa önce `delete_my_account()` çağırır, sonra yereli siler.
-  Sunucu silmesi başarısız olursa yerel silme yapılmaz ve kullanıcıya söylenir.
+- Rıza Ayarlar → Bulut yedekleme'den geri alınabilir; senkron durur, yedek bulutta kalır.
+- **"Hesabımı sil"** (`AppState.deleteAccount`): önce `delete_my_account()`, sonra o hesabın yerel
+  kopyası, en son oturum. Sunucu onaylamazsa yerelde hiçbir şey silinmez ve kullanıcıya söylenir.
+  Oturum en son kapanır ki yarıda kalan silme tekrarlanabilsin (RPC tekrar çağrılabilir). Bulut
+  rızası geri alınmış olsa da çalışır.
+- **"Bu cihazdaki verileri sil"** (`deleteAllData`): yalnızca açık profilin yerel kopyası; hesap ve
+  bulut yedeği durur, rıza yeniden verilirse kayıtlar geri gelir. Pencere bunu söyler.
+- Sınır: hesap silinince başka telefonlardaki yerel kopya o telefonda kalır.
 - Gizlilik metninde: hangi veriler, nerede (Supabase, AB), ne kadar süre, nasıl silinir.
 
 ### 13.6 Aşamalar
@@ -309,14 +314,15 @@ Supabase ile deneme bekliyor.)
 
 #### Aşama B6: Oturum kapatma ve hesap silme
 
-- [ ] Çıkış: önce gönder, sonra yereli temizle; gönderilemeyen veri varsa uyar.
-- [ ] "Tüm verilerimi sil" ve "Hesabımı sil": `delete_my_account()` + yerel silme (§13.5).
-- [ ] README ve gizlilik metni güncellenir.
-- [ ] **Testler:** gönderilmemiş veri varken çıkış uyarısı; sunucu silmesi başarısızsa yerel veri
+- [x] Çıkış: önce gönder, gönderilemeyen veri varsa uyar; yerel kayıtlar kalır (§13.1.6).
+- [x] "Hesabımı sil": `delete_my_account()` + yerel silme (§13.5).
+- [x] README ve gizlilik metni güncellenir (`kConsentVersion` = `health-data-v3`).
+- [x] **Testler:** gönderilmemiş veri varken çıkış uyarısı; sunucu silmesi başarısızsa yerel veri
       duruyor.
 
-**Kabul:** Hesap silinince Supabase'te o kullanıcıya ait satır kalmıyor ve uygulama karşılama
-ekranına dönüyor.
+**Kabul:** Hesap silinince Supabase'te o kullanıcıya ait satır kalmıyor ve uygulama hesapsız profile
+(kurulmamışsa karşılama ekranına) dönüyor. (Sahte bulutla test edildi; canlı Supabase'te deneme
+hesabıyla deneme bekliyor.)
 
 ### 13.7 Tuzaklar
 
@@ -325,6 +331,9 @@ ekranına dönüyor.
 - `server_updated_at`'i istemci yazamaz; çekme imleci istemcinin saatine **asla** dayanmaz.
 - `date` sütunları cihazın yerel gününe göre (§4.6). Kullanıcı saat dilimi değiştirince geçmiş
   günler kaymaz; bu bilinçli bir karardır.
-- Senkron turu "Tüm verilerimi sil" veya çıkış sırasında çalışmamalı: `deleteAllData` ve `signOut`
-  önce zamanlayıcıyı iptal eder, sonra süren turun bitmesini bekler.
+- Senkron turu veri silme, hesap silme veya çıkış sırasında çalışmamalı: `deleteAllData`,
+  `deleteAccount` ve `signOut` önce zamanlayıcıyı iptal eder, sonra süren turun bitmesini bekler.
+  Bu yüzden istekler 30 sn ile sınırlıdır (`SupabaseAuthService.initialize`).
+- Çıkıştan önceki gönderme (`sendBeforeSignOut`) `_changeAccount`'tan **önce** çalışmalı; içeride
+  senkron kapalıdır.
 - Supabase istemcisi testlerde gerçek ağa çıkmaz (§10); senkron testleri sahte `SyncBackend` ile.

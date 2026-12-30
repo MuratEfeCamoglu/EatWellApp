@@ -1,3 +1,4 @@
+import '../auth.dart';
 import 'profile_snapshot.dart';
 
 /// The server refused this data (e.g. a check constraint), as opposed to a
@@ -43,4 +44,9 @@ abstract class SyncBackend {
     String? afterId,
     required int limit,
   });
+
+  /// Deletes the account [userId] with everything it stored in the cloud.
+  /// Refuses when another account is signed in. Repeating it after a lost
+  /// answer is safe. Throws [AuthFailure] unless the server confirmed it.
+  Future<void> deleteAccount(String userId);
 }

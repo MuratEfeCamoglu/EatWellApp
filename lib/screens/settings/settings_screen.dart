@@ -14,7 +14,9 @@ import '../auth/cloud_consent_screen.dart' show syncStatusLabel;
 
 /// Denge's Settings screen (project/Settings.dc.html / Settings-dark.dc.html):
 /// grouped reminder/appearance/account rows (reminders open the shared
-/// [NotificationsScreen]), "Bu cihazdaki verileri sil" (KVKK: erase everything stored on the device) and a log-out button.
+/// [NotificationsScreen]), "Bu cihazdaki verileri sil" (KVKK: erase everything
+/// stored on the device), "Hesabımı sil" (the cloud copy too) and a log-out
+/// button.
 /// Reached from the Profile tab's gear icon / "Ayarlar" row.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -24,14 +26,20 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  Future<void> _confirmSignOut() async {
+  /// What the account section is busy with; its buttons are off meanwhile.
+  String? _busy;
+
+  Future<bool> _ask({
+    required String title,
+    required String content,
+    required String confirm,
+    bool destructive = false,
+  }) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => LiquidGlassAlertDialog(
-        title: const Text('Çıkış yapılsın mı?'),
-        content: const Text(
-          'Kayıtların bu telefonda hesabına bağlı kalır. Yeniden giriş yaptığında kayıtlarına ulaşabilirsin.',
-        ),
+        title: Text(title),
+        content: Text(content),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -39,60 +47,133 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Çıkış yap'),
+            style: destructive
+                ? TextButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  )
+                : null,
+            child: Text(confirm),
           ),
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    return confirmed == true && mounted;
+  }
+
+  Future<void> _confirmSignOut() async {
     final state = context.read<AppState>();
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await state.signOut();
-    } on AuthFailure catch (failure) {
-      if (mounted) {
-        messenger.showSnackBar(
-          glassNotice(error: true, content: Text(failure.message)),
-        );
-      }
+    if (!await _ask(
+      title: 'Çıkış yapılsın mı?',
+      content: state.hasCloudConsent
+          ? 'Önce son kayıtların buluta gönderilir. Kayıtların bu telefonda '
+                'da hesabına bağlı kalır; yeniden giriş yaptığında ulaşabilirsin.'
+          : 'Bulut yedeklemen kapalı, kayıtların yalnızca bu telefonda. '
+                'Hesabına bağlı kalırlar; yeniden giriş yaptığında '
+                'ulaşabilirsin. Uygulamayı kaldırırsan kaybolurlar.',
+      confirm: 'Çıkış yap',
+    )) {
       return;
     }
+    setState(() => _busy = 'Kayıtların gönderiliyor…');
+    try {
+      final sent = await state.sendBeforeSignOut();
+      if (!mounted) return;
+      setState(() => _busy = null);
+      if (!sent &&
+          !await _ask(
+            title: 'Son kayıtların gönderilemedi',
+            content:
+                'Bazı değişikliklerin buluta ulaşmamış olabilir. Çıkarsan bu '
+                'telefonda hesabına bağlı kalır ve yeniden giriş yaptığında '
+                'gönderilir. O zamana kadar başka telefonda görünmez; '
+                'uygulamayı kaldırırsan kaybolur.',
+            confirm: 'Yine de çık',
+          )) {
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _busy = 'Çıkış yapılıyor…');
+      await state.signOut();
+    } on AuthFailure catch (failure) {
+      _showError(failure.message);
+      return;
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+    _leave(state, 'Çıkış yapıldı');
+  }
+
+  Future<void> _confirmDeleteAccount() async {
+    if (!await _ask(
+      title: 'Hesabın silinsin mi?',
+      content:
+          'Hesabın, buluttaki yedeğin ve bu telefonda hesabına bağlı bütün '
+          'kayıtlar kalıcı olarak silinecek. Bu işlem geri alınamaz.\n\n'
+          'Başka bir telefonda da giriş yaptıysan oradaki kopya o telefonda '
+          'kalır.',
+          confirm: 'Kalıcı olarak sil',
+          destructive: true,
+        ) ||
+        !mounted) {
+      return;
+    }
+    final state = context.read<AppState>();
+    setState(() => _busy = 'Hesabın siliniyor…');
+    try {
+      await state.deleteAccount();
+    } on AuthFailure catch (failure) {
+      _showError(
+        failure.code == AuthFailureCode.localCleanup
+            ? failure.message
+            : 'Hesap silme tamamlanamadı, bu telefondaki kayıtların duruyor. '
+                  '${failure.message}',
+      );
+      return;
+    } catch (_) {
+      _showError('Hesap silme tamamlanamadı. Lütfen tekrar dene.');
+      return;
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+    _leave(state, 'Hesabın silindi');
+  }
+
+  void _showError(String message) {
     if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(glassNotice(error: true, content: Text(message)));
+  }
+
+  /// The session ended: start over with the offline profile.
+  void _leave(AppState state, String message) {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
     messenger.clearSnackBars();
     messenger.removeCurrentSnackBar();
     Navigator.of(context).pushNamedAndRemoveUntil(
       state.setupComplete ? AppRoutes.main : AppRoutes.onboarding,
       (_) => false,
     );
-    messenger.showSnackBar(glassNotice(content: Text('Çıkış yapıldı')));
+    messenger.showSnackBar(glassNotice(content: Text(message)));
   }
 
   Future<void> _confirmDeleteAll() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => LiquidGlassAlertDialog(
-        title: const Text('Tüm verilerin silinsin mi?'),
-        content: const Text(
+    final signedIn = context.read<AppState>().isSignedIn;
+    if (!await _ask(
+      title: 'Bu cihazdaki veriler silinsin mi?',
+      content:
           'Günlük kayıtların, su ve kilo geçmişin, kendi eklediğin '
           'yiyecekler, profilin ve ayarların bu cihazdan kalıcı olarak '
-          'silinecek. Bu işlem geri alınamaz.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Vazgeç'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: const Text('Sil'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
+          'silinecek. Bu işlem geri alınamaz.'
+          '${signedIn ? '\n\nHesabın ve varsa buluttaki yedeğin silinmez. '
+                    'Onları da silmek için “Hesabımı sil” seçeneğini kullan.' : ''}',
+          confirm: 'Sil',
+          destructive: true,
+        ) ||
+        !mounted) {
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
@@ -218,8 +299,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             icon: Icons.delete_forever_rounded,
                             title: 'Bu cihazdaki verileri sil',
                             showTopDivider: signedIn,
-                            onTap: _confirmDeleteAll,
+                            onTap: _busy == null ? _confirmDeleteAll : null,
                           ),
+                          if (signedIn)
+                            _NavRow(
+                              icon: Icons.person_remove_outlined,
+                              title: 'Hesabımı sil',
+                              showTopDivider: true,
+                              onTap: _busy == null
+                                  ? _confirmDeleteAccount
+                                  : null,
+                            ),
                         ],
                       ),
                     ),
@@ -256,7 +346,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               SizedBox(
                                 height: 56,
                                 child: ElevatedButton.icon(
-                                  onPressed: _confirmSignOut,
+                                  onPressed: _busy == null
+                                      ? _confirmSignOut
+                                      : null,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: scheme.error.withValues(
                                       alpha: 0.12,
@@ -267,11 +359,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       borderRadius: BorderRadius.circular(16),
                                     ),
                                   ),
-                                  icon: const Icon(
-                                    Icons.logout_rounded,
-                                    size: 20,
-                                  ),
-                                  label: const Text('Çıkış yap'),
+                                  icon: _busy == null
+                                      ? const Icon(
+                                          Icons.logout_rounded,
+                                          size: 20,
+                                        )
+                                      : const SizedBox.square(
+                                          dimension: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        ),
+                                  label: Text(_busy ?? 'Çıkış yap'),
                                 ),
                               ),
                             ],
@@ -414,7 +513,7 @@ class _NavRow extends StatelessWidget {
   final String title;
   final String? trailingText;
   final bool showTopDivider;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

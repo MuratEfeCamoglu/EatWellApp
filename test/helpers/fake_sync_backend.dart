@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:denge/data/auth.dart';
 import 'package:denge/data/sync/profile_snapshot.dart';
 import 'package:denge/data/sync/sync_backend.dart';
 
@@ -27,6 +28,20 @@ class FakeSyncBackend implements SyncBackend {
   /// Runs before each [fetchRows] answers: throw to simulate a dropped
   /// connection, wait or write to simulate something happening meanwhile.
   Future<void> Function(String table)? onFetchRows;
+
+  final List<String> deletedAccounts = [];
+
+  /// Runs once the account is gone from the cloud, before the answer.
+  Future<void> Function()? onDeleteAccount;
+
+  @override
+  Future<void> deleteAccount(String userId) async {
+    if (failWith != null) throw const AuthFailure(AuthFailureCode.network);
+    profile = null;
+    tables.clear();
+    deletedAccounts.add(userId);
+    await onDeleteAccount?.call();
+  }
 
   /// Puts a row in the cloud as if another device had sent it.
   void seed(String tableName, Map<String, Object?> row, {int? serverTime}) =>

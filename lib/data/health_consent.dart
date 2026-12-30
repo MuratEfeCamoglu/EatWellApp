@@ -6,7 +6,7 @@ library;
 /// Version of the consent wording the user agreed to. Bump it whenever the
 /// consent text or privacy notice changes, so we can tell which text a stored
 /// consent refers to (F20: "onay tarihi ve metin sürümü").
-const String kConsentVersion = 'health-data-v2';
+const String kConsentVersion = 'health-data-v3';
 
 const String kConsentCheckboxText =
     'Kilo, beslenme ve alerji bilgilerimin Denge’de hedeflerimi ve '
@@ -23,7 +23,10 @@ const String kPrivacyNotice =
     'başlatmaz.\n\n'
     'Cihazdaki kayıtlarını Ayarlar’daki “Bu cihazdaki verileri sil” '
     'seçeneğiyle silebilirsin. Bulut yedekleme onayını Ayarlar’daki '
-    'Bulut yedekleme ekranından geri alabilirsin.';
+    'Bulut yedekleme ekranından geri alabilirsin; o ana kadar yedeklenenler '
+    'hesabını silene kadar bulutta kalır. Hesabını, buluttaki kayıtlarını ve bu telefondaki '
+    'kopyasını Ayarlar’daki “Hesabımı sil” seçeneğiyle kalıcı olarak '
+    'silebilirsin.';
 
 /// The most common food allergens (based on the EU's 14 regulated
 /// allergens, trimmed to those relevant to the Turkish catalogue).

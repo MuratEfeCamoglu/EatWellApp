@@ -213,6 +213,7 @@ class AppState extends ChangeNotifier {
   int _profileUpdatedAt = 0;
   Future<void>? _profileSync;
   bool _profileSyncAgain = false;
+  bool _profileSyncFailed = false;
 
   // ---- record sync (B4 push, B5 pull)
   bool get _syncEnabled =>
@@ -582,7 +583,9 @@ class AppState extends ChangeNotifier {
               break;
           }
         } while (_profileSyncAgain && _syncEnabled && account?.id == owner);
+        _profileSyncFailed = false;
       } catch (e, st) {
+        _profileSyncFailed = true;
         developer.log('Profile sync failed', error: e, stackTrace: st);
       } finally {
         _profileSync = null;
@@ -590,7 +593,48 @@ class AppState extends ChangeNotifier {
     }();
   }
 
-  /// Closes the session and opens the separate offline profile.
+  /// Sends what is still only on this phone, for the question before
+  /// signing out. False when something may not have reached the cloud. True
+  /// without cloud backup: nothing was ever going to be sent.
+  Future<bool> sendBeforeSignOut({
+    Duration limit = const Duration(seconds: 20),
+  }) async {
+    if (!_syncEnabled) return true;
+    await syncNow().timeout(limit, onTimeout: () {});
+    final db = _db;
+    return _syncStatus == SyncStatus.upToDate &&
+        !_profileSyncFailed &&
+        (db == null || !await _hasDirtyRows(db));
+  }
+
+  /// Deletes the account in the cloud, then this phone's copy of it, then
+  /// ends the session and opens the separate offline profile. Throws
+  /// [AuthFailure]. Nothing here is touched unless the server confirmed the
+  /// deletion, and the session ends last so a failed attempt can be
+  /// repeated. Works without cloud consent too: it may have been withdrawn
+  /// with a backup still stored.
+  Future<void> deleteAccount() => _withCurrentAccount(() async {
+    final owner = account?.id;
+    final backend = syncBackend;
+    if (owner == null || backend == null) {
+      throw const AuthFailure(AuthFailureCode.unavailable);
+    }
+    await _changeAccount(() async {
+      await backend.deleteAccount(owner);
+      try {
+        await _deleteCurrentData(displaySettings: false);
+      } catch (e, st) {
+        developer.log('Erasing the account failed', error: e, stackTrace: st);
+        throw const AuthFailure(AuthFailureCode.localCleanup);
+      }
+      await _auth.signOut();
+    });
+    notifyListeners();
+  });
+
+  /// Closes the session and opens the separate offline profile. The
+  /// account's records stay on this phone, unsent ones included, and are
+  /// back (and sent) after signing in again.
   Future<void> signOut() => _serializeAccountWork(() async {
     await _changeAccount(() async {
       await _auth.signOut();
@@ -1215,10 +1259,12 @@ class AppState extends ChangeNotifier {
       });
 
   /// Clears the current local profile and resets the device display settings.
+  /// The account and its cloud copy stay; see [deleteAccount] for those.
   /// The database stays open so the app can continue from the welcome screen.
-  Future<void> deleteAllData() => _withCurrentAccount(_deleteCurrentData);
+  Future<void> deleteAllData() =>
+      _withCurrentAccount(() => _deleteCurrentData());
 
-  Future<void> _deleteCurrentData() async {
+  Future<void> _deleteCurrentData({bool displaySettings = true}) async {
     // Let a sync that is already running finish first; otherwise it could
     // write a just-pulled cloud profile back after the wipe (CLAUDE.md §13.7).
     _syncTimer?.cancel();
@@ -1228,10 +1274,12 @@ class AppState extends ChangeNotifier {
     if (db != null) await db.wipeAllData();
     final prefs = _prefs ?? await _prefsOrLoad();
     await prefs.clear([
-      _kThemeMode,
-      _kTextScale,
-      _kReduceMotion,
-      _kLocale,
+      if (displaySettings) ...[
+        _kThemeMode,
+        _kTextScale,
+        _kReduceMotion,
+        _kLocale,
+      ],
       _kSetupComplete,
       _kName,
       _kEmail,

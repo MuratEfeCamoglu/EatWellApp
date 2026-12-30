@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../auth.dart';
@@ -20,7 +23,9 @@ class SupabaseConfig {
 /// Maps whatever Supabase throws to an [AuthFailure].
 AuthFailure mapAuthError(Object error) {
   if (error is AuthFailure) return error;
-  if (error is sb.AuthRetryableFetchException) {
+  if (error is sb.AuthRetryableFetchException ||
+      error is http.ClientException ||
+      error is TimeoutException) {
     return const AuthFailure(AuthFailureCode.network);
   }
   if (error is sb.AuthWeakPasswordException) {
@@ -56,6 +61,12 @@ class SupabaseAuthService implements AuthService {
     final supabase = await sb.Supabase.initialize(
       url: SupabaseConfig.url,
       publishableKey: SupabaseConfig.publishableKey,
+      // Signing out waits for a running sync, so no request may hang. The
+      // sync has its own retries (CLAUDE.md §13.4).
+      postgrestOptions: const sb.PostgrestClientOptions(
+        requestTimeout: Duration(seconds: 30),
+        retryEnabled: false,
+      ),
     );
     return SupabaseAuthService(supabase.client.auth);
   }
