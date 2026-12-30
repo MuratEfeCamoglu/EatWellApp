@@ -270,7 +270,8 @@ Bir senkron turu sırayla: **profil → gönder → çek**. Aynı anda tek tur �
   **hiçbir veri gönderilmez**; kullanıcı hesap açsa bile reddederse uygulama yerel çalışmaya devam eder.
 - Rıza Ayarlar → Bulut yedekleme'den geri alınabilir; senkron durur, yedek bulutta kalır.
 - **"Hesabımı sil"** (`AppState.deleteAccount`): önce `delete_my_account()`, sonra o hesabın yerel
-  kopyası, en son oturum. Sunucu onaylamazsa yerelde hiçbir şey silinmez ve kullanıcıya söylenir.
+  kopyası (`wipeAllData` ardından `VACUUM`: SQLite silinen satırları dosyada okunur bırakır), en
+  son oturum. Sunucu onaylamazsa yerelde hiçbir şey silinmez ve kullanıcıya söylenir.
   Oturum en son kapanır ki yarıda kalan silme tekrarlanabilsin (RPC tekrar çağrılabilir). Bulut
   rızası geri alınmış olsa da çalışır.
 - **"Bu cihazdaki verileri sil"** (`deleteAllData`): yalnızca açık profilin yerel kopyası; hesap ve

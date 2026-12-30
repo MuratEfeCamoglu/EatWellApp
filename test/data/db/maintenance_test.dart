@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:denge/data/db/app_database.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -76,5 +79,24 @@ void main() {
       expect(await db.select(table).get(), isEmpty,
           reason: table.actualTableName);
     }
+  });
+
+  test('wipeAllData leaves no trace of the rows in the file', () async {
+    final dir = await Directory.systemTemp.createTemp('denge_wipe');
+    addTearDown(() async {
+      await db.close(); // Windows can't delete an open file
+      await dir.delete(recursive: true);
+    });
+    final file = File('${dir.path}/denge.sqlite');
+    await db.close();
+    db = AppDatabase.forTesting(NativeDatabase(file));
+    await seed();
+    Future<bool> onDisk(String text) async =>
+        latin1.decode(await file.readAsBytes()).contains(text);
+    expect(await onDisk('deleted-31d'), isTrue);
+
+    await db.wipeAllData();
+    expect(await onDisk('deleted-31d'), isFalse);
+    expect(await onDisk('alive'), isFalse);
   });
 }

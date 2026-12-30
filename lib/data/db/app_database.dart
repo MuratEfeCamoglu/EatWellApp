@@ -57,11 +57,16 @@ class AppDatabase extends _$AppDatabase {
 
   /// Physically deletes every row of every table ("Tüm verilerimi sil").
   /// Soft deletion doesn't apply here: the user asked for the data to go.
-  Future<void> wipeAllData() => transaction(() async {
-        for (final table in allTables) {
-          await delete(table).go();
-        }
-      });
+  Future<void> wipeAllData() async {
+    await transaction(() async {
+      for (final table in allTables) {
+        await delete(table).go();
+      }
+    });
+    // SQLite leaves deleted rows readable in the file's free pages; rebuilding
+    // the file drops them. VACUUM can't run inside a transaction.
+    await customStatement('VACUUM');
+  }
 
   /// Permanently removes rows soft-deleted more than [retention] before
   /// [now]. Run at startup. With [requireSynced] (signed in, cloud sync on)
