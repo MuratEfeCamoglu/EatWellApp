@@ -37,9 +37,9 @@ const moreFoods = <FoodItem>[
   FoodItem(name: 'Müsli', brand: 'Meyveli', caloriesPer100g: 370, proteinG: 10, carbsG: 66, fatG: 6, servingLabel: '1 kase (50 g)', meals: _bs, icon: Icons.grain_rounded, category: _kahvalti),
 
   // Çorbalar.
-  FoodItem(name: 'Düğün Çorbası', brand: 'Ev yapımı', caloriesPer100g: 80, proteinG: 5, carbsG: 5, fatG: 4.5, servingLabel: '1 kase (250 g)', meals: _ld, icon: Icons.soup_kitchen_rounded, category: _corba),
+  FoodItem(name: 'Düğün Çorbası', brand: 'Ev yapımı', caloriesPer100g: 112, proteinG: 5.4, carbsG: 4.5, fatG: 7.9, servingLabel: '1 kase (250 g)', meals: _ld, icon: Icons.soup_kitchen_rounded, category: _corba),
   FoodItem(name: 'Mantar Çorbası', brand: 'Kremalı', caloriesPer100g: 75, proteinG: 2, carbsG: 6, fatG: 5, servingLabel: '1 kase (250 g)', meals: _ld, icon: Icons.soup_kitchen_rounded, category: _corba),
-  FoodItem(name: 'Sebze Çorbası', brand: 'Ev yapımı', caloriesPer100g: 45, proteinG: 1.5, carbsG: 7, fatG: 1.5, servingLabel: '1 kase (250 g)', meals: _ld, icon: Icons.soup_kitchen_rounded, category: _corba),
+  FoodItem(name: 'Sebze Çorbası', brand: 'Ev yapımı', caloriesPer100g: 108, proteinG: 2.9, carbsG: 10, fatG: 6.4, servingLabel: '1 kase (250 g)', meals: _ld, icon: Icons.soup_kitchen_rounded, category: _corba),
   FoodItem(name: 'Şehriye Çorbası', brand: 'Ev yapımı', caloriesPer100g: 60, proteinG: 2, carbsG: 9, fatG: 2, servingLabel: '1 kase (250 g)', meals: _ld, icon: Icons.soup_kitchen_rounded, category: _corba),
   FoodItem(name: 'Brokoli Çorbası', brand: 'Kremalı', caloriesPer100g: 65, proteinG: 2.5, carbsG: 6, fatG: 3.5, servingLabel: '1 kase (250 g)', meals: _ld, icon: Icons.soup_kitchen_rounded, category: _corba),
   FoodItem(name: 'Beyran', brand: 'Gaziantep', caloriesPer100g: 110, proteinG: 8, carbsG: 9, fatG: 5, servingLabel: '1 kase (350 g)', meals: _ld, icon: Icons.soup_kitchen_rounded, category: _corba),

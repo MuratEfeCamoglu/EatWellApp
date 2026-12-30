@@ -2,7 +2,7 @@
 
 Bu inceleme yiyecek aramasındaki 222 kalemi ve yerel örnek barkod kataloğundaki 5 kaydı kapsar. Tarif ekranındaki ayrı tarif kataloğu kapsam dışındadır.
 
-Bu turda 14 kalem kaynakla eşleştirildi. Önceki 20 kayıtla birlikte 34 kalem kaynak referansı kullanıyor. Kalan 188 kalemin mevcut değerleri korundu. İlk incelemedeki beş örnek barkod kayıtlı ürünle doğrulanamadı. Bu kodlar daha sonra yerel ürün kataloğundan çıkarıldı ve üç belgeli ambalaj eklendi.
+Bu turda 14 kalem kaynakla eşleştirildi. Önceki 20 kayıtla birlikte 34 kalem kaynak referansı kullanıyor. Kalan 188 kalemin mevcut değerleri korundu. Bunlardan dokuz çorbanın değeri sonradan güncellendi (bkz. Çorba değerleri). İlk incelemedeki beş örnek barkod kayıtlı ürünle doğrulanamadı. Bu kodlar daha sonra yerel ürün kataloğundan çıkarıldı ve üç belgeli ambalaj eklendi.
 
 ## Bu turda güncellenenler
 
@@ -27,6 +27,25 @@ Tablodaki USDA referansları, katalogdaki genel yiyecek tanımına karşılık g
 
 Gramla ölçülen porsiyonlarda kaynak değeri porsiyon gramajına oranlandı. Çay ve kahve için FNDDS’deki 1 ABD sıvı onsu başına 30 g, tam yağlı süt için 30,5 g, taze portakal suyu için 31 g kullanıldı. Bir ABD sıvı onsu 29,5735 mL kabul edildi. Maden suyunda enerji ve üç makro sıfır olduğu için hacim dönüşümü sonucu değiştirmiyor. Enerji toplam porsiyona göre en son yuvarlanıyor. [USDA FNDDS ve SR Legacy veri dosyaları](https://fdc.nal.usda.gov/download-datasets/) · [NIST ölçü dönüşümü](https://www.nist.gov/system/files/documents/2025/12/23/2026_HB130-IV_A_UPLR-20251215.pdf#page=42)
 
+## Çorba değerleri
+
+Çorbaların kase başına kalorisi genel olarak düşük kalmıştı. Sekiz çorba, Kültür ve Turizm Bakanlığı'nın gramajlı tariflerinde yayımlanan porsiyon değerlerine göre güncellendi. Bu kayıtlar USDA kaydı olmadığı için uygulamada “Tahmini” etiketi durur.
+
+Bakanlık değerleri tencerenin altıda biri içindir. Malzemelerin toplam ağırlığı altıya bölündü ve değerler katalogdaki kase gramajına oranlandı. Pişerken uçan su hesaba katılmadı, bu yüzden değerler biraz düşük kalabilir. Düğün çorbasında 500 g kemikli etin yarısı kemik kabul edildi.
+
+| Katalog kaydı | Porsiyon | Eski kcal | Yeni kcal | Protein / karbonhidrat / yağ (g) | Kaynak tarif |
+| --- | --- | --- | --- | --- | --- |
+| Ezogelin Çorbası | 1 kase (250 g) | 85 | 144 | 5,1 / 18,7 / 5,9 | [Ezogelin Çorbası](https://www.ktb.gov.tr/EN-99033/red-lentil-bulgur-soup.html) |
+| Yayla Çorbası | 1 kase (250 g) | 70 | 153 | 4,5 / 15,1 / 8,3 | [Yayla Çorbası](https://www.ktb.gov.tr/EN-99046/yogurt-soup.html) |
+| Tarhana Çorbası | 1 kase (250 g) | 75 | 99 | 1,7 / 8,1 / 6,9 | [Tarhana Çorbası](https://www.ktb.gov.tr/EN-99042/tarhana-soup.html) |
+| Domates Çorbası | 1 kase (250 g) | 60 | 126 | 3,9 / 13,2 / 6,5 | [Şafak Çorbası, sütlü domates çorbası](https://www.ktb.gov.tr/EN-99022/cream-of-tomato-soup.html) |
+| Tavuk Suyu Çorbası | 1 kase (250 g) | 55 | 162 | 7,5 / 11,7 / 9,3 | [Tavuklu Şehriye Çorbası](https://www.ktb.gov.tr/EN-99021/chicken-soup-with-vermicelli.html) |
+| İşkembe Çorbası | 1 kase (300 g) | 90 | 108 | 10,8 / 3,1 / 5,5 | [İşkembe Çorbası](https://www.ktb.gov.tr/EN-99044/tripe-soup.html) |
+| Düğün Çorbası | 1 kase (250 g) | 80 | 112 | 5,4 / 4,5 / 7,9 | [Düğün Çorbası](https://www.ktb.gov.tr/EN-99047/wedding-soup.html) |
+| Sebze Çorbası | 1 kase (250 g) | 45 | 108 | 2,9 / 10 / 6,4 | [Sebze Çorbası](https://www.ktb.gov.tr/EN-99045/vegetable-soup.html) |
+
+Şehriye, mantar (kremalı), brokoli (kremalı) ve beyran için aynı hazırlamayı anlatan gramajlı bir kaynak bulunamadı; değerleri değiştirilmedi.
+
 ## Doğrulaması açık katalog kalemleri
 
 Hazır yemeklerde isim ve porsiyon ağırlığı tek başına yeterli bulunmadı. Örnek veriler farklı bir malzeme oranına, türe veya hazırlamaya aitse katalog değerleri değiştirilmedi. TürKomp, kendi verilerinin yeniden kullanımına ilişkin koşullar yayımlıyor. Bu taramada TürKomp kayıtlarına referans bağlantısı verildi. [TürKomp kullanım koşulları](https://turkomp.tarimorman.gov.tr/useofdata)
@@ -39,7 +58,7 @@ Hazır yemeklerde isim ve porsiyon ağırlığı tek başına yeterli bulunmadı
 | Zeytin (Siyah) | 10 adet (30 g) | Ev yapımı zeytinin salamura yöntemi ve çekirdeksiz ağırlığı belli değil. [TürKomp salamura örneği](https://turkomp.tarimorman.gov.tr/food-zeytin-siyah-salamura-388) |
 | Sucuk (Izgara) | 3 dilim (50 g) | TürKomp bölgesel sucuk örneği, katalogdaki ızgara sonrası yenilebilir ağırlığı ve yağ kaybını belirlemiyor. [TürKomp Erzurum örneği](https://turkomp.tarimorman.gov.tr/food-sucuk-erzurum-479) |
 | Simit | 1 adet (110 g) | Fırın ve yöre belirtilmemiş. İzmir simidi ayrı bir örnek. [TürKomp İzmir simidi](https://turkomp.tarimorman.gov.tr/food-simit-izmir-623) |
-| Mercimek Çorbası | 1 kase (250 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
+| Mercimek Çorbası | 1 kase (250 g) | Değer 96'dan 180 kcal'ye çıkarıldı; ölçüm değil tahmindir. Uygulamadaki tarif porsiyonundan (210 kcal) kaseye göre küçültüldü, makrolar da aynı oranda alındı. |
 | Fırında Somon | 1 fileto (150 g) | Pişmiş somonun türü ve yetiştirme biçimi belirtilmemiş. USDA kayıtları türe göre ayrılıyor. [USDA](https://fdc.nal.usda.gov/download-datasets/) |
 | Izgara Köfte | 4 adet (120 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
 | Kuru Fasulye | 1 kepçe (200 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
@@ -76,12 +95,6 @@ Hazır yemeklerde isim ve porsiyon ağırlığı tek başına yeterli bulunmadı
 | Pankek | 3 adet (120 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
 | Krep | 2 adet (100 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
 | Türk Kahvesi | 1 fincan (70 ml) | Telveli demleme, yoğunluk ve içilen sıvının miktarı bilinmiyor. USDA filtre kahve kaydı ayrı. |
-| Ezogelin Çorbası | 1 kase (250 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
-| Yayla Çorbası | 1 kase (250 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
-| Tarhana Çorbası | 1 kase (250 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
-| Domates Çorbası | 1 kase (250 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
-| Tavuk Suyu Çorbası | 1 kase (250 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
-| İşkembe Çorbası | 1 kase (300 g) | Çorbacı tanımı tek başına tarifi belirlemiyor. Malzeme oranı ve pişmiş porsiyon içeriği doğrulanamadı. |
 | Adana Kebap | 1 şiş (150 g) | Satıcı veya ürün etiketi belirtilmemiş. Tarif ve pişmiş porsiyon içeriği doğrulanamadı. |
 | Urfa Kebap | 1 şiş (150 g) | Satıcı veya ürün etiketi belirtilmemiş. Tarif ve pişmiş porsiyon içeriği doğrulanamadı. |
 | İskender Kebap | 1 porsiyon (350 g) | Satıcı veya ürün etiketi belirtilmemiş. Tarif ve pişmiş porsiyon içeriği doğrulanamadı. |
@@ -157,9 +170,7 @@ Hazır yemeklerde isim ve porsiyon ağırlığı tek başına yeterli bulunmadı
 | Dil Peyniri | 1 dilim (30 g) | Yağ oranı, süt türü ve ambalaj etiketi belli değil. |
 | Fındık Kreması | 1 yemek kaşığı (20 g) | Kakaolu kremanın marka, formül ve ambalaj etiketi belli değil. |
 | Müsli | 1 kase (50 g) | Meyve türü/oranı ve tahıl karışımı belli değil. |
-| Düğün Çorbası | 1 kase (250 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
 | Mantar Çorbası | 1 kase (250 g) | Kremalı tanımı tek başına tarifi belirlemiyor. Malzeme oranı ve pişmiş porsiyon içeriği doğrulanamadı. |
-| Sebze Çorbası | 1 kase (250 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
 | Şehriye Çorbası | 1 kase (250 g) | Bu katalog kaydıyla eşleşen malzeme gramajları ve pişmiş tarif verimi bulunamadı. |
 | Brokoli Çorbası | 1 kase (250 g) | Kremalı tanımı tek başına tarifi belirlemiyor. Malzeme oranı ve pişmiş porsiyon içeriği doğrulanamadı. |
 | Beyran | 1 kase (350 g) | Gaziantep tanımı tek başına tarifi belirlemiyor. Malzeme oranı ve pişmiş porsiyon içeriği doğrulanamadı. |

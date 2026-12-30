@@ -52,12 +52,12 @@ const extraFoods = <FoodItem>[
   FoodItem(name: 'Türk Kahvesi', brand: 'Sade', caloriesPer100g: 12, proteinG: 0.2, carbsG: 1.9, fatG: 0.4, servingLabel: '1 fincan (70 ml)', meals: _breakfastSnack, icon: Icons.local_cafe_rounded, category: FoodCategory.icecek),
 
   // Çorbalar (soups).
-  FoodItem(name: 'Ezogelin Çorbası', brand: 'Ev yapımı', caloriesPer100g: 85, proteinG: 4, carbsG: 13, fatG: 2, servingLabel: '1 kase (250 g)', meals: _lunchDinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
-  FoodItem(name: 'Yayla Çorbası', brand: 'Ev yapımı', caloriesPer100g: 70, proteinG: 3, carbsG: 8, fatG: 3, servingLabel: '1 kase (250 g)', meals: _lunchDinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
-  FoodItem(name: 'Tarhana Çorbası', brand: 'Ev yapımı', caloriesPer100g: 75, proteinG: 3, carbsG: 11, fatG: 2, servingLabel: '1 kase (250 g)', meals: _lunchDinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
-  FoodItem(name: 'Domates Çorbası', brand: 'Ev yapımı', caloriesPer100g: 60, proteinG: 1.5, carbsG: 8, fatG: 2.5, servingLabel: '1 kase (250 g)', meals: _lunchDinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
-  FoodItem(name: 'Tavuk Suyu Çorbası', brand: 'Ev yapımı', caloriesPer100g: 55, proteinG: 4, carbsG: 6, fatG: 1.5, servingLabel: '1 kase (250 g)', meals: _lunchDinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
-  FoodItem(name: 'İşkembe Çorbası', brand: 'Çorbacı', caloriesPer100g: 90, proteinG: 7, carbsG: 4, fatG: 5, servingLabel: '1 kase (300 g)', meals: _dinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
+  FoodItem(name: 'Ezogelin Çorbası', brand: 'Ev yapımı', caloriesPer100g: 144, proteinG: 5.1, carbsG: 18.7, fatG: 5.9, servingLabel: '1 kase (250 g)', meals: _lunchDinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
+  FoodItem(name: 'Yayla Çorbası', brand: 'Ev yapımı', caloriesPer100g: 153, proteinG: 4.5, carbsG: 15.1, fatG: 8.3, servingLabel: '1 kase (250 g)', meals: _lunchDinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
+  FoodItem(name: 'Tarhana Çorbası', brand: 'Ev yapımı', caloriesPer100g: 99, proteinG: 1.7, carbsG: 8.1, fatG: 6.9, servingLabel: '1 kase (250 g)', meals: _lunchDinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
+  FoodItem(name: 'Domates Çorbası', brand: 'Ev yapımı', caloriesPer100g: 126, proteinG: 3.9, carbsG: 13.2, fatG: 6.5, servingLabel: '1 kase (250 g)', meals: _lunchDinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
+  FoodItem(name: 'Tavuk Suyu Çorbası', brand: 'Ev yapımı', caloriesPer100g: 162, proteinG: 7.5, carbsG: 11.7, fatG: 9.3, servingLabel: '1 kase (250 g)', meals: _lunchDinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
+  FoodItem(name: 'İşkembe Çorbası', brand: 'Çorbacı', caloriesPer100g: 108, proteinG: 10.8, carbsG: 3.1, fatG: 5.5, servingLabel: '1 kase (300 g)', meals: _dinner, icon: Icons.soup_kitchen_rounded, category: FoodCategory.corba),
 
   // Et & tavuk (meat & chicken).
   FoodItem(name: 'Adana Kebap', brand: 'Kebapçı', caloriesPer100g: 280, proteinG: 17, carbsG: 2, fatG: 23, servingLabel: '1 şiş (150 g)', meals: _lunchDinner, icon: Icons.kebab_dining_rounded, category: FoodCategory.et),
