@@ -1,6 +1,8 @@
 import 'package:denge/data/app_state.dart';
+import 'package:denge/data/db/app_database.dart';
 import 'package:denge/screens/progress/progress_screen.dart';
 import 'package:denge/theme/app_theme.dart';
+import 'package:drift/native.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,5 +73,38 @@ void main() {
     final chart = tester.widget<LineChart>(find.byType(LineChart));
     final spots = chart.data.lineBarsData.single.spots;
     expect(spots.map((s) => s.y), [72, 71.6, 71.2]);
+  });
+
+  testWidgets('starting weight is the first measurement of the first day', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 1600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    var now = DateTime(2026, 10, 5, 8);
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    final state = AppState.forTesting()..clock = () => now;
+    await tester.runAsync(() async {
+      await state.load(db: db);
+      await state.logWeight(72);
+      now = DateTime(2026, 10, 5, 21);
+      await state.logWeight(71.4);
+    });
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: state,
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const ProgressScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(state.weightHistory, hasLength(2));
+    expect(find.text('72,0 kg'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(db.close);
   });
 }

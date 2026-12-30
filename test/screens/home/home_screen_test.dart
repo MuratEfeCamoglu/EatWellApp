@@ -101,6 +101,22 @@ void main() {
     });
   }
 
+  testWidgets('the streak text follows what is logged', (tester) async {
+    var now = DateTime(2026, 10, 21, 12);
+    state.clock = () => now;
+    await pumpHome(tester, const HomeScreen());
+    expect(find.text('Bugün bir yemek kaydet, serini başlat.'), findsOneWidget);
+
+    await state.addFoodToMeal(MealType.breakfast, MockData.searchResults.first, 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Bugünü kaydettin, serin devam ediyor.'), findsOneWidget);
+
+    now = DateTime(2026, 10, 22, 12);
+    await state.rollOverDayIfNeeded();
+    await tester.pumpAndSettle();
+    expect(find.text('Bugünü de kaydet, seriyi koru.'), findsOneWidget);
+  });
+
   testWidgets('the water goal accepts typed litres and 250 ml steps', (
     tester,
   ) async {

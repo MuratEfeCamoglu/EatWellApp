@@ -63,6 +63,20 @@ void main() {
     }
   }
 
+  for (final (age, text) in [
+    (18, 'Olması gereken aralık: 18,5 – 24,9'),
+    (17, '18 yaşından küçüklerde uygun aralık yaşa ve cinsiyete göre değişir.'),
+  ]) {
+    testWidgets('body mass index shows its reference at age $age', (
+      tester,
+    ) async {
+      AppState.instance.draft.age = age;
+      await pumpScreen(tester, const SetupWeightScreen());
+      expect(find.text('Vücut kitle indeksin: 24,2'), findsOneWidget);
+      expect(find.text(text), findsOneWidget);
+    });
+  }
+
   testWidgets(
     'weight unit toggle preserves kilograms and ruler selection is saved on continue',
     (tester) async {

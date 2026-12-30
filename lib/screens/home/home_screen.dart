@@ -489,7 +489,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: theme.textTheme.titleMedium,
                   ),
                   Text(
-                    'Bugünü de kaydet, seriyi koru.',
+                    state.hasFoodLogOn(state.clock())
+                        ? 'Bugünü kaydettin, serin devam ediyor.'
+                        : state.streakDays == 0
+                        ? 'Bugün bir yemek kaydet, serini başlat.'
+                        : 'Bugünü de kaydet, seriyi koru.',
                     style: theme.textTheme.bodyMedium,
                   ),
                 ],

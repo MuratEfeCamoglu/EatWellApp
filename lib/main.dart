@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'data/app_state.dart';
@@ -132,6 +133,10 @@ class _DengeAppState extends State<DengeApp> with WidgetsBindingObserver {
             scaffoldMessengerKey: _messengerKey,
             navigatorKey: _navigatorKey,
             debugShowCheckedModeBanner: false,
+            // Framework texts (tooltips, screen reader hints) in Turkish too.
+            locale: const Locale('tr'),
+            supportedLocales: const [Locale('tr')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
             themeMode: themeMode,
             theme: AppTheme.light(reduceMotion: reduceMotion),
             darkTheme: AppTheme.dark(reduceMotion: reduceMotion),

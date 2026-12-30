@@ -186,14 +186,13 @@ class SetupResultScreen extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton.icon(
+                    child: ElevatedButton(
                       onPressed: () =>
                           Navigator.of(context).pushNamedAndRemoveUntil(
                             AppRoutes.main,
                             (route) => false,
                           ),
-                      icon: const Icon(Icons.auto_awesome_rounded, size: 20),
-                      label: const Text('Hadi başlayalım'),
+                      child: const Text('Hadi başlayalım'),
                     ),
                   ),
                   const SizedBox(height: 4),

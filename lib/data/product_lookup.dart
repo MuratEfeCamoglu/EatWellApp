@@ -25,6 +25,12 @@ class ProductNotFound extends ProductLookupResult {
   const ProductNotFound();
 }
 
+/// The product is listed, but without the energy value the diary needs.
+class ProductWithoutNutrition extends ProductLookupResult {
+  const ProductWithoutNutrition(this.name);
+  final String name;
+}
+
 class ProductLookupFailed extends ProductLookupResult {
   const ProductLookupFailed(this.message);
   final String message;
@@ -84,8 +90,9 @@ Future<ProductLookupResult> lookupBarcode(
 }
 
 /// Turns an Open Food Facts `/api/v2/product` response into a result.
-/// A product without a name or without energy data isn't usable for
-/// calorie tracking, so it's reported as not found.
+/// Without energy data a product isn't usable for calorie tracking; that is
+/// reported separately from an unknown barcode, so the user isn't told that a
+/// listed product doesn't exist.
 ProductLookupResult parseOpenFoodFactsResponse(Map<String, dynamic> json) {
   if (json['status'] != 1) return const ProductNotFound();
   final product = json['product'];
@@ -118,7 +125,7 @@ ProductLookupResult parseOpenFoodFactsResponse(Map<String, dynamic> json) {
       num100('energy-kcal') ??
       (num100('energy') != null ? num100('energy')! / 4.184 : null);
   if (kcal == null || !kcal.isFinite || kcal < 0) {
-    return const ProductNotFound();
+    return ProductWithoutNutrition(name);
   }
   final declared =
       metricOf(text('serving_size') ?? '') ??

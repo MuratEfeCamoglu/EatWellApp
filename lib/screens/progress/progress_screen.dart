@@ -85,7 +85,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ? [WeightEntry(now, user.weightKg)]
         : latestPerDay(state.weightHistory);
     final history = lastDays(daily, now, _weekly ? 7 : 30);
-    final startWeight = daily.first.kg;
+    // The very first measurement, as on the profile screen; [daily] keeps only
+    // the last one of each day.
+    final startWeight = state.weightHistory.isEmpty
+        ? user.weightKg
+        : state.weightHistory.first.kg;
     final currentWeight = daily.last.kg;
     final goalWeight = user.goalWeightKg;
     final remainingKg = (currentWeight - goalWeight).clamp(0, double.infinity);

@@ -276,18 +276,27 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
                                             _chooseAmount(food),
                                         onRescan: _rescan,
                                       ),
-                                    ProductNotFound() => _ProductNotFoundSheet(
-                                      code: _scannedCode!,
-                                      onRescan: _rescan,
-                                      onAddOwn: () =>
-                                          Navigator.of(context).pushReplacement(
-                                            AppRoutes.pushCustomFood(
-                                              barcode: _scannedCode,
-                                              day: widget.day,
-                                              initialMeal: _meal,
+                                    ProductNotFound() ||
+                                    ProductWithoutNutrition() =>
+                                      _ProductNotFoundSheet(
+                                        code: _scannedCode!,
+                                        nameWithoutNutrition: switch (_result) {
+                                          ProductWithoutNutrition(
+                                            :final name,
+                                          ) =>
+                                            name,
+                                          _ => null,
+                                        },
+                                        onRescan: _rescan,
+                                        onAddOwn: () => Navigator.of(context)
+                                            .pushReplacement(
+                                              AppRoutes.pushCustomFood(
+                                                barcode: _scannedCode,
+                                                day: widget.day,
+                                                initialMeal: _meal,
+                                              ),
                                             ),
-                                          ),
-                                    ),
+                                      ),
                                     ProductLookupFailed(:final message) =>
                                       _LookupFailedSheet(
                                         message: message,
@@ -696,8 +705,9 @@ class _ProductFoundSheet extends StatelessWidget {
                     ).colorScheme.onPrimaryContainer,
                     side: BorderSide.none,
                     minimumSize: const Size.fromHeight(56),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: const Text('Tekrar tara'),
+                  child: const Text('Tekrar tara', textAlign: TextAlign.center),
                 ),
               ),
               const SizedBox(width: 8),
@@ -755,11 +765,15 @@ class _Nutrient extends StatelessWidget {
 class _ProductNotFoundSheet extends StatelessWidget {
   const _ProductNotFoundSheet({
     required this.code,
+    required this.nameWithoutNutrition,
     required this.onRescan,
     required this.onAddOwn,
   });
 
   final String code;
+
+  /// Set when the product is listed but has no energy value.
+  final String? nameWithoutNutrition;
   final VoidCallback onRescan;
   final VoidCallback onAddOwn;
 
@@ -776,8 +790,13 @@ class _ProductNotFoundSheet extends StatelessWidget {
               color: Color(0xFFB5651D),
             ),
             leadingBg: const Color(0xFFFDEBE3),
-            title: 'Ürün bulunamadı',
-            subtitle: 'Barkod: $code\nBu ürün veritabanında kayıtlı değil.',
+            title: nameWithoutNutrition == null
+                ? 'Ürün bulunamadı'
+                : 'Kalori bilgisi yok',
+            subtitle: nameWithoutNutrition == null
+                ? 'Barkod: $code\nBu ürün veritabanında kayıtlı değil.'
+                : '$nameWithoutNutrition\nÜrün kayıtlı ama kalori değeri '
+                      'girilmemiş. Paketteki değerleri kendin ekleyebilirsin.',
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(

@@ -61,24 +61,27 @@ void main() {
       expect(parseOpenFoodFactsResponse({'status': 0}), isA<ProductNotFound>());
     });
 
-    test('product without name or energy is not found', () {
-      expect(
-        parseOpenFoodFactsResponse({
-          'status': 1,
-          'product': {
-            'nutriments': {'energy-kcal_100g': 100},
-          },
-        }),
-        isA<ProductNotFound>(),
-      );
-      expect(
-        parseOpenFoodFactsResponse({
-          'status': 1,
-          'product': {'product_name': 'Su', 'nutriments': {}},
-        }),
-        isA<ProductNotFound>(),
-      );
-    });
+    test(
+      'product without a name is not found, without energy is told apart',
+      () {
+        expect(
+          parseOpenFoodFactsResponse({
+            'status': 1,
+            'product': {
+              'nutriments': {'energy-kcal_100g': 100},
+            },
+          }),
+          isA<ProductNotFound>(),
+        );
+        expect(
+          parseOpenFoodFactsResponse({
+            'status': 1,
+            'product': {'product_name': 'Su', 'nutriments': {}},
+          }),
+          isA<ProductWithoutNutrition>().having((r) => r.name, 'name', 'Su'),
+        );
+      },
+    );
   });
 
   group('lookupBarcode', () {

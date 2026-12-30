@@ -15,7 +15,7 @@ Flutter ile geliştirilmiştir.
 ### Kişiye özel plan
 Kayıt formunda alerjenlerini seçebilirsin. Yanıtların sağlık verisi onayında özetlenir; gerekirse düzenleyebilirsin. Yalnızca açık rıza verdikten sonra kaydedilir.
 
-Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hedefini (kilo vermek, korumak ya da almak) sorar. Kilo verme veya alma hedefinde hedef kilonu ve haftalık tempoyu seçersin; koruma hedefinde mevcut kilon kullanılır. Denge, Mifflin-St Jeor formülüyle bazal metabolizmanı hesaplar, aktivite düzeyine göre günlük enerji ihtiyacını bulur ve buna göre günlük kalori, protein, karbonhidrat ve yağ hedeflerini belirler. Kilo verme veya alma hedefinde hedef kilona tahminen hangi tarihte ulaşacağını da gösterir.
+Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hedefini (kilo vermek, korumak ya da almak) sorar. Kilo adımında vücut kitle indeksini ve olması gereken aralığı gösterir. Kilo verme veya alma hedefinde hedef kilonu ve haftalık tempoyu seçersin; koruma hedefinde mevcut kilon kullanılır. Denge, Mifflin-St Jeor formülüyle bazal metabolizmanı hesaplar, aktivite düzeyine göre günlük enerji ihtiyacını bulur ve buna göre günlük kalori, protein, karbonhidrat ve yağ hedeflerini belirler. Kilo verme veya alma hedefinde hedef kilona tahminen hangi tarihte ulaşacağını da gösterir.
 
 <p align="center">
   <img src="docs/screenshots/setup_goal.png" width="240" alt="Hedef seçimi">
@@ -39,7 +39,7 @@ Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hede
 
 ### Yiyecek ekleme: arama, barkod ve fotoğraf
 - **Arama:** Kategorilere ayrılmış (çorbalar, et yemekleri, kahvaltılıklar, tatlılar…) 200'ü aşkın Türk mutfağı yiyeceği ve içecek, fotoğraflarıyla birlikte.
-- **Barkod tarama:** Kamerayla ürünün barkodunu okutursun. Ürün önce yerel katalogda, bulunamazsa [Open Food Facts](https://world.openfoodfacts.org/) veritabanında aranır.
+- **Barkod tarama:** Kamerayla ürünün barkodunu okutursun. Ürün önce yerel katalogda, bulunamazsa [Open Food Facts](https://world.openfoodfacts.org/) veritabanında aranır. Ürün kayıtlı ama kalori değeri yoksa bunu ayrıca söyler.
 - **Fotoğrafla tanıma:** Yemeğinin fotoğrafını çekersin. Google ML Kit görüntüyü etiketler, Denge en olası eşleşmeleri önerir ve hangisi olduğunu sen onaylarsın.
 - **Kendi yiyeceğini ekle:** Aramada sonuç bulunamadığında "Yiyeceği kendin ekle" ile ad, marka, porsiyon, kalori, makrolar ve kategori girip kaydedersin. Arama metni ve seçtiğin öğün forma taşınır. Kaydetmek yiyeceği kendi listene ekler; günlüğe kaydetmek için detay ekranında porsiyon ve öğünü onaylarsın. Kendi yiyeceklerin sonraki aramalarda en üstte çıkar; üzerine basılı tutarak düzenleyebilir ya da silebilirsin. Barkodu tanınmayan bir ürünü de barkoduyla birlikte kaydedebilirsin; bir sonraki taramada doğrudan bulunur.
 - Yiyecek detayında porsiyonu ayarlar, toplam kaloriyi ve makro dağılımını görür, hangi öğüne ekleneceğini seçersin.
