@@ -167,10 +167,10 @@ class _CloudConsentScreenState extends State<CloudConsentScreen> {
                       point(
                         Icons.inventory_2_outlined,
                         'Ne yedeklenir?',
-                        'Profilin, hedeflerin ve alerjilerin; sonraki '
-                            'güncellemelerle günlük, su ve kilo kayıtların ile '
-                            'kendi eklediğin yiyecekler. Bunların bir kısmı '
-                            'sağlık verisi sayılır.',
+                        'Profilin, hedeflerin ve alerjilerin; günlük, '
+                            'su ve kilo kayıtların ile kendi eklediğin '
+                            'yiyecekler. Bunların bir kısmı sağlık verisi '
+                            'sayılır.',
                       ),
                       point(
                         Icons.public_rounded,
