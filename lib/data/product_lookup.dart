@@ -35,7 +35,7 @@ const _fields =
     'nutriments,serving_size,serving_quantity,serving_quantity_unit,'
     'product_quantity_unit,image_front_small_url,image_front_url';
 
-/// Resolves [barcode] against the bundled sample catalog first, then the
+/// Resolves [barcode] against the bundled verified catalog first, then the
 /// Open Food Facts public database (no API key; read-only lookups).
 Future<ProductLookupResult> lookupBarcode(
   String barcode, {

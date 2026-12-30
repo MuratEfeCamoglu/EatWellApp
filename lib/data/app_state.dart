@@ -10,6 +10,7 @@ import 'custom_food.dart';
 import 'db/app_database.dart';
 import 'db/date_key.dart';
 import 'health_consent.dart';
+import 'mock_data.dart';
 import 'models.dart';
 import 'nutrition_targets.dart';
 import 'profile_enums.dart';
@@ -1020,14 +1021,37 @@ class AppState extends ChangeNotifier {
 
   String get _favoriteFoodKey => 'favorite_foods_v1_${account?.id ?? 'local'}';
 
-  List<RecentProduct> get favoriteFoods {
+  List<RecentProduct> get favoriteFoods => _favoriteProducts();
+
+  List<RecentProduct> _favoriteProducts({bool includeRetired = false}) {
     final products = <RecentProduct>[];
     for (final raw
         in _prefs?.getStringList(_favoriteFoodKey) ?? const <String>[]) {
       final saved = RecentProduct.decode(raw);
       if (saved == null) continue;
       if (saved.customId == null) {
-        products.add(saved);
+        if (!includeRetired &&
+            MockData.isRetiredBarcodeSample(saved.code, saved.food)) {
+          continue;
+        }
+        final verified = saved.source == FoodLogSource.catalog
+            ? MockData.verifiedFood(
+                saved.food.name,
+                saved.food.brand,
+                saved.food.servingLabel,
+              )
+            : null;
+        products.add(
+          verified == null
+              ? saved
+              : RecentProduct(
+                  saved.code,
+                  saved.food.imageUrl == null
+                      ? verified
+                      : verified.withImage(saved.food.imageUrl!),
+                  amount: saved.amount,
+                ),
+        );
       } else {
         final current = customFoods
             .where((f) => f.id == saved.customId)
@@ -1053,7 +1077,7 @@ class AppState extends ChangeNotifier {
     final key = _favoriteFoodKey;
     final prefs = await _prefsOrLoad();
     if (key != _favoriteFoodKey) return;
-    final items = favoriteFoods;
+    final items = _favoriteProducts(includeRetired: true);
     final index = items.indexWhere((p) => p.identity == product.identity);
     if (index < 0) {
       items.insert(0, product);
@@ -1070,7 +1094,9 @@ class AppState extends ChangeNotifier {
   }
 
   String get _historyKey => 'recent_barcodes_v1_${account?.id ?? 'local'}';
-  List<RecentProduct> get recentProducts {
+  List<RecentProduct> get recentProducts => _recentProducts();
+
+  List<RecentProduct> _recentProducts({bool includeRetired = false}) {
     final products = <RecentProduct>[];
     for (final raw in _prefs?.getStringList(_historyKey) ?? const <String>[]) {
       final item = RecentProduct.decode(raw);
@@ -1087,7 +1113,9 @@ class AppState extends ChangeNotifier {
                 : 1,
           ),
         );
-      } else if (item.customId == null) {
+      } else if (item.customId == null &&
+          (includeRetired ||
+              !MockData.isRetiredBarcodeSample(item.code, item.food))) {
         products.add(item);
       }
     }
@@ -1096,23 +1124,21 @@ class AppState extends ChangeNotifier {
 
   // Use the unrounded serving basis only when it reproduces the frozen
   // entry. A different formulation must never replace historical values.
-  FoodItem? barcodeBasis(FoodLogEntry entry) {
-    if (entry.source != FoodLogSource.barcode) return null;
-    final food = recentProducts
-        .where((p) => p.code == entry.sourceRef)
-        .firstOrNull
-        ?.food;
-    if (food == null ||
-        food.name != entry.foodName ||
-        food.brand != entry.brand ||
-        food.servingLabel != entry.servingLabel ||
-        (food.caloriesPer100g * entry.amount).round() != entry.kcal ||
-        (food.proteinG * entry.amount - entry.proteinG).abs() > 0.00001 ||
-        (food.carbsG * entry.amount - entry.carbsG).abs() > 0.00001 ||
-        (food.fatG * entry.amount - entry.fatG).abs() > 0.00001) {
-      return null;
-    }
-    return food;
+  FoodItem? entryFoodBasis(FoodLogEntry entry) {
+    final food = switch (entry.source) {
+      FoodLogSource.catalog => MockData.verifiedFood(
+        entry.foodName,
+        entry.brand,
+        entry.servingLabel,
+      ),
+      FoodLogSource.barcode =>
+        recentProducts
+            .where((p) => p.code == entry.sourceRef)
+            .firstOrNull
+            ?.food,
+      _ => null,
+    };
+    return food?.matchesLoggedServing(entry) == true ? food : null;
   }
 
   Future<void> _writeHistory(List<RecentProduct> items) async {
@@ -1127,7 +1153,9 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> removeRecentProduct(String code) async {
-    await _writeHistory(recentProducts..removeWhere((p) => p.code == code));
+    await _writeHistory(
+      _recentProducts(includeRetired: true)..removeWhere((p) => p.code == code),
+    );
     notifyListeners();
   }
 
@@ -1527,7 +1555,7 @@ class AppState extends ChangeNotifier {
             amount: amount,
             customId: source == FoodLogSource.custom ? sourceRef : null,
           ),
-          ...recentProducts.where((p) => p.code != code),
+          ..._recentProducts(includeRetired: true).where((p) => p.code != code),
         ]);
       } catch (e, st) {
         // History is optional. The confirmed diary write already succeeded.
@@ -1623,10 +1651,8 @@ class AppState extends ChangeNotifier {
         original ?? todayEntries.where((e) => e.id == id).firstOrNull;
     final basis = existing == null || existing.id != id
         ? null
-        : barcodeBasis(existing);
-    final kcal = basis == null || amount == null
-        ? null
-        : (basis.caloriesPer100g * amount).round();
+        : entryFoodBasis(existing);
+    final kcal = basis == null || amount == null ? null : basis.kcalFor(amount);
     final repo = _foodLog;
     if (repo == null) {
       final index = _memoryEntries.indexWhere((e) => e.id == id);

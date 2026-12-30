@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'food_measure.dart';
 import 'models.dart';
 
 const _breakfast = {MealType.breakfast};
@@ -15,10 +16,10 @@ const _lunchDinnerSnack = {MealType.lunch, MealType.dinner, MealType.snack};
 /// figures for typical home-style preparations.
 const extraFoods = <FoodItem>[
   // Kahvaltı (breakfast).
-  FoodItem(name: 'Sahanda Yumurta', brand: 'Ev yapımı', caloriesPer100g: 196, proteinG: 13.6, carbsG: 0.8, fatG: 15, servingLabel: '2 yumurta (110 g)', meals: _breakfast, icon: Icons.egg_alt_rounded, category: FoodCategory.kahvaltilik),
+  FoodItem(name: 'Sahanda Yumurta', brand: 'Ev yapımı', nutritionSourceId: 173423, caloriesPer100g: 196 * 110 / 100, proteinG: 13.61 * 110 / 100, carbsG: 0.83 * 110 / 100, fatG: 14.84 * 110 / 100, servingLabel: '2 yumurta (110 g)', meals: _breakfast, icon: Icons.egg_alt_rounded, category: FoodCategory.kahvaltilik),
   FoodItem(name: 'Sucuklu Yumurta', brand: 'Ev yapımı', caloriesPer100g: 265, proteinG: 15, carbsG: 1.2, fatG: 22, servingLabel: '1 porsiyon (150 g)', meals: _breakfast, icon: Icons.egg_alt_rounded, category: FoodCategory.kahvaltilik),
   FoodItem(name: 'Pastırmalı Yumurta', brand: 'Ev yapımı', caloriesPer100g: 230, proteinG: 18, carbsG: 1, fatG: 17, servingLabel: '1 porsiyon (140 g)', meals: _breakfast, icon: Icons.egg_alt_rounded, category: FoodCategory.kahvaltilik),
-  FoodItem(name: 'Omlet', brand: 'Ev yapımı', caloriesPer100g: 154, proteinG: 11, carbsG: 0.6, fatG: 12, servingLabel: '2 yumurtalı (120 g)', meals: _breakfast, icon: Icons.egg_rounded, category: FoodCategory.kahvaltilik),
+  FoodItem(name: 'Omlet', brand: 'Ev yapımı', nutritionSourceId: 172185, caloriesPer100g: 154 * 120 / 100, proteinG: 10.57 * 120 / 100, carbsG: 0.64 * 120 / 100, fatG: 11.66 * 120 / 100, servingLabel: '2 yumurtalı (120 g)', meals: _breakfast, icon: Icons.egg_rounded, category: FoodCategory.kahvaltilik),
   FoodItem(name: 'Çılbır', brand: 'Ev yapımı', caloriesPer100g: 170, proteinG: 9.5, carbsG: 4, fatG: 13, servingLabel: '1 porsiyon (200 g)', meals: _breakfast, icon: Icons.egg_rounded, category: FoodCategory.kahvaltilik),
   FoodItem(name: 'Kuymak', brand: 'Karadeniz usulü', caloriesPer100g: 330, proteinG: 11, carbsG: 18, fatG: 24, servingLabel: '1 porsiyon (150 g)', meals: _breakfast, icon: Icons.soup_kitchen_rounded, category: FoodCategory.kahvaltilik),
   FoodItem(name: 'Sigara Böreği', brand: 'Ev yapımı', caloriesPer100g: 310, proteinG: 9, carbsG: 28, fatG: 18, servingLabel: '3 adet (90 g)', meals: _breakfastSnack, icon: Icons.bakery_dining_rounded, category: FoodCategory.hamurIsi),
@@ -39,15 +40,15 @@ const extraFoods = <FoodItem>[
   FoodItem(name: 'Labne', brand: 'Krem peynir', caloriesPer100g: 230, proteinG: 6, carbsG: 4, fatG: 21, servingLabel: '1 yemek kaşığı (30 g)', meals: _breakfast, icon: Icons.brunch_dining_rounded, category: FoodCategory.kahvaltilik),
   FoodItem(name: 'Yeşil Zeytin', brand: 'Kırma', caloriesPer100g: 145, proteinG: 1, carbsG: 3.8, fatG: 15, servingLabel: '10 adet (40 g)', meals: _breakfast, icon: Icons.grain_rounded, category: FoodCategory.kahvaltilik),
   FoodItem(name: 'Acuka', brand: 'Ev yapımı', caloriesPer100g: 280, proteinG: 5, carbsG: 16, fatG: 22, servingLabel: '2 yemek kaşığı (40 g)', meals: _breakfast, icon: Icons.local_fire_department_rounded, category: FoodCategory.kahvaltilik),
-  FoodItem(name: 'Ceviz', brand: 'Kabuksuz', caloriesPer100g: 654, proteinG: 15, carbsG: 14, fatG: 65, servingLabel: '3 adet (15 g)', meals: _breakfastSnack, icon: Icons.spa_rounded, category: FoodCategory.atistirmalik),
+  FoodItem(name: 'Ceviz', brand: 'Kabuksuz', nutritionSourceId: 170187, caloriesPer100g: 654 * 15 / 100, proteinG: 15.23 * 15 / 100, carbsG: 13.71 * 15 / 100, fatG: 65.21 * 15 / 100, servingLabel: '3 adet (15 g)', meals: _breakfastSnack, icon: Icons.spa_rounded, category: FoodCategory.atistirmalik),
   FoodItem(name: 'Fıstık Ezmesi', brand: 'Şekersiz', caloriesPer100g: 588, proteinG: 25, carbsG: 20, fatG: 50, servingLabel: '1 yemek kaşığı (16 g)', meals: _breakfastSnack, icon: Icons.emoji_food_beverage_rounded, category: FoodCategory.kahvaltilik),
-  FoodItem(name: 'Avokado', brand: 'Taze', caloriesPer100g: 160, proteinG: 2, carbsG: 8.5, fatG: 14.7, servingLabel: '1/2 adet (70 g)', meals: _breakfastSnack, icon: Icons.eco_rounded, category: FoodCategory.atistirmalik),
-  FoodItem(name: 'Muz', brand: 'Taze', caloriesPer100g: 89, proteinG: 1.1, carbsG: 23, fatG: 0.3, servingLabel: '1 adet (120 g)', meals: _breakfastSnack, icon: Icons.eco_rounded, category: FoodCategory.atistirmalik),
-  FoodItem(name: 'Portakal Suyu', brand: 'Taze sıkılmış', caloriesPer100g: 45, proteinG: 0.7, carbsG: 10.4, fatG: 0.2, servingLabel: '1 bardak (200 ml)', meals: _breakfastSnack, icon: Icons.local_drink_rounded, category: FoodCategory.icecek),
+  FoodItem(name: 'Avokado', brand: 'Taze', nutritionSourceId: 171705, caloriesPer100g: 160 * 70 / 100, proteinG: 2 * 70 / 100, carbsG: 8.53 * 70 / 100, fatG: 14.66 * 70 / 100, servingLabel: '1/2 adet (70 g)', meals: _breakfastSnack, icon: Icons.eco_rounded, category: FoodCategory.atistirmalik),
+  FoodItem(name: 'Muz', brand: 'Taze', nutritionSourceId: 173944, caloriesPer100g: 89 * 120 / 100, proteinG: 1.09 * 120 / 100, carbsG: 22.84 * 120 / 100, fatG: 0.33 * 120 / 100, servingLabel: '1 adet (120 g)', meals: _breakfastSnack, icon: Icons.eco_rounded, category: FoodCategory.atistirmalik),
+  FoodItem(name: 'Portakal Suyu', brand: 'Taze sıkılmış', nutritionSourceId: 2709187, caloriesPer100g: 47 * 200 * 31.0 / (100 * usFluidOunceMl), proteinG: 0.81 * 200 * 31.0 / (100 * usFluidOunceMl), carbsG: 10.01 * 200 * 31.0 / (100 * usFluidOunceMl), fatG: 0.36 * 200 * 31.0 / (100 * usFluidOunceMl), servingLabel: '1 bardak (200 ml)', meals: _breakfastSnack, icon: Icons.local_drink_rounded, category: FoodCategory.icecek),
   FoodItem(name: 'Granola', brand: 'Fırınlanmış', caloriesPer100g: 471, proteinG: 10, carbsG: 64, fatG: 20, servingLabel: '1 kase (50 g)', meals: _breakfastSnack, icon: Icons.grain_rounded, category: FoodCategory.kahvaltilik),
   FoodItem(name: 'Pankek', brand: 'Ev yapımı', caloriesPer100g: 227, proteinG: 6.4, carbsG: 28, fatG: 9.7, servingLabel: '3 adet (120 g)', meals: _breakfast, icon: Icons.breakfast_dining_rounded, category: FoodCategory.kahvaltilik),
   FoodItem(name: 'Krep', brand: 'Ev yapımı', caloriesPer100g: 225, proteinG: 6, carbsG: 28, fatG: 10, servingLabel: '2 adet (100 g)', meals: _breakfast, icon: Icons.breakfast_dining_rounded, category: FoodCategory.kahvaltilik),
-  FoodItem(name: 'Kruvasan', brand: 'Fırın', caloriesPer100g: 406, proteinG: 8.2, carbsG: 45, fatG: 21, servingLabel: '1 adet (60 g)', meals: _breakfastSnack, icon: Icons.bakery_dining_rounded, category: FoodCategory.hamurIsi),
+  FoodItem(name: 'Kruvasan', brand: 'Fırın', nutritionSourceId: 2707678, caloriesPer100g: 406 * 60 / 100, proteinG: 8.2 * 60 / 100, carbsG: 45.8 * 60 / 100, fatG: 21 * 60 / 100, servingLabel: '1 adet (60 g)', meals: _breakfastSnack, icon: Icons.bakery_dining_rounded, category: FoodCategory.hamurIsi),
   FoodItem(name: 'Türk Kahvesi', brand: 'Sade', caloriesPer100g: 12, proteinG: 0.2, carbsG: 1.9, fatG: 0.4, servingLabel: '1 fincan (70 ml)', meals: _breakfastSnack, icon: Icons.local_cafe_rounded, category: FoodCategory.icecek),
 
   // Çorbalar (soups).
@@ -115,7 +116,7 @@ const extraFoods = <FoodItem>[
   FoodItem(name: 'Ton Balıklı Salata', brand: 'Ev yapımı', caloriesPer100g: 110, proteinG: 11, carbsG: 4, fatG: 5.5, servingLabel: '1 tabak (250 g)', meals: _lunchDinner, icon: Icons.eco_rounded, category: FoodCategory.salata),
   FoodItem(name: 'Cacık', brand: 'Ev yapımı', caloriesPer100g: 55, proteinG: 3, carbsG: 4, fatG: 3, servingLabel: '1 kase (200 g)', meals: _lunchDinnerSnack, icon: Icons.local_drink_rounded, category: FoodCategory.salata),
   FoodItem(name: 'Haydari', brand: 'Meze', caloriesPer100g: 160, proteinG: 6, carbsG: 4, fatG: 13, servingLabel: '2 yemek kaşığı (60 g)', meals: _dinner, icon: Icons.local_drink_rounded, category: FoodCategory.salata),
-  FoodItem(name: 'Humus', brand: 'Meze', caloriesPer100g: 166, proteinG: 8, carbsG: 14, fatG: 9.6, servingLabel: '3 yemek kaşığı (60 g)', meals: _lunchDinnerSnack, icon: Icons.rice_bowl_rounded, category: FoodCategory.salata),
+  FoodItem(name: 'Humus', brand: 'Meze', nutritionSourceId: 2707402, caloriesPer100g: 243 * 60 / 100, proteinG: 7.35 * 60 / 100, carbsG: 14.9 * 60 / 100, fatG: 17.1 * 60 / 100, servingLabel: '3 yemek kaşığı (60 g)', meals: _lunchDinnerSnack, icon: Icons.rice_bowl_rounded, category: FoodCategory.salata),
   FoodItem(name: 'Patlıcan Salatası', brand: 'Meze', caloriesPer100g: 95, proteinG: 1.5, carbsG: 7, fatG: 7, servingLabel: '1 kase (150 g)', meals: _dinner, icon: Icons.eco_rounded, category: FoodCategory.salata),
 
   // Tatlılar (desserts).
@@ -134,7 +135,7 @@ const extraFoods = <FoodItem>[
   FoodItem(name: 'Trileçe', brand: 'Pastane', caloriesPer100g: 250, proteinG: 5, carbsG: 35, fatG: 10, servingLabel: '1 dilim (120 g)', meals: _lunchDinnerSnack, icon: Icons.cake_rounded, category: FoodCategory.tatli),
   FoodItem(name: 'Profiterol', brand: 'Pastane', caloriesPer100g: 330, proteinG: 5, carbsG: 30, fatG: 21, servingLabel: '1 porsiyon (120 g)', meals: _lunchDinnerSnack, icon: Icons.cake_rounded, category: FoodCategory.tatli),
   FoodItem(name: 'Maraş Dondurması', brand: 'Kaymaklı', caloriesPer100g: 210, proteinG: 4, carbsG: 28, fatG: 9, servingLabel: '2 top (100 g)', meals: _lunchDinnerSnack, icon: Icons.icecream_rounded, category: FoodCategory.tatli),
-  FoodItem(name: 'Tahin Helvası', brand: 'Sade', caloriesPer100g: 516, proteinG: 12, carbsG: 55, fatG: 29, servingLabel: '1 dilim (40 g)', meals: _breakfastSnack, icon: Icons.cookie_rounded, category: FoodCategory.tatli),
+  FoodItem(name: 'Tahin Helvası', brand: 'Sade', nutritionSourceId: 167996, caloriesPer100g: 469 * 40 / 100, proteinG: 12.49 * 40 / 100, carbsG: 60.49 * 40 / 100, fatG: 21.52 * 40 / 100, servingLabel: '1 dilim (40 g)', meals: _breakfastSnack, icon: Icons.cookie_rounded, category: FoodCategory.tatli),
   FoodItem(name: 'Lokum', brand: 'Güllü', caloriesPer100g: 350, proteinG: 0.2, carbsG: 88, fatG: 0.2, servingLabel: '3 adet (30 g)', meals: _breakfastSnack, icon: Icons.cookie_rounded, category: FoodCategory.tatli),
 
   // İçecekler (drinks).

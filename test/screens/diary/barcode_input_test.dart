@@ -32,12 +32,12 @@ void main() {
       await tester.tap(find.text('Ürünü bul'));
       await tester.pumpAndSettle();
       expect(find.text('8, 12, 13 veya 14 rakam gir.'), findsOneWidget);
-      await tester.enterText(find.byType(TextFormField), '8690504041218');
+      await tester.enterText(find.byType(TextFormField), '3017620422003');
       await tester.tap(find.text('Ürünü bul'));
       await tester.pumpAndSettle();
-      expect(code, '8690504041218');
+      expect(code, '3017620422003');
       final product = await lookupBarcode(code!);
-      expect((product as ProductFound).food.name, 'Ayran (Şişe)');
+      expect((product as ProductFound).food.name, 'Nutella (400 g)');
     },
   );
 }

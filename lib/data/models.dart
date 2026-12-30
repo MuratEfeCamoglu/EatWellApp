@@ -138,7 +138,8 @@ class FoodItem {
   const FoodItem({
     required this.name,
     required this.brand,
-    required this.caloriesPer100g,
+    required num caloriesPer100g,
+    this.nutritionSourceId,
     required this.proteinG,
     required this.carbsG,
     required this.fatG,
@@ -153,15 +154,33 @@ class FoodItem {
     },
     this.icon = Icons.restaurant_rounded,
     this.category = FoodCategory.atistirmalik,
-  });
+  }) : kcalPerServing = caloriesPer100g;
 
   final String name;
   final String brand;
-  final int caloriesPer100g;
+  // The constructor keeps the legacy argument name. Nutrition here uses
+  // one servingLabel, which can represent 100 g, 100 ml or a named portion.
+  final num kcalPerServing;
+  int get caloriesPer100g => kcalFor(1);
+  int kcalFor(double amount) => (kcalPerServing * amount).round();
+
+  /// USDA FoodData Central record used as the catalogue nutrition reference.
+  final int? nutritionSourceId;
   final double proteinG;
   final double carbsG;
   final double fatG;
   final String servingLabel;
+
+  /// Matching the saved totals lets clients reuse the precise serving basis
+  /// without applying revised catalogue data to legacy diary entries.
+  bool matchesLoggedServing(FoodLogEntry entry) =>
+      name == entry.foodName &&
+      brand == entry.brand &&
+      servingLabel == entry.servingLabel &&
+      kcalFor(entry.amount) == entry.kcal &&
+      (proteinG * entry.amount - entry.proteinG).abs() <= 0.00001 &&
+      (carbsG * entry.amount - entry.carbsG).abs() <= 0.00001 &&
+      (fatG * entry.amount - entry.fatG).abs() <= 0.00001;
 
   /// Manufacturer's portion in the same metric unit as the nutrition basis.
   final double? portionSize;
@@ -170,7 +189,8 @@ class FoodItem {
   FoodItem withImage(String url) => FoodItem(
     name: name,
     brand: brand,
-    caloriesPer100g: caloriesPer100g,
+    caloriesPer100g: kcalPerServing,
+    nutritionSourceId: nutritionSourceId,
     proteinG: proteinG,
     carbsG: carbsG,
     fatG: fatG,
@@ -328,7 +348,7 @@ class FoodLogEntry {
       brand: food.brand,
       servingLabel: food.servingLabel,
       amount: amount,
-      kcal: (food.caloriesPer100g * amount).round(),
+      kcal: food.kcalFor(amount),
       proteinG: food.proteinG * amount,
       carbsG: food.carbsG * amount,
       fatG: food.fatG * amount,

@@ -6,10 +6,10 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response.bytes(
-      utf8.encode(jsonEncode(body)),
-      status,
-      headers: {'content-type': 'application/json; charset=utf-8'},
-    );
+  utf8.encode(jsonEncode(body)),
+  status,
+  headers: {'content-type': 'application/json; charset=utf-8'},
+);
 
 void main() {
   group('parseOpenFoodFactsResponse', () {
@@ -44,13 +44,15 @@ void main() {
     });
 
     test('converts kJ energy when kcal is missing', () {
-      final result = parseOpenFoodFactsResponse({
-        'status': 1,
-        'product': {
-          'product_name': 'Ayran',
-          'nutriments': {'energy_100g': 159},
-        },
-      }) as ProductFound;
+      final result =
+          parseOpenFoodFactsResponse({
+                'status': 1,
+                'product': {
+                  'product_name': 'Ayran',
+                  'nutriments': {'energy_100g': 159},
+                },
+              })
+              as ProductFound;
       expect(result.food.caloriesPer100g, 38);
       expect(result.food.brand, 'Paketli ürün');
     });
@@ -63,7 +65,9 @@ void main() {
       expect(
         parseOpenFoodFactsResponse({
           'status': 1,
-          'product': {'nutriments': {'energy-kcal_100g': 100}},
+          'product': {
+            'nutriments': {'energy-kcal_100g': 100},
+          },
         }),
         isA<ProductNotFound>(),
       );
@@ -78,11 +82,71 @@ void main() {
   });
 
   group('lookupBarcode', () {
-    test('uses the bundled catalog without a network call', () async {
-      final client = MockClient((_) async => fail('should not hit the network'));
-      final result = await lookupBarcode('8690504041218', client: client);
-      expect(result, isA<ProductFound>());
+    test('matches the three verified package labels offline', () async {
+      final client = MockClient(
+        (_) async => fail('should not hit the network'),
+      );
+      const verified = {
+        '3017620422003': ('Nutella (400 g)', '100 g', 539, 6.3, 57.5, 30.9, 15),
+        '5449000000996': (
+          'Coca-Cola Original (330 ml)',
+          '100 ml',
+          42,
+          0,
+          10.6,
+          0,
+          330,
+        ),
+        '8076800195057': (
+          'Spaghetti No. 5 (kuru, 500 g)',
+          '100 g',
+          359,
+          13,
+          71,
+          2,
+          null,
+        ),
+      };
+      for (final entry in verified.entries) {
+        final result =
+            await lookupBarcode(entry.key, client: client) as ProductFound;
+        final food = result.food;
+        expect((
+          food.name,
+          food.servingLabel,
+          food.caloriesPer100g,
+          food.proteinG,
+          food.carbsG,
+          food.fatG,
+          food.portionSize,
+        ), entry.value);
+      }
     });
+
+    test(
+      'none of the retired examples can be found in the local catalog',
+      () async {
+        const retired = [
+          '8690504041218',
+          '8690504112345',
+          '8690504198765',
+          '8690504055512',
+          '8690504077890',
+        ];
+        final requests = <String>[];
+        final client = MockClient((request) async {
+          requests.add(request.url.pathSegments.last);
+          return _json({'status': 0}, 404);
+        });
+        for (final code in retired) {
+          expect(
+            await lookupBarcode(code, client: client),
+            isA<ProductNotFound>(),
+          );
+        }
+        expect(requests, retired.map((code) => '$code.json'));
+      },
+    );
 
     test('queries Open Food Facts for the scanned code', () async {
       late Uri requested;
@@ -106,16 +170,24 @@ void main() {
 
     test('404 means not found', () async {
       final client = MockClient((_) async => _json({'status': 0}, 404));
-      expect(await lookupBarcode('123', client: client), isA<ProductNotFound>());
+      expect(
+        await lookupBarcode('123', client: client),
+        isA<ProductNotFound>(),
+      );
     });
 
     test('server error is reported as a failure', () async {
       final client = MockClient((_) async => http.Response('oops', 503));
-      expect(await lookupBarcode('123', client: client), isA<ProductLookupFailed>());
+      expect(
+        await lookupBarcode('123', client: client),
+        isA<ProductLookupFailed>(),
+      );
     });
 
     test('network error is reported as a failure', () async {
-      final client = MockClient((_) async => throw http.ClientException('offline'));
+      final client = MockClient(
+        (_) async => throw http.ClientException('offline'),
+      );
       final result = await lookupBarcode('123', client: client);
       expect(result, isA<ProductLookupFailed>());
       expect((result as ProductLookupFailed).message, contains('İnternet'));

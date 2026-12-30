@@ -1,3 +1,4 @@
+import '../mock_data.dart';
 import '../models.dart';
 
 /// One meal's share of a day: its entries (in logged order) and their kcal.
@@ -79,6 +80,12 @@ List<ServingGroup> groupServings(Iterable<FoodLogEntry> entries) {
   final groups = <Record, List<FoodLogEntry>>{};
   for (final e in entries) {
     final unit = e.asServingFood;
+    final verified = e.source == FoodLogSource.catalog
+        ? MockData.verifiedFood(e.foodName, e.brand, e.servingLabel)
+        : null;
+    final kcalBasis = verified != null && verified.matchesLoggedServing(e)
+        ? verified.kcalPerServing
+        : unit.caloriesPer100g;
     final key = (
       e.date,
       e.meal,
@@ -91,7 +98,7 @@ List<ServingGroup> groupServings(Iterable<FoodLogEntry> entries) {
       // barcode can yield different reconstructed kcal per 100 g.
       e.source == FoodLogSource.barcode && e.sourceRef != null
           ? null
-          : unit.caloriesPer100g,
+          : kcalBasis,
       unit.proteinG.toStringAsFixed(5),
       unit.carbsG.toStringAsFixed(5),
       unit.fatG.toStringAsFixed(5),

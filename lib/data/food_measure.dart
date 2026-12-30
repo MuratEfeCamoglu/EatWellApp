@@ -1,5 +1,7 @@
 import 'models.dart';
 
+const usFluidOunceMl = 29.5735;
+
 String quantity(num value) => value
     .toStringAsFixed(2)
     .replaceFirst(RegExp(r'\.?0+$'), '')
@@ -52,10 +54,18 @@ List<FoodMeasure> measuresFor(FoodItem food) {
   final metric = metricOf(label);
   final result = <FoodMeasure>[];
   if (!_simple.hasMatch(label)) {
-    final named = RegExp(r'^(\d+(?:[.,]\d+)?)\s+([^\d(]+)').firstMatch(label);
-    final n = double.tryParse(named?[1]?.replaceAll(',', '.') ?? '') ?? 0;
-    if (named != null && n > 0 && n.isFinite) {
-      result.add(FoodMeasure(named[2]!.trim(), 1 / n));
+    final named = RegExp(
+      r'^(\d+(?:[.,]\d+)?)(?:/(\d+))?\s+([^\d(]+)',
+    ).firstMatch(label);
+    final numerator =
+        double.tryParse(named?[1]?.replaceAll(',', '.') ?? '') ?? 0;
+    final denominator = double.tryParse(named?[2] ?? '1') ?? 0;
+    if (named != null &&
+        numerator > 0 &&
+        denominator > 0 &&
+        numerator.isFinite &&
+        denominator.isFinite) {
+      result.add(FoodMeasure(named[3]!.trim(), denominator / numerator));
     } else {
       result.add(const FoodMeasure('porsiyon', 1));
     }

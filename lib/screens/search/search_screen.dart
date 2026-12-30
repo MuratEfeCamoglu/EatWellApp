@@ -738,6 +738,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         final food = entry as FoodItem;
                         return _FoodRow(
                           food: food,
+                          estimatedNutrition: food.nutritionSourceId == null,
                           bg: tint.bg,
                           fg: tint.fg,
                           onTap: () => Navigator.of(context).push(
@@ -910,9 +911,11 @@ class _FoodRow extends StatelessWidget {
     required this.onTap,
     required this.onQuickAdd,
     this.onLongPress,
+    this.estimatedNutrition = false,
   });
 
   final FoodItem food;
+  final bool estimatedNutrition;
   final Color bg;
   final Color fg;
   final VoidCallback onTap;
@@ -973,6 +976,8 @@ class _FoodRow extends StatelessWidget {
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
+                                    if (estimatedNutrition)
+                                      const TextSpan(text: ' · Tahmini'),
                                   ],
                                 ),
                               ),
@@ -1149,7 +1154,8 @@ class _PhotoMatchSheet extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '${food.servingLabel} · ${food.caloriesPer100g} kcal',
+                                '${food.servingLabel} · ${food.caloriesPer100g} kcal'
+                                '${food.nutritionSourceId == null ? ' · Tahmini' : ''}',
                                 style: theme.textTheme.bodyMedium,
                               ),
                             ],

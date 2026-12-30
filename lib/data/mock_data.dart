@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'extra_foods.dart';
+import 'food_measure.dart';
 import 'models.dart';
 import 'more_foods.dart';
 import 'recipes.dart';
@@ -39,10 +40,11 @@ class MockData {
     FoodItem(
       name: 'Haşlanmış Yumurta',
       brand: 'Ev yapımı',
-      caloriesPer100g: 155,
-      proteinG: 13,
-      carbsG: 1.1,
-      fatG: 11,
+      nutritionSourceId: 173424,
+      caloriesPer100g: 155 * 50 / 100,
+      proteinG: 12.58 * 50 / 100,
+      carbsG: 1.12 * 50 / 100,
+      fatG: 10.61 * 50 / 100,
       servingLabel: '1 adet (50 g)',
       meals: _breakfastSnack,
       icon: Icons.egg_rounded,
@@ -87,10 +89,11 @@ class MockData {
     FoodItem(
       name: 'Bal',
       brand: 'Çiçek balı',
-      caloriesPer100g: 304,
-      proteinG: 0.3,
-      carbsG: 82,
-      fatG: 0,
+      nutritionSourceId: 169640,
+      caloriesPer100g: 304 * 10 / 100,
+      proteinG: 0.3 * 10 / 100,
+      carbsG: 82.4 * 10 / 100,
+      fatG: 0 * 10 / 100,
       servingLabel: '1 tatlı kaşığı (10 g)',
       meals: _breakfast,
       icon: Icons.emoji_food_beverage_rounded,
@@ -99,10 +102,11 @@ class MockData {
     FoodItem(
       name: 'Reçel (Kayısı)',
       brand: 'Ev yapımı',
-      caloriesPer100g: 250,
-      proteinG: 0.3,
-      carbsG: 65,
-      fatG: 0.1,
+      nutritionSourceId: 170645,
+      caloriesPer100g: 242 * 15 / 100,
+      proteinG: 0.7 * 15 / 100,
+      carbsG: 64.4 * 15 / 100,
+      fatG: 0.2 * 15 / 100,
       servingLabel: '1 tatlı kaşığı (15 g)',
       meals: _breakfast,
       icon: Icons.emoji_food_beverage_rounded,
@@ -111,10 +115,11 @@ class MockData {
     FoodItem(
       name: 'Tereyağı',
       brand: 'Ev yapımı',
-      caloriesPer100g: 717,
-      proteinG: 0.9,
-      carbsG: 0.1,
-      fatG: 81,
+      nutritionSourceId: 173430,
+      caloriesPer100g: 717 * 10 / 100,
+      proteinG: 0.85 * 10 / 100,
+      carbsG: 0.06 * 10 / 100,
+      fatG: 81.11 * 10 / 100,
       servingLabel: '1 tatlı kaşığı (10 g)',
       meals: _breakfast,
       icon: Icons.square_rounded,
@@ -123,10 +128,11 @@ class MockData {
     FoodItem(
       name: 'Domates',
       brand: 'Taze',
-      caloriesPer100g: 18,
-      proteinG: 0.9,
-      carbsG: 3.9,
-      fatG: 0.2,
+      nutritionSourceId: 170457,
+      caloriesPer100g: 18 * 60 / 100,
+      proteinG: 0.88 * 60 / 100,
+      carbsG: 3.89 * 60 / 100,
+      fatG: 0.2 * 60 / 100,
       servingLabel: '2 dilim (60 g)',
       meals: _anyMeal,
       icon: Icons.eco_rounded,
@@ -135,10 +141,11 @@ class MockData {
     FoodItem(
       name: 'Salatalık',
       brand: 'Taze',
-      caloriesPer100g: 15,
-      proteinG: 0.7,
-      carbsG: 3.6,
-      fatG: 0.1,
+      nutritionSourceId: 168409,
+      caloriesPer100g: 15 * 60 / 100,
+      proteinG: 0.65 * 60 / 100,
+      carbsG: 3.63 * 60 / 100,
+      fatG: 0.11 * 60 / 100,
       servingLabel: '2 dilim (60 g)',
       meals: _anyMeal,
       icon: Icons.eco_rounded,
@@ -171,10 +178,11 @@ class MockData {
     FoodItem(
       name: 'Yulaf Ezmesi',
       brand: 'Kuru',
-      caloriesPer100g: 379,
-      proteinG: 13,
-      carbsG: 67,
-      fatG: 6.9,
+      nutritionSourceId: 173904,
+      caloriesPer100g: 379 * 40 / 100,
+      proteinG: 13.15 * 40 / 100,
+      carbsG: 67.7 * 40 / 100,
+      fatG: 6.52 * 40 / 100,
       servingLabel: '1/2 su bardağı (40 g)',
       meals: _breakfast,
       icon: Icons.blender_rounded,
@@ -183,10 +191,11 @@ class MockData {
     FoodItem(
       name: 'Süt (Tam Yağlı)',
       brand: 'Ev yapımı',
-      caloriesPer100g: 62,
-      proteinG: 3.2,
-      carbsG: 4.7,
-      fatG: 3.4,
+      nutritionSourceId: 2705385,
+      caloriesPer100g: 61 * 200 * 30.5 / (100 * usFluidOunceMl),
+      proteinG: 3.27 * 200 * 30.5 / (100 * usFluidOunceMl),
+      carbsG: 4.63 * 200 * 30.5 / (100 * usFluidOunceMl),
+      fatG: 3.2 * 200 * 30.5 / (100 * usFluidOunceMl),
       servingLabel: '1 bardak (200 ml)',
       meals: _breakfastSnack,
       icon: Icons.local_cafe_rounded,
@@ -195,9 +204,10 @@ class MockData {
     FoodItem(
       name: 'Çay',
       brand: 'Şekersiz',
-      caloriesPer100g: 1,
+      nutritionSourceId: 2710488,
+      caloriesPer100g: 1 * 200 * 30.0 / (100 * usFluidOunceMl),
       proteinG: 0,
-      carbsG: 0.3,
+      carbsG: 0.3 * 200 * 30.0 / (100 * usFluidOunceMl),
       fatG: 0,
       servingLabel: '1 bardak (200 ml)',
       meals: _breakfastSnack,
@@ -207,10 +217,11 @@ class MockData {
     FoodItem(
       name: 'Kahve (Sade)',
       brand: 'Şekersiz',
-      caloriesPer100g: 2,
-      proteinG: 0.1,
+      nutritionSourceId: 2710375,
+      caloriesPer100g: 1 * 60 * 30.0 / (100 * usFluidOunceMl),
+      proteinG: 0.12 * 60 * 30.0 / (100 * usFluidOunceMl),
       carbsG: 0,
-      fatG: 0,
+      fatG: 0.02 * 60 * 30.0 / (100 * usFluidOunceMl),
       servingLabel: '1 fincan (60 ml)',
       meals: _breakfastSnack,
       icon: Icons.local_cafe_rounded,
@@ -219,10 +230,11 @@ class MockData {
     FoodItem(
       name: 'Tam Buğday Ekmeği',
       brand: 'Fırından',
-      caloriesPer100g: 247,
-      proteinG: 13,
-      carbsG: 41,
-      fatG: 3.4,
+      nutritionSourceId: 2707711,
+      caloriesPer100g: 267 * 35 / 100,
+      proteinG: 10.38 * 35 / 100,
+      carbsG: 46.96 * 35 / 100,
+      fatG: 4.26 * 35 / 100,
       servingLabel: '1 dilim (35 g)',
       meals: _anyMeal,
       icon: Icons.bakery_dining_rounded,
@@ -231,10 +243,11 @@ class MockData {
     FoodItem(
       name: 'Yoğurt',
       brand: 'Süzme, %2 yağlı',
-      caloriesPer100g: 61,
-      proteinG: 5.7,
-      carbsG: 4.7,
-      fatG: 1.9,
+      nutritionSourceId: 170903,
+      caloriesPer100g: 73,
+      proteinG: 9.95,
+      carbsG: 3.94,
+      fatG: 1.92,
       meals: _breakfastSnack,
       icon: Icons.icecream_rounded,
       category: FoodCategory.kahvaltilik,
@@ -244,10 +257,11 @@ class MockData {
     FoodItem(
       name: 'Izgara Tavuk Göğsü',
       brand: 'Ev yapımı',
-      caloriesPer100g: 165,
-      proteinG: 31,
+      nutritionSourceId: 2705968,
+      caloriesPer100g: 176,
+      proteinG: 29.62,
       carbsG: 0,
-      fatG: 3.6,
+      fatG: 5.45,
       meals: _lunchDinner,
       icon: Icons.kebab_dining_rounded,
       category: FoodCategory.et,
@@ -375,10 +389,11 @@ class MockData {
     FoodItem(
       name: 'Kuru Kayısı',
       brand: 'Kuru meyve',
-      caloriesPer100g: 241,
-      proteinG: 3.4,
-      carbsG: 63,
-      fatG: 0.5,
+      nutritionSourceId: 173941,
+      caloriesPer100g: 241 * 40 / 100,
+      proteinG: 3.39 * 40 / 100,
+      carbsG: 62.64 * 40 / 100,
+      fatG: 0.51 * 40 / 100,
       servingLabel: '5 adet (40 g)',
       meals: _breakfastSnack,
       icon: Icons.cookie_rounded,
@@ -388,56 +403,58 @@ class MockData {
     ...moreFoods,
   ];
 
-  /// Small local product catalog keyed by (fake but EAN-13-shaped) barcode,
-  /// used by the barcode scanner to resolve a scanned code to a product
-  /// without a real backend.
+  /// Exact package barcodes with label values per 100 g or 100 ml.
+  /// Package and nutrition references are in docs/katalog-besin-dogrulama.md.
   static const barcodeCatalog = <String, FoodItem>{
-    '8690504041218': FoodItem(
-      name: 'Ayran (Şişe)',
-      brand: 'Sütaş',
-      caloriesPer100g: 38,
-      proteinG: 1.7,
-      carbsG: 2.6,
-      fatG: 2,
-      servingLabel: '1 şişe (250 ml)',
+    '3017620422003': FoodItem(
+      name: 'Nutella (400 g)',
+      brand: 'Ferrero',
+      caloriesPer100g: 539,
+      proteinG: 6.3,
+      carbsG: 57.5,
+      fatG: 30.9,
+      portionSize: 15,
     ),
-    '8690504112345': FoodItem(
-      name: 'Süt (Tam Yağlı)',
-      brand: 'Sütaş',
-      caloriesPer100g: 62,
-      proteinG: 3.2,
-      carbsG: 4.7,
-      fatG: 3.4,
-      servingLabel: '1 bardak (200 ml)',
-    ),
-    '8690504198765': FoodItem(
-      name: 'Yulaflı Bisküvi',
-      brand: 'Eti',
-      caloriesPer100g: 468,
-      proteinG: 7.5,
-      carbsG: 64,
-      fatG: 19,
-      servingLabel: '1 paket (40 g)',
-    ),
-    '8690504055512': FoodItem(
-      name: 'Doğal Kaynak Suyu',
-      brand: 'Erikli',
-      caloriesPer100g: 0,
+    '5449000000996': FoodItem(
+      name: 'Coca-Cola Original (330 ml)',
+      brand: 'Coca-Cola',
+      caloriesPer100g: 42,
       proteinG: 0,
-      carbsG: 0,
+      carbsG: 10.6,
       fatG: 0,
-      servingLabel: '1 şişe (500 ml)',
+      servingLabel: '100 ml',
+      portionSize: 330,
     ),
-    '8690504077890': FoodItem(
-      name: 'Protein Bar',
-      brand: 'Bind',
-      caloriesPer100g: 375,
-      proteinG: 30,
-      carbsG: 35,
-      fatG: 12,
-      servingLabel: '1 bar (40 g)',
+    '8076800195057': FoodItem(
+      name: 'Spaghetti No. 5 (kuru, 500 g)',
+      brand: 'Barilla',
+      caloriesPer100g: 359,
+      proteinG: 13,
+      carbsG: 71,
+      fatG: 2,
     ),
   };
+
+  // Recognize snapshots of the former bundled examples without mistaking a
+  // user-created food or a different product for the old sample.
+  static const _retiredBarcodeSamples = {
+    '8690504041218': ('Ayran (Şişe)', 'Sütaş'),
+    '8690504112345': ('Süt (Tam Yağlı)', 'Sütaş'),
+    '8690504198765': ('Yulaflı Bisküvi', 'Eti'),
+    '8690504055512': ('Doğal Kaynak Suyu', 'Erikli'),
+    '8690504077890': ('Protein Bar', 'Bind'),
+  };
+
+  static bool isRetiredBarcodeSample(String code, FoodItem food) =>
+      _retiredBarcodeSamples[code] == (food.name, food.brand);
+
+  static FoodItem? verifiedFood(String name, String brand, String label) =>
+      searchResults.where((food) =>
+          food.nutritionSourceId != null &&
+          food.name == name &&
+          food.brand == brand &&
+          food.servingLabel == label,
+      ).firstOrNull;
 
   static const recipes = allRecipes;
 

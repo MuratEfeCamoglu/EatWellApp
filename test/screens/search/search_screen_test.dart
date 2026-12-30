@@ -57,6 +57,33 @@ void main() {
     matching: find.byType(TextFormField),
   );
 
+  testWidgets('unverified catalog nutrition is marked in search and portion', (
+    tester,
+  ) async {
+    await pump(tester, dark: true, textScale: 1.35, size: const Size(360, 800));
+    final query = find.byType(TextField);
+    final estimate = find.textContaining('· Tahmini', findRichText: true);
+
+    await tester.enterText(query, 'Izgara Tavuk Göğsü');
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: results, matching: find.text('Izgara Tavuk Göğsü')),
+      findsOneWidget,
+    );
+    expect(estimate, findsNothing);
+
+    await tester.enterText(query, 'Mercimek Çorbası');
+    await tester.pumpAndSettle();
+    expect(estimate, findsOneWidget);
+    await tester.tap(
+      find.descendant(of: results, matching: find.text('Mercimek Çorbası')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tahmini toplam'), findsOneWidget);
+    expect(state.todayEntries, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('create action opens without searching and writes nothing', (
     tester,
   ) async {

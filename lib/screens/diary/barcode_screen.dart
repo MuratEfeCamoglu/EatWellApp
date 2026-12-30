@@ -17,7 +17,7 @@ import '../../widgets/liquid_glass_surface.dart';
 import '../search/search_screen.dart' show defaultMealForNow;
 
 /// Real camera + barcode scanning (via `mobile_scanner`). Detected codes are
-/// resolved by [lookupBarcode]: the bundled sample catalog first, then the
+/// resolved by [lookupBarcode]: the bundled verified catalog first, then the
 /// Open Food Facts product database over the network.
 class BarcodeScreen extends StatefulWidget {
   const BarcodeScreen({super.key, this.day, this.initialMeal});
@@ -256,37 +256,46 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
                           top: 72,
                           child: Align(
                             alignment: Alignment.bottomCenter,
-                            child: SingleChildScrollView(
-                              child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 220),
-                                child: switch (_result) {
-                                  null => _LookingUpSheet(code: _scannedCode!),
-                                  ProductFound(:final food, :final imageUrl) =>
-                                    _ProductFoundSheet(
-                                      product: food,
-                                      imageUrl: imageUrl,
-                                      onChooseAmount: () => _chooseAmount(food),
-                                      onRescan: _rescan,
+                            child: Theme(
+                              data: theme,
+                              child: SingleChildScrollView(
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  child: switch (_result) {
+                                    null => _LookingUpSheet(
+                                      code: _scannedCode!,
                                     ),
-                                  ProductNotFound() => _ProductNotFoundSheet(
-                                    code: _scannedCode!,
-                                    onRescan: _rescan,
-                                    onAddOwn: () =>
-                                        Navigator.of(context).pushReplacement(
-                                          AppRoutes.pushCustomFood(
-                                            barcode: _scannedCode,
-                                            day: widget.day,
-                                            initialMeal: _meal,
+                                    ProductFound(
+                                      :final food,
+                                      :final imageUrl,
+                                    ) =>
+                                      _ProductFoundSheet(
+                                        product: food,
+                                        imageUrl: imageUrl,
+                                        onChooseAmount: () =>
+                                            _chooseAmount(food),
+                                        onRescan: _rescan,
+                                      ),
+                                    ProductNotFound() => _ProductNotFoundSheet(
+                                      code: _scannedCode!,
+                                      onRescan: _rescan,
+                                      onAddOwn: () =>
+                                          Navigator.of(context).pushReplacement(
+                                            AppRoutes.pushCustomFood(
+                                              barcode: _scannedCode,
+                                              day: widget.day,
+                                              initialMeal: _meal,
+                                            ),
                                           ),
-                                        ),
-                                  ),
-                                  ProductLookupFailed(:final message) =>
-                                    _LookupFailedSheet(
-                                      message: message,
-                                      onRetry: () => _lookup(_scannedCode!),
-                                      onRescan: _rescan,
                                     ),
-                                },
+                                    ProductLookupFailed(:final message) =>
+                                      _LookupFailedSheet(
+                                        message: message,
+                                        onRetry: () => _lookup(_scannedCode!),
+                                        onRescan: _rescan,
+                                      ),
+                                  },
+                                ),
                               ),
                             ),
                           ),
@@ -455,7 +464,7 @@ class _ScanFramePainter extends CustomPainter {
       oldDelegate.sweep != sweep;
 }
 
-/// Glass result card. Product text uses the light palette for camera contrast.
+/// Glass result card using the app theme over the dimmed camera.
 class _SheetCard extends StatelessWidget {
   const _SheetCard({required this.child});
 
@@ -463,14 +472,9 @@ class _SheetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: AppTheme.light(
-        reduceMotion: MediaQuery.disableAnimationsOf(context),
-      ),
-      child: LiquidGlassSurface(
-        borderRadius: 24,
-        child: Padding(padding: const EdgeInsets.all(16), child: child),
-      ),
+    return LiquidGlassSurface(
+      borderRadius: 24,
+      child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
   }
 }
@@ -511,16 +515,19 @@ class _SheetHeader extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF14201A),
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(fontSize: 13, color: Color(0xFF55655B)),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                ),
               ),
             ],
           ),
@@ -539,12 +546,12 @@ class _LookingUpSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return _SheetCard(
       child: _SheetHeader(
-        leading: const SizedBox(
+        leading: SizedBox(
           width: 24,
           height: 24,
           child: CircularProgressIndicator(
             strokeWidth: 3,
-            color: Color(0xFF1D7445),
+            color: Theme.of(context).colorScheme.onPrimaryContainer,
           ),
         ),
         leadingBg: const Color(0xFFE4F3EA),
@@ -576,7 +583,10 @@ class _ProductFoundSheet extends StatelessWidget {
         child: Icon(Icons.inventory_2_rounded, color: Color(0xFF2B97D6)),
       ),
     );
-    const muted = TextStyle(fontSize: 13, color: Color(0xFF55655B));
+    final muted = TextStyle(
+      fontSize: 13,
+      color: Theme.of(context).textTheme.bodyMedium?.color,
+    );
     return _SheetCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -606,20 +616,26 @@ class _ProductFoundSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.check_circle_rounded,
                           size: 14,
-                          color: Color(0xFF1D7445),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onPrimaryContainer,
                         ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Ürün bulundu',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1D7445),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'Ürün bulundu',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onPrimaryContainer,
+                            ),
                           ),
                         ),
                       ],
@@ -629,10 +645,10 @@ class _ProductFoundSheet extends StatelessWidget {
                       product.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF14201A),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     Text(product.brand, style: muted),
@@ -645,7 +661,9 @@ class _ProductFoundSheet extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F6F4),
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Theme.of(context).colorScheme.surfaceContainerHigh
+                  : const Color(0xFFF3F6F4),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -670,8 +688,12 @@ class _ProductFoundSheet extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: onRescan,
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE4F3EA),
-                    foregroundColor: const Color(0xFF1D7445),
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.primaryContainer,
+                    foregroundColor: Theme.of(
+                      context,
+                    ).colorScheme.onPrimaryContainer,
                     side: BorderSide.none,
                     minimumSize: const Size.fromHeight(56),
                   ),
@@ -711,15 +733,18 @@ class _Nutrient extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF14201A),
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF55655B)),
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).textTheme.bodyMedium?.color,
+            ),
           ),
         ],
       ),

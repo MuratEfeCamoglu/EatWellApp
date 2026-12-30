@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
 import '../../data/barcode_history.dart';
+import '../../data/mock_data.dart';
 import '../../data/product_lookup.dart';
 import '../../widgets/glass_choice_bar.dart';
 import '../../data/models.dart';
@@ -87,7 +88,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final entry = widget.editing;
     final food = entry == null
         ? widget.food
-        : context.read<AppState>().barcodeBasis(entry) ?? widget.food;
+        : context.read<AppState>().entryFoodBasis(entry) ?? widget.food;
     _photo = food.imageUrl;
     // Products saved before image URLs were included still work offline.
     if (_source == FoodLogSource.barcode && _photo == null && _ref != null) {
@@ -244,14 +245,21 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final editing = widget.editing;
     final basis = editing == null
         ? null
-        : context.read<AppState>().barcodeBasis(editing);
+        : context.read<AppState>().entryFoodBasis(editing);
     final food = _withPhoto(basis ?? widget.food);
+    final estimatedNutrition =
+        editing == null &&
+        _source == FoodLogSource.catalog &&
+        food.nutritionSourceId == null;
     final state = context.watch<AppState>();
     final item = RecentProduct(
       _source == FoodLogSource.barcode ? _ref ?? '' : '',
       food,
       customId: _source == FoodLogSource.custom ? _ref : null,
     );
+    final retiredBarcode =
+        _source == FoodLogSource.barcode &&
+        MockData.isRetiredBarcodeSample(item.code, food);
     final favorite = _source == FoodLogSource.recipe
         ? state.favoriteRecipes.contains(food.name)
         : state.isFavoriteFood(item);
@@ -261,7 +269,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     final edited = editing?.withAmount(_amount);
     final kcal = basis == null && edited != null
         ? edited.kcal
-        : (food.caloriesPer100g * _amount).round();
+        : food.kcalFor(_amount);
     final protein = edited?.proteinG ?? food.proteinG * _amount;
     final carbs = edited?.carbsG ?? food.carbsG * _amount;
     final fat = edited?.fatG ?? food.fatG * _amount;
@@ -343,22 +351,25 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
-                  LiquidGlassSurface(
-                    borderRadius: 24,
-                    pressScale: 0.92,
-                    child: IconButton(
-                      tooltip: favorite
-                          ? 'Favorilerden çıkar'
-                          : 'Favorilere ekle',
-                      onPressed: () => _toggleFavorite(item),
-                      icon: Icon(
-                        favorite
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
-                        color: favorite ? colors.streak : scheme.onSurface,
+                  if (retiredBarcode)
+                    const SizedBox(width: 48)
+                  else
+                    LiquidGlassSurface(
+                      borderRadius: 24,
+                      pressScale: 0.92,
+                      child: IconButton(
+                        tooltip: favorite
+                            ? 'Favorilerden çıkar'
+                            : 'Favorilere ekle',
+                        onPressed: () => _toggleFavorite(item),
+                        icon: Icon(
+                          favorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          color: favorite ? colors.streak : scheme.onSurface,
+                        ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -447,7 +458,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Toplam · ${servingText(food.servingLabel, _amount)}',
+                                      '${estimatedNutrition ? 'Tahmini toplam' : 'Toplam'}'
+                                      ' · ${servingText(food.servingLabel, _amount)}',
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(
                                             fontWeight: FontWeight.w800,
