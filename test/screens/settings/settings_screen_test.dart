@@ -42,7 +42,7 @@ void main() {
     );
     await tester.pump();
     await tester.scrollUntilVisible(
-      find.text('Tüm verilerimi sil'),
+      find.text('Bu cihazdaki verileri sil'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
@@ -50,7 +50,7 @@ void main() {
 
   testWidgets('cancelling the dialog keeps everything', (tester) async {
     await pumpSettings(tester);
-    await tester.tap(find.text('Tüm verilerimi sil'));
+    await tester.tap(find.text('Bu cihazdaki verileri sil'));
     await tester.pumpAndSettle();
     expect(find.byType(LiquidGlassAlertDialog), findsOneWidget);
 
@@ -65,7 +65,7 @@ void main() {
     tester,
   ) async {
     await pumpSettings(tester);
-    await tester.tap(find.text('Tüm verilerimi sil'));
+    await tester.tap(find.text('Bu cihazdaki verileri sil'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sil'));
     await tester.pumpAndSettle();

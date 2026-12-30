@@ -6,6 +6,7 @@ import 'package:denge/screens/auth/health_consent_screen.dart';
 import 'package:denge/screens/auth/login_screen.dart';
 import 'package:denge/screens/auth/password_screens.dart';
 import 'package:denge/screens/auth/sign_up_screen.dart';
+import 'package:denge/screens/onboarding/onboarding_screen.dart';
 import 'package:denge/screens/settings/settings_screen.dart';
 import 'package:denge/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -99,6 +100,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('offline onboarding opens local profile without account fields', (
+    tester,
+  ) async {
+    await pump(tester, const OnboardingScreen(), withAuth: false);
+    await tapVisible(tester, find.text('Atla'));
+    expect(find.text('Profilini oluştur'), findsOneWidget);
+    expect(find.text('E-posta'), findsNothing);
+    expect(find.text('Şifre'), findsNothing);
+    expect(find.text('Giriş yap'), findsNothing);
+    expect(find.text('Google ile devam et'), findsNothing);
+    await tapVisible(tester, find.text('Hesapsız devam et'));
+    expect(find.byType(HealthConsentScreen), findsOneWidget);
+  });
+
   group('login', () {
     testWidgets('signs in and continues to consent on a fresh device', (
       tester,
@@ -117,7 +132,10 @@ void main() {
     testWidgets('goes to the main shell when the device has a profile', (
       tester,
     ) async {
-      SharedPreferences.setMockInitialValues({'setup_complete': true});
+      SharedPreferences.setMockInitialValues({
+        'setup_complete': true,
+        'user_email': 'can@ornek.com',
+      });
       auth.addUser('can@ornek.com', 'sifre123');
       await pump(tester, const LoginScreen());
       await tester.enterText(field('E-posta'), 'can@ornek.com');
@@ -323,12 +341,31 @@ void main() {
       await tester.tap(find.text('Çıkış yap').last);
       await tester.pumpAndSettle();
       expect(state.isSignedIn, isFalse);
-      expect(find.text('Giriş yap veya hesap oluştur'), findsOneWidget);
+      expect(find.text('→ karşılama'), findsOneWidget);
+    });
+
+    testWidgets('signed-in settings can change the password', (tester) async {
+      auth.addUser('can@ornek.com', 'sifre123');
+      await pump(tester, const SettingsScreen());
+      await tester.runAsync(
+        () => state.signIn(email: 'can@ornek.com', password: 'sifre123'),
+      );
+      await tester.pumpAndSettle();
+
+      await tapVisible(tester, find.text('Şifreyi değiştir'));
+      expect(find.byType(NewPasswordScreen), findsOneWidget);
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'yenisifre1');
+      await tester.enterText(fields.at(1), 'yenisifre1');
+      await tapVisible(tester, find.text('Şifreyi kaydet'));
+      expect(auth.updatedPassword, 'yenisifre1');
+      expect(find.byType(SettingsScreen), findsOneWidget);
     });
 
     testWidgets('local-only builds show no account button', (tester) async {
       await pump(tester, const SettingsScreen(), withAuth: false);
       expect(find.text('Çıkış yap'), findsNothing);
+      expect(find.text('Şifreyi değiştir'), findsNothing);
       expect(find.text('Giriş yap veya hesap oluştur'), findsNothing);
     });
   });

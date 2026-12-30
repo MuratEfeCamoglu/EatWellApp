@@ -4,15 +4,10 @@ import 'package:provider/provider.dart';
 import '../../data/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
-import '../../widgets/glass_notice.dart';
 import '../../widgets/liquid_glass_surface.dart';
 import '../../widgets/section_card.dart';
 
-/// Denge's "Dil ve erişilebilirlik" (Language & accessibility) screen,
-/// reached from Settings. Unlike the row it replaces, everything here is
-/// real: text size and reduce-motion apply app-wide immediately, and the
-/// language picker is honest about what's actually supported today rather
-/// than silently doing nothing when tapped.
+/// App-wide text sizing and motion preferences.
 class LanguageAccessibilityScreen extends StatelessWidget {
   const LanguageAccessibilityScreen({super.key});
 
@@ -34,7 +29,7 @@ class LanguageAccessibilityScreen extends StatelessWidget {
                     const AppBackButton(),
                     Expanded(
                       child: Text(
-                        'Dil ve erişilebilirlik',
+                        'Erişilebilirlik',
                         textAlign: TextAlign.center,
                         style: textTheme.titleSmall?.copyWith(fontSize: 16),
                       ),
@@ -48,41 +43,6 @@ class LanguageAccessibilityScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _SectionHeader('DİL'),
-                    const SizedBox(height: 8),
-                    SectionCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _LanguageOption(
-                            label: 'Türkçe',
-                            selected: state.locale.languageCode == 'tr',
-                            onTap: () => context.read<AppState>().setLocale(
-                              const Locale('tr'),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          _LanguageOption(
-                            label: 'English',
-                            subtitle: 'Çok yakında',
-                            selected: false,
-                            enabled: false,
-                            onTap: () {
-                              ScaffoldMessenger.of(context)
-                                ..hideCurrentSnackBar()
-                                ..showSnackBar(
-                                  glassNotice(
-                                    content: Text(
-                                      'İngilizce desteği yakında ekleniyor',
-                                    ),
-                                  ),
-                                );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
                     _SectionHeader('METİN BOYUTU'),
                     const SizedBox(height: 8),
                     SectionCard(
@@ -157,83 +117,6 @@ class _SectionHeader extends StatelessWidget {
           fontSize: 14,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.2,
-        ),
-      ),
-    );
-  }
-}
-
-class _LanguageOption extends StatelessWidget {
-  const _LanguageOption({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.subtitle,
-    this.enabled = true,
-  });
-
-  final String label;
-  final String? subtitle;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final colors = context.dengeColors;
-    final textTheme = Theme.of(context).textTheme;
-    return LiquidGlassSurface(
-      borderRadius: 14,
-      tint: selected ? Theme.of(context).colorScheme.primary : null,
-      droplet: selected,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selected ? scheme.primary : colors.divider,
-              width: 1.5,
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: enabled ? null : textTheme.bodyMedium?.color,
-                      ),
-                    ),
-                    if (subtitle != null)
-                      Text(subtitle!, style: textTheme.bodySmall),
-                  ],
-                ),
-              ),
-              if (selected)
-                Icon(
-                  Icons.check_circle_rounded,
-                  color: scheme.primary,
-                  size: 22,
-                )
-              else if (!enabled)
-                Icon(
-                  Icons.lock_clock_rounded,
-                  color: textTheme.bodyMedium?.color,
-                  size: 20,
-                ),
-            ],
-          ),
         ),
       ),
     );

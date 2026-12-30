@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'account_preferences.dart';
 import 'auth.dart';
 import 'barcode_history.dart';
 import 'custom_food.dart';
@@ -98,12 +99,23 @@ class SetupDraft {
 /// Shared, persisted app state. The profile starts empty and is filled by
 /// setup. Food diary changes are reflected across Home and Diary.
 class AppState extends ChangeNotifier {
-  AppState._();
+  AppState._() : _closeDatabases = true;
+
   static final AppState instance = AppState._();
 
   /// A fresh, non-singleton instance so tests don't share state.
   @visibleForTesting
-  AppState.forTesting();
+  AppState.forTesting({
+    AppDatabase Function(String)? openDatabase,
+    bool closeDatabasesOnDispose = true,
+  }) : _openDatabase = openDatabase,
+       _closeDatabases = closeDatabasesOnDispose;
+
+  final bool _closeDatabases;
+
+  AppDatabase Function(String)? _openDatabase;
+  final _databases = <String, AppDatabase>{};
+  AppDatabase? _legacyDatabase;
 
   static const _kThemeMode = 'theme_mode';
   static const _kTextScale = 'text_scale';
@@ -134,9 +146,9 @@ class AppState extends ChangeNotifier {
   static const _kGoalType = 'user_goal_type';
   static const _kNotifications = 'notification_settings';
   static const _kProfileUpdatedAt = 'profile_updated_at';
-  static const _kCloudConsentVersion = 'cloud_consent_version';
-  static const _kCloudConsentAt = 'cloud_consent_at';
-  static const _kLastSyncedAt = 'last_synced_at';
+  static const _kCloudConsentVersion = 'cloud_consent_version_v2';
+  static const _kCloudConsentAt = 'cloud_consent_at_v2';
+  static const _kLastSyncedAt = 'last_synced_at_v2';
 
   /// Version of the cloud-storage consent text (CLAUDE.md §13.5). Separate
   /// from the health-data consent: the app works fully without the cloud,
@@ -193,7 +205,8 @@ class AppState extends ChangeNotifier {
   /// When the user agreed to store their data in the cloud (null = not).
   DateTime? cloudConsentAt;
   String? _cloudConsentVersion;
-  bool get hasCloudConsent => _cloudConsentVersion == kCloudConsentVersion;
+  bool get hasCloudConsent =>
+      _activeAccount != null && _cloudConsentVersion == kCloudConsentVersion;
 
   /// Last local profile change (UTC ms); decides which side wins a sync.
   int _profileUpdatedAt = 0;
@@ -201,7 +214,12 @@ class AppState extends ChangeNotifier {
   bool _profileSyncAgain = false;
 
   // ---- push sync (B4)
-  bool get _syncEnabled => syncBackend != null && isSignedIn && hasCloudConsent;
+  bool get _syncEnabled =>
+      !_changingAccount &&
+      syncBackend != null &&
+      isSignedIn &&
+      account?.id == _auth.currentUser?.id &&
+      hasCloudConsent;
   SyncStatus _syncStatus = SyncStatus.pending;
   SyncStatus get syncStatus => _syncEnabled ? _syncStatus : SyncStatus.off;
 
@@ -228,18 +246,107 @@ class AppState extends ChangeNotifier {
   StreamSubscription<AuthEvent>? _authSub;
   bool _pendingPasswordRecovery = false;
 
+  AuthUser? _activeAccount;
+  Future<void>? _accountWork;
+  bool _changingAccount = false;
+  int externalSessionRevision = 0;
+
   set auth(AuthService service) {
     _authSub?.cancel();
     _auth = service;
     _authSub = service.events.listen((event) {
-      if (event == AuthEvent.passwordRecovery) _pendingPasswordRecovery = true;
-      notifyListeners();
+      if (event == AuthEvent.passwordRecovery) {
+        _pendingPasswordRecovery = true;
+      }
+      if (_prefs == null || _changingAccount) return;
+      if (_activeAccount?.id == _auth.currentUser?.id) {
+        _activeAccount = _auth.currentUser;
+        notifyListeners();
+        return;
+      }
+      unawaited(
+        _serializeAccountWork(() async {
+          if (_activeAccount?.id == _auth.currentUser?.id) return;
+          await _changeAccount(() async {});
+          externalSessionRevision++;
+          notifyListeners();
+          unawaited(syncNow());
+        }).catchError((Object error, StackTrace stack) {
+          developer.log(
+            'Switching local account failed',
+            error: error,
+            stackTrace: stack,
+          );
+        }),
+      );
     });
   }
 
   bool get accountsAvailable => _auth.isAvailable;
-  AuthUser? get account => _auth.currentUser;
+  AuthUser? get account => _activeAccount;
   bool get isSignedIn => account != null;
+
+  Future<T> _serializeAccountWork<T>(Future<T> Function() work) {
+    final previous = _accountWork;
+    final done = Completer<void>();
+    _accountWork = done.future;
+    return () async {
+      try {
+        if (previous != null) await previous;
+        return await work();
+      } finally {
+        if (identical(_accountWork, done.future)) _accountWork = null;
+        done.complete();
+      }
+    }();
+  }
+
+  // A write that was queued by a screen belonging to a closed session
+  // must never be applied to the newly opened profile.
+  Future<T> _withCurrentAccount<T>(Future<T> Function() write) {
+    final owner = account?.id;
+    final preferences = _prefs;
+    return _serializeAccountWork(() {
+      if (owner != account?.id ||
+          owner != _auth.currentUser?.id ||
+          (preferences != null && preferences != _prefs)) {
+        throw StateError('Oturum değişti. İşlemi yeniden dene.');
+      }
+      return write();
+    });
+  }
+
+  Future<T> _changeAccount<T>(Future<T> Function() authenticate) async {
+    _changingAccount = true;
+    _syncTimer?.cancel();
+    try {
+      await _syncRun;
+      await _profileSync;
+      try {
+        return await authenticate();
+      } finally {
+        await _loadCurrentSession();
+      }
+    } finally {
+      _changingAccount = false;
+      if (_syncStatus == SyncStatus.syncing) _syncStatus = SyncStatus.pending;
+      _scheduleSync();
+    }
+  }
+
+  Future<void> _loadCurrentSession({SharedPreferences? preferences}) async {
+    do {
+      final next = _auth.currentUser;
+      if (preferences != null ||
+          _prefs == null ||
+          _activeAccount?.id != next?.id) {
+        await _loadAccountStorage(next, preferences: preferences);
+      } else {
+        _activeAccount = next;
+      }
+      preferences = null;
+    } while (_activeAccount?.id != _auth.currentUser?.id);
+  }
 
   /// True once after a password-reset link opened the app; the app root
   /// then shows the "new password" screen.
@@ -255,39 +362,52 @@ class AppState extends ChangeNotifier {
     required String name,
     required String email,
     required String password,
-  }) async {
-    final result = await _auth.signUp(
-      email: email.trim(),
-      password: password,
-      name: name.trim(),
+  }) => _serializeAccountWork(() async {
+    final result = await _changeAccount(
+      () => _auth.signUp(
+        email: email.trim(),
+        password: password,
+        name: name.trim(),
+      ),
     );
     draft
       ..name = name.trim()
       ..email = email.trim();
     notifyListeners();
     return result;
+  });
+
+  /// Throws [AuthFailure]. A new local profile starts with the account details.
+  Future<void> signIn({required String email, required String password}) async {
+    await _serializeAccountWork(() async {
+      await _changeAccount(
+        () => _auth.signIn(email: email.trim(), password: password),
+      );
+      _prefillDraft();
+      notifyListeners();
+    });
+    await syncNow();
   }
 
-  /// Throws [AuthFailure]. When this device has no profile yet, the
-  /// account's name and e-mail pre-fill the setup wizard.
-  Future<void> signIn({required String email, required String password}) async {
-    await _auth.signIn(email: email.trim(), password: password);
+  void _prefillDraft() {
     final user = account;
     if (!setupComplete && user != null) {
       draft
         ..name = user.name
         ..email = user.email;
     }
-    notifyListeners();
-    await syncNow();
   }
 
   // ---------------------------------------------------------------------------
   // Cloud consent and profile sync (CLAUDE.md §13, Aşama B3)
   // ---------------------------------------------------------------------------
 
+  bool get _syncConsentAvailable =>
+      !_changingAccount && isSignedIn && account?.id == _auth.currentUser?.id;
+
   /// Records the cloud-storage consent and syncs right away.
-  Future<void> giveCloudConsent() async {
+  Future<void> giveCloudConsent() => _withCurrentAccount(() async {
+    if (!_syncConsentAvailable) return;
     final now = clock();
     _cloudConsentVersion = kCloudConsentVersion;
     cloudConsentAt = now;
@@ -298,11 +418,11 @@ class AppState extends ChangeNotifier {
       prefs.setString(_kCloudConsentAt, now.toIso8601String()),
     ]);
     await syncNow();
-  }
+  });
 
   /// Stops syncing. Data already in the cloud stays until the user deletes
   /// it (account deletion, Aşama B6).
-  Future<void> revokeCloudConsent() async {
+  Future<void> revokeCloudConsent() => _withCurrentAccount(() async {
     _cloudConsentVersion = null;
     cloudConsentAt = null;
     notifyListeners();
@@ -311,7 +431,7 @@ class AppState extends ChangeNotifier {
       prefs.remove(_kCloudConsentVersion),
       prefs.remove(_kCloudConsentAt),
     ]);
-  }
+  });
 
   /// Marks the profile as changed now and pushes it in the background.
   Future<void> _touchProfile() async {
@@ -432,7 +552,8 @@ class AppState extends ChangeNotifier {
   /// one run (and trigger one more pass if something changed meanwhile).
   Future<void> syncProfile() {
     final backend = syncBackend;
-    if (backend == null || !isSignedIn || !hasCloudConsent) {
+    final owner = account?.id;
+    if (backend == null || !_syncEnabled) {
       return Future.value();
     }
     final running = _profileSync;
@@ -445,7 +566,7 @@ class AppState extends ChangeNotifier {
         do {
           _profileSyncAgain = false;
           final remote = await backend.fetchProfile();
-          if (!hasCloudConsent || !isSignedIn) break;
+          if (!_syncEnabled || account?.id != owner) break;
           final local = localProfileSnapshot;
           switch (decideProfileSync(local: local, remote: remote)) {
             case ProfileSyncAction.push:
@@ -455,7 +576,7 @@ class AppState extends ChangeNotifier {
             case ProfileSyncAction.none:
               break;
           }
-        } while (_profileSyncAgain);
+        } while (_profileSyncAgain && _syncEnabled && account?.id == owner);
       } catch (e, st) {
         developer.log('Profile sync failed', error: e, stackTrace: st);
       } finally {
@@ -464,17 +585,20 @@ class AppState extends ChangeNotifier {
     }();
   }
 
-  /// Ends the session. Local data stays on the device for now; clearing it
-  /// on sign-out arrives with sync (CLAUDE.md §13.6, Aşama B6).
-  Future<void> signOut() async {
-    _syncTimer?.cancel();
-    await _syncRun;
-    await _auth.signOut();
+  /// Closes the session and opens the separate offline profile.
+  Future<void> signOut() => _serializeAccountWork(() async {
+    await _changeAccount(() async {
+      await _auth.signOut();
+      if (_auth.currentUser != null) {
+        throw const AuthFailure(AuthFailureCode.unknown);
+      }
+    });
     notifyListeners();
-  }
+  });
 
   /// Called when the app comes back to the foreground.
   Future<void> onResumed() async {
+    if (_changingAccount) return;
     await rollOverDayIfNeeded();
     await syncNow();
   }
@@ -504,7 +628,9 @@ class AppState extends ChangeNotifier {
   /// (30 s, 1 min, 2 min … up to 15 min). Concurrent calls share one run.
   Future<void> syncNow() {
     final backend = syncBackend;
-    if (backend == null || !_syncEnabled) {
+    final owner = account?.id;
+    bool canSync() => _syncEnabled && account?.id == owner;
+    if (backend == null || !canSync()) {
       notifyListeners();
       return Future.value();
     }
@@ -522,19 +648,25 @@ class AppState extends ChangeNotifier {
           _syncAgain = false;
           await syncProfile();
           final db = _db;
-          if (db != null && _syncEnabled) {
-            final result = await SyncEngine(db, backend).push();
+          if (db != null && canSync()) {
+            final result = await SyncEngine(
+              db,
+              backend,
+              canSync: canSync,
+            ).push();
             if (result.failed > 0) {
               developer.log('${result.failed} rows rejected by the server');
             }
           }
-        } while (_syncAgain && _syncEnabled);
+        } while (_syncAgain && canSync());
+        if (!canSync()) return;
         _syncFailures = 0;
         _syncStatus = SyncStatus.upToDate;
         lastSyncedAt = clock();
         final prefs = await _prefsOrLoad();
         await prefs.setString(_kLastSyncedAt, lastSyncedAt!.toIso8601String());
       } catch (e, st) {
+        if (!canSync()) return;
         developer.log('Sync failed', error: e, stackTrace: st);
         _syncFailures++;
         _syncStatus = SyncStatus.error;
@@ -634,15 +766,15 @@ class AppState extends ChangeNotifier {
   double get waterGoalProgress => waterIntakeMl / waterGoalMl;
 
   /// The goal is a device preference. Water log rows hold consumption only.
-  Future<void> setWaterGoalMl(int value) async {
+  Future<void> setWaterGoalMl(int value) => _withCurrentAccount(() async {
     RangeError.checkValueInInterval(value, waterGlassMl, maxWaterGoalMl);
-    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    final prefs = _prefs ?? await _prefsOrLoad();
     if (!await prefs.setInt(_kWaterGoalMl, value)) {
       throw StateError('Could not save the water goal.');
     }
     _waterGoalMl = value;
     notifyListeners();
-  }
+  });
 
   /// Every weight measurement, oldest first (from the database when there
   /// is one). Charts reduce it to the last measurement of each day.
@@ -671,16 +803,16 @@ class AppState extends ChangeNotifier {
 
   /// Sets today's glasses within the storage limits. Shown immediately; if the
   /// write fails the previous value comes back and the error is rethrown.
-  Future<void> setWaterGlasses(int value) async {
-    await rollOverDayIfNeeded();
+  Future<void> setWaterGlasses(int value) => _withCurrentAccount(() async {
+    await _rollOverDayIfNeeded();
     await _saveWaterGlasses(value);
-  }
+  });
 
   /// Apply the change to the new day's count if midnight passed since render.
-  Future<void> adjustWaterGlasses(int change) async {
-    await rollOverDayIfNeeded();
+  Future<void> adjustWaterGlasses(int change) => _withCurrentAccount(() async {
+    await _rollOverDayIfNeeded();
     await _saveWaterGlasses(_waterGlasses + change);
-  }
+  });
 
   Future<void> _saveWaterGlasses(int value) async {
     final previous = _waterGlasses;
@@ -715,7 +847,7 @@ class AppState extends ChangeNotifier {
 
   /// Records a new weight and keeps the profile's `user_weight` equal to
   /// the latest measurement. Throws if the database write fails.
-  Future<void> logWeight(double kg) async {
+  Future<void> logWeight(double kg) => _withCurrentAccount(() async {
     final now = clock();
     final repo = _weights;
     if (repo == null) {
@@ -728,7 +860,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     await _prefs?.setDouble(_kWeight, kg);
     await _touchProfile();
-  }
+  });
 
   Future<void> _reloadWeights(WeightRepository repo) async {
     final history = await repo.history();
@@ -741,7 +873,7 @@ class AppState extends ChangeNotifier {
   /// `weight_entries`, dated today, so its chart doesn't start empty.
   Future<void> _migrateLegacyWeight(
     WeightRepository repo,
-    SharedPreferences prefs,
+    AccountPreferences prefs,
   ) async {
     if (prefs.getBool(_kWeightMigrated) ?? false) return;
     if (await repo.latest() == null && user.weightKg > 0) {
@@ -750,7 +882,7 @@ class AppState extends ChangeNotifier {
     await prefs.setBool(_kWeightMigrated, true);
   }
 
-  SharedPreferences? _prefs;
+  AccountPreferences? _prefs;
 
   /// The on-device database, or null when running without one (widget
   /// tests that never call `load(db: ...)`); every DB-backed feature then
@@ -768,12 +900,78 @@ class AppState extends ChangeNotifier {
   /// a fixed clock. Only this outermost layer ever calls [DateTime.now].
   DateTime Function() clock = DateTime.now;
 
-  Future<void> load({AppDatabase? db}) async {
-    final prefs = await SharedPreferences.getInstance();
-    _prefs = prefs;
-    if (db != null) await _attachDatabase(db);
-    await _loadToday();
+  Future<void> load({
+    AppDatabase? db,
+    AppDatabase Function(String)? openDatabase,
+  }) => _serializeAccountWork(() async {
+    if (db != null) _legacyDatabase = db;
+    if (openDatabase != null) _openDatabase = openDatabase;
+    final preferences = await SharedPreferences.getInstance();
+    await _loadCurrentSession(preferences: preferences);
+    notifyListeners();
+    unawaited(syncNow());
+  });
 
+  Future<void> _loadAccountStorage(
+    AuthUser? user, {
+    SharedPreferences? preferences,
+  }) async {
+    final store =
+        preferences ?? _prefs?.store ?? await SharedPreferences.getInstance();
+    final scope = await AccountPreferences.resolve(
+      store,
+      id: user?.id,
+      email: user?.email,
+      accountsAvailable: accountsAvailable,
+    );
+    if (_prefs?.scope != scope || _activeAccount?.id != user?.id) {
+      await _todaySub?.cancel();
+      await _tablesSub?.cancel();
+      _todaySub = null;
+      _tablesSub = null;
+      _midnightTimer?.cancel();
+      _syncTimer?.cancel();
+      _syncFailures = 0;
+      _syncAgain = false;
+      _syncStatus = SyncStatus.pending;
+      draft = SetupDraft();
+      customFoods = const [];
+      _memoryEntries.clear();
+      _memoryDeleted.clear();
+      _loggedDates = const {};
+      _waterGlasses = 0;
+      _setTodayEntries(const []);
+    }
+    _activeAccount = user;
+    final prefs = _prefs = AccountPreferences(store, scope, user?.id);
+    final open = _openDatabase;
+    final db = scope == AccountPreferences.legacy && _legacyDatabase != null
+        ? _legacyDatabase
+        : open == null
+        ? null
+        : _databases.putIfAbsent(scope, () => open(scope));
+    if (db != null) {
+      await _attachDatabase(db);
+    } else {
+      _db = null;
+      _foodLog = null;
+      _water = null;
+      _weights = null;
+      _customFoodRepo = null;
+      storageError = null;
+    }
+    await _readAccountData(prefs);
+    _prefillDraft();
+    // Remove the previous owner's reminders even if this profile has none.
+    try {
+      await reminders.apply(notificationSettings);
+    } catch (e, st) {
+      developer.log('Scheduling reminders failed', error: e, stackTrace: st);
+    }
+  }
+
+  Future<void> _readAccountData(AccountPreferences prefs) async {
+    await _loadToday();
     final themeName = prefs.getString(_kThemeMode);
     themeMode = switch (themeName) {
       'dark' => ThemeMode.dark,
@@ -825,6 +1023,7 @@ class AppState extends ChangeNotifier {
     memberSince = memberSinceStr == null
         ? null
         : DateTime.tryParse(memberSinceStr);
+    user = UserProfile.empty;
     if (setupComplete) {
       user = UserProfile(
         name: prefs.getString(_kName) ?? '',
@@ -843,17 +1042,6 @@ class AppState extends ChangeNotifier {
     }
     await _loadWeights(prefs);
     await _loadCustomFoods();
-    notifyListeners();
-    unawaited(syncNow());
-    if (notificationSettings.anyEnabled) {
-      // Re-schedule on every launch (time zone or OS state may have
-      // changed); never prompts — permission was asked when turned on.
-      try {
-        await reminders.apply(notificationSettings);
-      } catch (e, st) {
-        developer.log('Scheduling reminders failed', error: e, stackTrace: st);
-      }
-    }
   }
 
   static String _initialsOf(String displayName) {
@@ -866,8 +1054,12 @@ class AppState extends ChangeNotifier {
     return initials.isEmpty ? '?' : initials;
   }
 
-  Future<SharedPreferences> _prefsOrLoad() async =>
-      _prefs ??= await SharedPreferences.getInstance();
+  Future<AccountPreferences> _prefsOrLoad() async =>
+      _prefs ??= AccountPreferences(
+        await SharedPreferences.getInstance(),
+        AccountPreferences.legacy,
+        null,
+      );
 
   /// Saves the "Kişisel bilgiler" screen. Calorie and macro goals are left
   /// alone; the goals screen offers to recalculate them.
@@ -878,7 +1070,7 @@ class AppState extends ChangeNotifier {
     required int? age,
     required double heightCm,
     required ActivityLevel? activityLevel,
-  }) async {
+  }) => _withCurrentAccount(() async {
     final displayName = name.trim().isEmpty ? 'Kullanıcı' : name.trim();
     user = user.copyWith(
       name: displayName,
@@ -903,7 +1095,7 @@ class AppState extends ChangeNotifier {
         prefs.setString(_kActivity, activityLevel.name),
     ]);
     await _touchProfile();
-  }
+  });
 
   /// The goals the setup formula gives for the stored profile, or null
   /// while gender, age or activity level is unknown.
@@ -934,7 +1126,7 @@ class AppState extends ChangeNotifier {
     required int proteinG,
     required int carbsG,
     required int fatG,
-  }) async {
+  }) => _withCurrentAccount(() async {
     weightGoal = goal;
     this.weeklyPaceKg = weeklyPaceKg;
     user = user.copyWith(
@@ -957,28 +1149,30 @@ class AppState extends ChangeNotifier {
       prefs.setInt(_kFatGoal, fatG),
     ]);
     await _touchProfile();
-  }
+  });
 
   /// Saves reminder choices and (re)schedules them. Turning anything on
   /// asks for the notification permission; returns false when it was
   /// denied (the choice is still saved so it works once allowed in system
   /// settings). Throws if scheduling itself fails.
-  Future<bool> updateNotificationSettings(NotificationSettings settings) async {
-    final granted = settings.anyEnabled
-        ? await reminders.requestPermission()
-        : true;
-    notificationSettings = settings;
-    notifyListeners();
-    final prefs = await _prefsOrLoad();
-    await prefs.setString(_kNotifications, settings.toJson());
-    await reminders.apply(settings);
-    return granted;
-  }
+  Future<bool> updateNotificationSettings(NotificationSettings settings) =>
+      _withCurrentAccount(() async {
+        final granted = settings.anyEnabled
+            ? await reminders.requestPermission()
+            : true;
+        notificationSettings = settings;
+        notifyListeners();
+        final prefs = await _prefsOrLoad();
+        await prefs.setString(_kNotifications, settings.toJson());
+        await reminders.apply(settings);
+        return granted;
+      });
 
-  /// "Tüm verilerimi sil": physically empties every database table, clears
-  /// all preferences and resets this state to a first launch. The database
-  /// itself stays open so the app keeps working afterwards.
-  Future<void> deleteAllData() async {
+  /// Clears the current local profile and resets the device display settings.
+  /// The database stays open so the app can continue from the welcome screen.
+  Future<void> deleteAllData() => _withCurrentAccount(_deleteCurrentData);
+
+  Future<void> _deleteCurrentData() async {
     // Let a sync that is already running finish first; otherwise it could
     // write a just-pulled cloud profile back after the wipe (CLAUDE.md §13.7).
     _syncTimer?.cancel();
@@ -986,8 +1180,42 @@ class AppState extends ChangeNotifier {
     await _profileSync;
     final db = _db;
     if (db != null) await db.wipeAllData();
-    final prefs = _prefs ?? await SharedPreferences.getInstance();
-    await prefs.clear();
+    final prefs = _prefs ?? await _prefsOrLoad();
+    await prefs.clear([
+      _kThemeMode,
+      _kTextScale,
+      _kReduceMotion,
+      _kLocale,
+      _kSetupComplete,
+      _kName,
+      _kEmail,
+      _kInitials,
+      _kCalorieGoal,
+      _kProteinGoal,
+      _kCarbsGoal,
+      _kFatGoal,
+      _kWaterGoalMl,
+      _kHeight,
+      _kWeight,
+      _kGoalWeight,
+      _kWeeklyPace,
+      _kMemberSince,
+      _kFavoriteRecipes,
+      _kAllergies,
+      _kAllergyNote,
+      _kConsentVersion,
+      _kConsentAt,
+      _kGender,
+      _kAge,
+      _kActivity,
+      _kGoalType,
+      _kNotifications,
+      _kProfileUpdatedAt,
+      _kCloudConsentVersion,
+      _kCloudConsentAt,
+      _kLastSyncedAt,
+      _kWeightMigrated,
+    ]);
 
     // [load] only fills what the (now empty) preferences contain, so first
     // drop everything it wouldn't overwrite.
@@ -1016,7 +1244,8 @@ class AppState extends ChangeNotifier {
     } catch (e, st) {
       developer.log('Cancelling reminders failed', error: e, stackTrace: st);
     }
-    await load(db: db);
+    await _readAccountData(prefs);
+    notifyListeners();
   }
 
   String get _favoriteFoodKey => 'favorite_foods_v1_${account?.id ?? 'local'}';
@@ -1073,25 +1302,26 @@ class AppState extends ChangeNotifier {
   bool isFavoriteFood(RecentProduct product) =>
       favoriteFoods.any((p) => p.identity == product.identity);
 
-  Future<void> toggleFavoriteFood(RecentProduct product) async {
-    final key = _favoriteFoodKey;
-    final prefs = await _prefsOrLoad();
-    if (key != _favoriteFoodKey) return;
-    final items = _favoriteProducts(includeRetired: true);
-    final index = items.indexWhere((p) => p.identity == product.identity);
-    if (index < 0) {
-      items.insert(0, product);
-    } else {
-      items.removeAt(index);
-    }
-    if (!await prefs.setStringList(
-      key,
-      items.map((p) => p.encode()).toList(),
-    )) {
-      throw StateError('Favoriler kaydedilemedi.');
-    }
-    notifyListeners();
-  }
+  Future<void> toggleFavoriteFood(RecentProduct product) =>
+      _withCurrentAccount(() async {
+        final key = _favoriteFoodKey;
+        final prefs = await _prefsOrLoad();
+        if (key != _favoriteFoodKey) return;
+        final items = _favoriteProducts(includeRetired: true);
+        final index = items.indexWhere((p) => p.identity == product.identity);
+        if (index < 0) {
+          items.insert(0, product);
+        } else {
+          items.removeAt(index);
+        }
+        if (!await prefs.setStringList(
+          key,
+          items.map((p) => p.encode()).toList(),
+        )) {
+          throw StateError('Favoriler kaydedilemedi.');
+        }
+        notifyListeners();
+      });
 
   String get _historyKey => 'recent_barcodes_v1_${account?.id ?? 'local'}';
   List<RecentProduct> get recentProducts => _recentProducts();
@@ -1152,12 +1382,14 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> removeRecentProduct(String code) async {
-    await _writeHistory(
-      _recentProducts(includeRetired: true)..removeWhere((p) => p.code == code),
-    );
-    notifyListeners();
-  }
+  Future<void> removeRecentProduct(String code) =>
+      _withCurrentAccount(() async {
+        await _writeHistory(
+          _recentProducts(includeRetired: true)
+            ..removeWhere((p) => p.code == code),
+        );
+        notifyListeners();
+      });
 
   /// The user's own foods, sorted by name.
   List<CustomFood> customFoods = const [];
@@ -1181,36 +1413,38 @@ class AppState extends ChangeNotifier {
   }
 
   /// Saves a new own food and returns it with its id. Throws on failure.
-  Future<CustomFood> addCustomFood(CustomFood draft) async {
-    final repo = _customFoodRepo;
-    final CustomFood saved;
-    if (repo == null) {
-      saved = draft.copyWith(id: 'mem-custom-${_memoryCustomIds++}');
-      _setMemoryCustomFoods([...customFoods, saved]);
-    } else {
-      saved = await repo.add(draft, clock());
-      customFoods = List.unmodifiable(await repo.all());
-    }
-    notifyListeners();
-    return saved;
-  }
+  Future<CustomFood> addCustomFood(CustomFood draft) =>
+      _withCurrentAccount(() async {
+        final repo = _customFoodRepo;
+        final CustomFood saved;
+        if (repo == null) {
+          saved = draft.copyWith(id: 'mem-custom-${_memoryCustomIds++}');
+          _setMemoryCustomFoods([...customFoods, saved]);
+        } else {
+          saved = await repo.add(draft, clock());
+          customFoods = List.unmodifiable(await repo.all());
+        }
+        notifyListeners();
+        return saved;
+      });
 
-  Future<void> updateCustomFood(CustomFood food) async {
-    final repo = _customFoodRepo;
-    if (repo == null) {
-      _setMemoryCustomFoods([
-        for (final f in customFoods) f.id == food.id ? food : f,
-      ]);
-    } else {
-      await repo.update(food, clock());
-      customFoods = List.unmodifiable(await repo.all());
-    }
-    notifyListeners();
-  }
+  Future<void> updateCustomFood(CustomFood food) =>
+      _withCurrentAccount(() async {
+        final repo = _customFoodRepo;
+        if (repo == null) {
+          _setMemoryCustomFoods([
+            for (final f in customFoods) f.id == food.id ? food : f,
+          ]);
+        } else {
+          await repo.update(food, clock());
+          customFoods = List.unmodifiable(await repo.all());
+        }
+        notifyListeners();
+      });
 
   /// Soft-deletes an own food; diary entries already logged keep their
   /// copied values.
-  Future<void> deleteCustomFood(String id) async {
+  Future<void> deleteCustomFood(String id) => _withCurrentAccount(() async {
     final repo = _customFoodRepo;
     if (repo == null) {
       _setMemoryCustomFoods([
@@ -1222,7 +1456,7 @@ class AppState extends ChangeNotifier {
       customFoods = List.unmodifiable(await repo.all());
     }
     notifyListeners();
-  }
+  });
 
   /// The own food saved for a scanned [barcode], checked before the online
   /// product lookup.
@@ -1233,7 +1467,7 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  Future<void> _loadWeights(SharedPreferences prefs) async {
+  Future<void> _loadWeights(AccountPreferences prefs) async {
     weightHistory.clear();
     final repo = _weights;
     if (repo == null) {
@@ -1320,7 +1554,7 @@ class AppState extends ChangeNotifier {
           .watchDate(key)
           .listen(
             (entries) {
-              if (key != _todayKey) return;
+              if (key != _todayKey || repo != _foodLog) return;
               _setTodayEntries(entries);
               notifyListeners();
             },
@@ -1338,7 +1572,12 @@ class AppState extends ChangeNotifier {
 
   /// Moves "today" to the new day if the clock passed midnight while the
   /// app stayed open; called by the midnight timer and before writes.
-  Future<void> rollOverDayIfNeeded() async {
+  Future<void> rollOverDayIfNeeded() => _serializeAccountWork(() async {
+    if (_changingAccount || account?.id != _auth.currentUser?.id) return;
+    await _rollOverDayIfNeeded();
+  });
+
+  Future<void> _rollOverDayIfNeeded() async {
     if (dateKey(clock()) == _todayKey) return;
     await _loadToday();
     notifyListeners();
@@ -1367,6 +1606,11 @@ class AppState extends ChangeNotifier {
     _authSub?.cancel();
     _todaySub?.cancel();
     _midnightTimer?.cancel();
+    if (_closeDatabases) {
+      for (final db in _databases.values) {
+        unawaited(db.close());
+      }
+    }
     super.dispose();
   }
 
@@ -1399,12 +1643,12 @@ class AppState extends ChangeNotifier {
   Future<void> saveHealthConsent({
     required AllergyProfile allergies,
     required DateTime now,
-  }) async {
+  }) => _withCurrentAccount(() async {
     this.allergies = allergies;
     consent = ConsentRecord(version: kConsentVersion, acceptedAt: now);
     notifyListeners();
 
-    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    final prefs = _prefs ?? await _prefsOrLoad();
     _prefs = prefs;
     await Future.wait([
       prefs.setStringList(_kAllergies, allergies.encodeAllergens()),
@@ -1413,7 +1657,7 @@ class AppState extends ChangeNotifier {
       prefs.setString(_kConsentAt, now.toIso8601String()),
     ]);
     await _touchProfile();
-  }
+  });
 
   /// A sensible default target weight for the current draft's goal, used to
   /// pre-fill the (still user-editable) "Hedef kilo" field. Maintaining
@@ -1432,7 +1676,7 @@ class AppState extends ChangeNotifier {
 
   /// Builds the final profile from [draft] using real BMR/TDEE math, stores
   /// it as the active user, and persists it so it survives app restarts.
-  Future<void> completeSetup() async {
+  Future<void> completeSetup() => _withCurrentAccount(() async {
     final weightKg = draft.weightKg;
     final heightCm = draft.heightCm;
     final goalWeightKg =
@@ -1492,7 +1736,7 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
 
-    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    final prefs = _prefs ?? await _prefsOrLoad();
     _prefs = prefs;
     await Future.wait([
       prefs.setBool(_kWeightMigrated, true),
@@ -1515,7 +1759,7 @@ class AppState extends ChangeNotifier {
       prefs.setString(_kGoalType, draft.goal.name),
     ]);
     await _touchProfile();
-  }
+  });
 
   /// Adds [amount] servings (matching [food]'s serving size) of [food] to
   /// today's [type] meal and saves it. Throws if the write fails so the
@@ -1527,8 +1771,8 @@ class AppState extends ChangeNotifier {
     FoodLogSource source = FoodLogSource.catalog,
     String? sourceRef,
     DateTime? day,
-  }) async {
-    await rollOverDayIfNeeded();
+  }) => _withCurrentAccount(() async {
+    await _rollOverDayIfNeeded();
     final now = clock();
     final owner = _historyKey;
     final draft = FoodLogEntry.fromFood(
@@ -1564,7 +1808,7 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
     return saved;
-  }
+  });
 
   /// In-memory fallback (no database): ids for new entries and the
   /// deleted ones kept around so "Geri al" can still restore them.
@@ -1590,26 +1834,32 @@ class AppState extends ChangeNotifier {
     return saved;
   }
 
-  Future<FoodLogEntry> copyEntry(FoodLogEntry entry, MealType target) async {
-    await rollOverDayIfNeeded();
-    final now = clock();
-    final saved = await _insertEntry(
-      entry.copyWith(meal: target, loggedAt: now.toUtc()),
-      now,
-    );
-    notifyListeners();
-    return saved;
-  }
+  Future<FoodLogEntry> copyEntry(FoodLogEntry entry, MealType target) =>
+      _withCurrentAccount(() async {
+        await _rollOverDayIfNeeded();
+        final now = clock();
+        final saved = await _insertEntry(
+          entry.copyWith(meal: target, loggedAt: now.toUtc()),
+          now,
+        );
+        notifyListeners();
+        return saved;
+      });
 
   final Map<String, (int, FoodLogEntry)> _memoryDeleted = {};
 
   Future<void> _refreshToday(FoodLogRepository repo) async {
-    _setTodayEntries(await repo.entriesForDate(_todayKey));
-    _loggedDates = await repo.datesWithEntries();
+    final day = _todayKey;
+    final entries = await repo.entriesForDate(day);
+    final dates = await repo.datesWithEntries();
+    if (repo == _foodLog && day == _todayKey) {
+      _setTodayEntries(entries);
+      _loggedDates = dates;
+    }
   }
 
   /// Soft-deletes a diary entry of any day. Throws if the write fails.
-  Future<void> deleteEntry(String id) async {
+  Future<void> deleteEntry(String id) => _withCurrentAccount(() async {
     final repo = _foodLog;
     if (repo == null) {
       final index = _memoryEntries.indexWhere((e) => e.id == id);
@@ -1621,10 +1871,10 @@ class AppState extends ChangeNotifier {
       await _refreshToday(repo);
     }
     notifyListeners();
-  }
+  });
 
   /// Undoes [deleteEntry].
-  Future<void> restoreEntry(String id) async {
+  Future<void> restoreEntry(String id) => _withCurrentAccount(() async {
     final repo = _foodLog;
     if (repo == null) {
       final removed = _memoryDeleted.remove(id);
@@ -1637,7 +1887,7 @@ class AppState extends ChangeNotifier {
       await _refreshToday(repo);
     }
     notifyListeners();
-  }
+  });
 
   /// Changes an entry's serving count (kcal/macros scale with it) and/or
   /// moves it to another meal. Throws if the write fails.
@@ -1646,7 +1896,7 @@ class AppState extends ChangeNotifier {
     double? amount,
     MealType? meal,
     FoodLogEntry? original,
-  }) async {
+  }) => _withCurrentAccount(() async {
     final existing =
         original ?? todayEntries.where((e) => e.id == id).firstOrNull;
     final basis = existing == null || existing.id != id
@@ -1666,5 +1916,5 @@ class AppState extends ChangeNotifier {
       await _refreshToday(repo);
     }
     notifyListeners();
-  }
+  });
 }

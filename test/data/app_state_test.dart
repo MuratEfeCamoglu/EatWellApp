@@ -733,12 +733,19 @@ void main() {
       );
     });
 
-    test('signing out keeps the local diary (B6 handles cleanup)', () async {
-      final state = await withAuth();
+    test('signing out hides the account diary and signing back in restores it', () async {
+      auth = FakeAuthService();
+      final state = AppState.forTesting(openDatabase: (_) => AppDatabase.forTesting(NativeDatabase.memory()))
+        ..clock = (() => now)
+        ..auth = auth;
+      addTearDown(state.dispose);
+      await state.load();
       auth.addUser('can@ornek.com', 'sifre123');
       await state.signIn(email: 'can@ornek.com', password: 'sifre123');
       await state.addFoodToMeal(MealType.lunch, menemen, 1);
       await state.signOut();
+      expect(state.todayEntries, isEmpty);
+      await state.signIn(email: 'can@ornek.com', password: 'sifre123');
       expect(state.todayEntries, hasLength(1));
     });
   });
@@ -836,7 +843,9 @@ void main() {
       expect(state.allergies.allergens.map((a) => a.name), ['gluten']);
 
       // ...and it survives a restart.
-      final again = await loaded();
+      final again = AppState.forTesting()..auth = auth;
+      addTearDown(again.dispose);
+      await again.load();
       expect(again.setupComplete, isTrue);
       expect(again.user.calorieGoal, 1650);
     });
@@ -892,13 +901,13 @@ void main() {
     Future<AppState> start({bool consent = true}) async {
       auth = FakeAuthService()..addUser('ayse@ornek.com', 'sifre123');
       cloud = FakeSyncBackend();
-      final state = AppState.forTesting()
+      final state = AppState.forTesting(openDatabase: (_) => AppDatabase.forTesting(NativeDatabase.memory()))
         ..clock = (() => now)
         ..auth = auth
         ..syncBackend = cloud
         ..syncDelay = const Duration(milliseconds: 1);
       addTearDown(state.dispose);
-      await state.load(db: memoryDb());
+      await state.load();
       await state.signIn(email: 'ayse@ornek.com', password: 'sifre123');
       if (consent) await state.giveCloudConsent();
       return state;
@@ -924,7 +933,7 @@ void main() {
       expect(cloud.table('weight_entries').values.single['kg'], 70.2);
     });
 
-    test('data logged before signing in is uploaded once consent is given',
+    test('data logged in the account before consent is uploaded once consent is given',
         () async {
       final state = await start(consent: false);
       await state.addFoodToMeal(MealType.dinner, menemen, 2);

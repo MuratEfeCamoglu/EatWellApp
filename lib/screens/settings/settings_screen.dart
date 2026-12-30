@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
+import '../../data/auth.dart';
 import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
@@ -13,8 +14,7 @@ import '../auth/cloud_consent_screen.dart' show syncStatusLabel;
 
 /// Denge's Settings screen (project/Settings.dc.html / Settings-dark.dc.html):
 /// grouped reminder/appearance/account rows (reminders open the shared
-/// [NotificationsScreen]), "Tüm verilerimi
-/// sil" (KVKK: erase everything stored on the device) and a log-out button.
+/// [NotificationsScreen]), "Bu cihazdaki verileri sil" (KVKK: erase everything stored on the device) and a log-out button.
 /// Reached from the Profile tab's gear icon / "Ayarlar" row.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -30,7 +30,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context) => LiquidGlassAlertDialog(
         title: const Text('Çıkış yapılsın mı?'),
         content: const Text(
-          'Hesabından çıkış yapılacak. Bu telefondaki kayıtların silinmez.',
+          'Kayıtların bu telefonda hesabına bağlı kalır. Yeniden giriş yaptığında kayıtlarına ulaşabilirsin.',
         ),
         actions: [
           TextButton(
@@ -45,8 +45,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    final state = context.read<AppState>();
     final messenger = ScaffoldMessenger.of(context);
-    await context.read<AppState>().signOut();
+    try {
+      await state.signOut();
+    } on AuthFailure catch (failure) {
+      if (mounted) {
+        messenger.showSnackBar(
+          glassNotice(error: true, content: Text(failure.message)),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    messenger.clearSnackBars();
+    messenger.removeCurrentSnackBar();
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      state.setupComplete ? AppRoutes.main : AppRoutes.onboarding,
+      (_) => false,
+    );
     messenger.showSnackBar(glassNotice(content: Text('Çıkış yapıldı')));
   }
 
@@ -96,6 +113,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final signedIn = context.select((AppState state) => state.account != null);
 
     return Scaffold(
       body: SafeArea(
@@ -171,46 +189,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             _NavRow(
                               icon: Icons.language_rounded,
-                              title: 'Dil ve erişilebilirlik',
-                              trailingText: 'Türkçe',
+                              title: 'Erişilebilirlik',
                               showTopDivider: true,
                               onTap: () => Navigator.of(
                                 context,
                               ).push(AppRoutes.pushLanguageAccessibility()),
-                            ),
-                            _NavRow(
-                              icon: Icons.straighten_rounded,
-                              title: 'Birimler',
-                              trailingText: 'kg, cm',
-                              showTopDivider: true,
-                              onTap: () {},
                             ),
                           ],
                         ),
                       ),
                     ),
                     SizedBox(height: AppSpacing.sectionGap(context, light: 24)),
-                    _SectionHeader('HESAP'),
+                    _SectionHeader('HESAP VE VERİLER'),
                     const SizedBox(height: 8),
                     SectionCard(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Column(
                         children: [
-                          _NavRow(
-                            icon: Icons.lock_outline_rounded,
-                            title: 'Şifreyi değiştir',
-                            onTap: () {},
-                          ),
-                          _NavRow(
-                            icon: Icons.shield_outlined,
-                            title: 'Gizlilik ve veriler',
-                            showTopDivider: true,
-                            onTap: () {},
-                          ),
+                          if (signedIn)
+                            _NavRow(
+                              icon: Icons.lock_outline_rounded,
+                              title: 'Şifreyi değiştir',
+                              onTap: () => Navigator.of(
+                                context,
+                              ).push(AppRoutes.pushNewPassword()),
+                            ),
                           _NavRow(
                             icon: Icons.delete_forever_rounded,
-                            title: 'Tüm verilerimi sil',
-                            showTopDivider: true,
+                            title: 'Bu cihazdaki verileri sil',
+                            showTopDivider: signedIn,
                             onTap: _confirmDeleteAll,
                           ),
                         ],

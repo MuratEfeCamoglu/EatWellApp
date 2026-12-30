@@ -20,7 +20,7 @@ part 'app_database.g.dart';
 )
 class AppDatabase extends _$AppDatabase {
   /// The real database file, `denge.sqlite` in the documents directory.
-  AppDatabase() : super(driftDatabase(name: 'denge'));
+  AppDatabase({String name = 'denge'}) : super(driftDatabase(name: name));
 
   /// Tests pass `NativeDatabase.memory()` here.
   AppDatabase.forTesting(super.executor);

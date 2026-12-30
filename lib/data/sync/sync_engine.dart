@@ -23,7 +23,15 @@ class PushResult {
 /// Sends local changes to the cloud (CLAUDE.md §13.4, "Gönder"). Pulling
 /// other devices' changes is Aşama B5.
 class SyncEngine {
-  SyncEngine(this._db, this._backend, {this.batchSize = 100});
+  SyncEngine(
+    this._db,
+    this._backend, {
+    this.batchSize = 100,
+    bool Function()? canSync,
+  }) : _canSync = canSync ?? _always;
+
+  static bool _always() => true;
+  final bool Function() _canSync;
 
   final AppDatabase _db;
   final SyncBackend _backend;
@@ -35,11 +43,20 @@ class SyncEngine {
   Future<PushResult> push() async {
     var result = const PushResult();
     result += await _pushTable(
-        _db.foodLogEntries, 'food_log_entries', foodLogToServer);
+      _db.foodLogEntries,
+      'food_log_entries',
+      foodLogToServer,
+    );
     result += await _pushTable(
-        _db.weightEntries, 'weight_entries', weightToServer);
+      _db.weightEntries,
+      'weight_entries',
+      weightToServer,
+    );
     result += await _pushTable(
-        _db.customFoods, 'custom_foods', customFoodToServer);
+      _db.customFoods,
+      'custom_foods',
+      customFoodToServer,
+    );
     result += await _pushWater();
     return result;
   }
@@ -51,12 +68,15 @@ class SyncEngine {
   ) async {
     var pushed = 0;
     final rejected = <String>{};
-    while (true) {
+    while (_canSync()) {
       final rows = [
-        for (final r in await _db.syncDao.dirtyRows(table, limit: batchSize + rejected.length))
+        for (final r in await _db.syncDao.dirtyRows(
+          table,
+          limit: batchSize + rejected.length,
+        ))
           toServer(r),
       ].where((r) => !rejected.contains(r['id'])).take(batchSize).toList();
-      if (rows.isEmpty) break;
+      if (rows.isEmpty || !_canSync()) break;
 
       Map<String, int> stored;
       try {
@@ -65,11 +85,11 @@ class SyncEngine {
         // Find the bad row(s) one by one; the rest still go out.
         stored = {};
         for (final row in rows) {
+          if (!_canSync()) break;
           try {
             stored.addAll(await _backend.upsertRows(serverTable, [row]));
           } on SyncRejected catch (e) {
-            developer.log('Row ${row['id']} rejected by the server',
-                error: e);
+            developer.log('Row ${row['id']} rejected by the server', error: e);
             rejected.add(row['id']! as String);
           }
         }
@@ -78,9 +98,12 @@ class SyncEngine {
       for (final row in rows) {
         final serverUpdatedAt = stored[row['id']];
         if (serverUpdatedAt == null) continue;
-        await _db.syncDao.markSynced(table, row['id']! as String,
-            pushedUpdatedAt: row['updated_at']! as int,
-            serverUpdatedAt: serverUpdatedAt);
+        await _db.syncDao.markSynced(
+          table,
+          row['id']! as String,
+          pushedUpdatedAt: row['updated_at']! as int,
+          serverUpdatedAt: serverUpdatedAt,
+        );
         pushed++;
         progressed = true;
       }
@@ -98,18 +121,22 @@ class SyncEngine {
   Future<PushResult> _pushWater() async {
     var pushed = 0;
     final rejected = <String>{};
-    while (true) {
-      final rows = (await _db.syncDao
-              .dirtyRows(_db.waterLogs, limit: batchSize + rejected.length))
-          .where((r) => !rejected.contains(r.id))
-          .toList();
-      if (rows.isEmpty) break;
+    while (_canSync()) {
+      final rows = (await _db.syncDao.dirtyRows(
+        _db.waterLogs,
+        limit: batchSize + rejected.length,
+      )).where((r) => !rejected.contains(r.id)).toList();
+      if (rows.isEmpty || !_canSync()) break;
       for (final row in rows) {
+        if (!_canSync()) break;
         final sent = waterToServer(row);
         try {
           final server = await _backend.upsertWater(sent);
-          await _db.syncDao.adoptServerWater(row.id,
-              pushedUpdatedAt: row.updatedAt, server: server);
+          await _db.syncDao.adoptServerWater(
+            row.id,
+            pushedUpdatedAt: row.updatedAt,
+            server: server,
+          );
           pushed++;
         } on SyncRejected catch (e) {
           developer.log('Water ${row.id} rejected by the server', error: e);

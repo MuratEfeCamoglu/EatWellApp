@@ -34,7 +34,7 @@ void main() async {
       developer.log('Supabase setup failed', error: e, stackTrace: st);
     }
   }
-  await AppState.instance.load(db: AppDatabase());
+  await AppState.instance.load(openDatabase: (name) => AppDatabase(name: name));
   runApp(const DengeApp());
 }
 
@@ -59,11 +59,32 @@ class _DengeAppState extends State<DengeApp> with WidgetsBindingObserver {
     }
   }
 
-  /// A password-reset link opened the app: ask for the new password.
+  int _sessionRevision = 0;
+
+  /// Reset screens that might still be showing the previous profile.
+  /// A password-reset link may also arrive outside a login screen.
   void _onAppStateChanged() {
-    if (AppState.instance.takePendingPasswordRecovery()) {
-      _navigatorKey.currentState?.push(AppRoutes.pushNewPassword());
+    final state = AppState.instance;
+    final revision = state.externalSessionRevision;
+    final recovery = state.takePendingPasswordRecovery();
+    if (_sessionRevision == revision) {
+      if (recovery) _navigatorKey.currentState?.push(AppRoutes.pushNewPassword());
+      return;
     }
+    _sessionRevision = revision;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || state.externalSessionRevision != revision) return;
+      final nav = _navigatorKey.currentState;
+      final messenger = _messengerKey.currentState;
+      messenger?.clearSnackBars();
+      messenger?.removeCurrentSnackBar();
+      nav?.pushNamedAndRemoveUntil(
+        state.setupComplete ? AppRoutes.main : AppRoutes.onboarding,
+        (_) => false,
+      );
+      if (recovery) nav?.push(AppRoutes.pushNewPassword());
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override
@@ -78,6 +99,9 @@ class _DengeAppState extends State<DengeApp> with WidgetsBindingObserver {
     super.initState();
     AppState.instance.addListener(_onAppStateChanged);
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _onAppStateChanged();
+    });
     final error = AppState.instance.storageError;
     if (error != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
