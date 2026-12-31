@@ -2,7 +2,7 @@
 
 Bu inceleme yiyecek aramasındaki 222 kalemi ve yerel örnek barkod kataloğundaki 5 kaydı kapsar. Tarif ekranındaki ayrı tarif kataloğu kapsam dışındadır.
 
-Bu turda 14 kalem kaynakla eşleştirildi. Önceki 20 kayıtla birlikte 34 kalem kaynak referansı kullanıyor. Kalan 188 kalemin mevcut değerleri korundu. Bunlardan dokuz çorbanın değeri sonradan güncellendi (bkz. Çorba değerleri). İlk incelemedeki beş örnek barkod kayıtlı ürünle doğrulanamadı. Bu kodlar daha sonra yerel ürün kataloğundan çıkarıldı ve üç belgeli ambalaj eklendi.
+Bu turda 14 kalem kaynakla eşleştirildi. Önceki 20 kayıtla birlikte 34 kalem kaynak referansı kullanıyor. Kalan 188 kalemin mevcut değerleri korundu. Bunlardan dokuz çorbanın değeri sonradan güncellendi (bkz. Çorba değerleri). 21 kalemin değeri de porsiyon ağırlığına çevrildi (bkz. Porsiyona çevrilen değerler). İlk incelemedeki beş örnek barkod kayıtlı ürünle doğrulanamadı. Bu kodlar daha sonra yerel ürün kataloğundan çıkarıldı ve üç belgeli ambalaj eklendi.
 
 ## Bu turda güncellenenler
 
@@ -45,6 +45,34 @@ Bakanlık değerleri tencerenin altıda biri içindir. Malzemelerin toplam ağı
 | Sebze Çorbası | 1 kase (250 g) | 45 | 108 | 2,9 / 10 / 6,4 | [Sebze Çorbası](https://www.ktb.gov.tr/EN-99045/vegetable-soup.html) |
 
 Şehriye, mantar (kremalı), brokoli (kremalı) ve beyran için aynı hazırlamayı anlatan gramajlı bir kaynak bulunamadı; değerleri değiştirilmedi.
+
+## Porsiyona çevrilen değerler
+
+21 kalemde 100 gramın değeri bir porsiyonun değeri gibi yazılmıştı. Makroların toplamı porsiyonun kendi ağırlığını aştığı için hata kesindi. Kalori ve makrolar porsiyon gramajına oranlandı. 100 gram değerlerinin kaynağı değişmedi, bu yüzden uygulamada “Tahmini” etiketi durur. `catalog_portion_test.dart` aynı hatanın geri gelmesini engeller.
+
+| Katalog kaydı | Porsiyon | Eski kcal | Yeni kcal |
+| --- | --- | --- | --- |
+| Acuka | 2 yemek kaşığı (40 g) | 280 | 112 |
+| Baklava | 2 dilim (60 g) | 428 | 257 |
+| Beyaz Peynir | 1 dilim (30 g) | 264 | 79 |
+| Dil Peyniri | 1 dilim (30 g) | 280 | 84 |
+| Fındık Kreması | 1 yemek kaşığı (20 g) | 540 | 108 |
+| Fıstık Ezmesi | 1 yemek kaşığı (16 g) | 588 | 94 |
+| Granola | 1 kase (50 g) | 471 | 236 |
+| Kaşar Peyniri | 1 dilim (20 g) | 371 | 74 |
+| Kaymak | 1 yemek kaşığı (20 g) | 560 | 112 |
+| Labne | 1 yemek kaşığı (30 g) | 230 | 69 |
+| Leblebi | 1 avuç (40 g) | 380 | 152 |
+| Lokma | 6 adet (70 g) | 370 | 259 |
+| Lokum | 3 adet (30 g) | 350 | 105 |
+| Müsli | 1 kase (50 g) | 370 | 185 |
+| Otlu Peynir | 1 dilim (30 g) | 290 | 87 |
+| Pastırma | 5 dilim (30 g) | 250 | 75 |
+| Sucuk (Izgara) | 3 dilim (50 g) | 350 | 175 |
+| Şekerpare | 2 adet (60 g) | 400 | 240 |
+| Tahin Pekmez | 2 yemek kaşığı (40 g) | 450 | 180 |
+| Tulum Peyniri | 1 dilim (30 g) | 360 | 108 |
+| Üzüm Pekmezi | 1 yemek kaşığı (20 g) | 293 | 59 |
 
 ## Doğrulaması açık katalog kalemleri
 

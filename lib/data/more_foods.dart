@@ -28,13 +28,13 @@ const moreFoods = <FoodItem>[
   // Kahvaltılık.
   FoodItem(name: 'Mantarlı Omlet', brand: 'Ev yapımı', caloriesPer100g: 145, proteinG: 10, carbsG: 2, fatG: 11, servingLabel: '2 yumurtalı (150 g)', meals: _b, icon: Icons.egg_rounded, category: _kahvalti),
   FoodItem(name: 'Yumurtalı Ekmek', brand: 'Ev yapımı', caloriesPer100g: 260, proteinG: 9, carbsG: 25, fatG: 14, servingLabel: '2 dilim (100 g)', meals: _b, icon: Icons.breakfast_dining_rounded, category: _kahvalti),
-  FoodItem(name: 'Pastırma', brand: 'Kayseri', caloriesPer100g: 250, proteinG: 30, carbsG: 1, fatG: 14, servingLabel: '5 dilim (30 g)', meals: _b, icon: Icons.local_dining_rounded, category: _kahvalti),
+  FoodItem(name: 'Pastırma', brand: 'Kayseri', caloriesPer100g: 250 * 30 / 100, proteinG: 30 * 30 / 100, carbsG: 1 * 30 / 100, fatG: 14 * 30 / 100, servingLabel: '5 dilim (30 g)', meals: _b, icon: Icons.local_dining_rounded, category: _kahvalti),
   FoodItem(name: 'Kavurma', brand: 'Kasap', caloriesPer100g: 320, proteinG: 24, carbsG: 0, fatG: 25, servingLabel: '2 yemek kaşığı (50 g)', meals: _b, icon: Icons.local_dining_rounded, category: _kahvalti),
-  FoodItem(name: 'Otlu Peynir', brand: 'Van', caloriesPer100g: 290, proteinG: 18, carbsG: 2, fatG: 23, servingLabel: '1 dilim (30 g)', meals: _b, icon: Icons.brunch_dining_rounded, category: _kahvalti),
-  FoodItem(name: 'Dil Peyniri', brand: 'Taze', caloriesPer100g: 280, proteinG: 22, carbsG: 2, fatG: 20, servingLabel: '1 dilim (30 g)', meals: _bs, icon: Icons.brunch_dining_rounded, category: _kahvalti),
+  FoodItem(name: 'Otlu Peynir', brand: 'Van', caloriesPer100g: 290 * 30 / 100, proteinG: 18 * 30 / 100, carbsG: 2 * 30 / 100, fatG: 23 * 30 / 100, servingLabel: '1 dilim (30 g)', meals: _b, icon: Icons.brunch_dining_rounded, category: _kahvalti),
+  FoodItem(name: 'Dil Peyniri', brand: 'Taze', caloriesPer100g: 280 * 30 / 100, proteinG: 22 * 30 / 100, carbsG: 2 * 30 / 100, fatG: 20 * 30 / 100, servingLabel: '1 dilim (30 g)', meals: _bs, icon: Icons.brunch_dining_rounded, category: _kahvalti),
   FoodItem(name: 'Tahin', brand: 'Çifte kavrulmuş', nutritionSourceId: 170189, caloriesPer100g: 595 * 15 / 100, proteinG: 17 * 15 / 100, carbsG: 21.19 * 15 / 100, fatG: 53.76 * 15 / 100, servingLabel: '1 yemek kaşığı (15 g)', meals: _b, icon: Icons.emoji_food_beverage_rounded, category: _kahvalti),
-  FoodItem(name: 'Fındık Kreması', brand: 'Kakaolu', caloriesPer100g: 540, proteinG: 6, carbsG: 57, fatG: 31, servingLabel: '1 yemek kaşığı (20 g)', meals: _bs, icon: Icons.emoji_food_beverage_rounded, category: _kahvalti),
-  FoodItem(name: 'Müsli', brand: 'Meyveli', caloriesPer100g: 370, proteinG: 10, carbsG: 66, fatG: 6, servingLabel: '1 kase (50 g)', meals: _bs, icon: Icons.grain_rounded, category: _kahvalti),
+  FoodItem(name: 'Fındık Kreması', brand: 'Kakaolu', caloriesPer100g: 540 * 20 / 100, proteinG: 6 * 20 / 100, carbsG: 57 * 20 / 100, fatG: 31 * 20 / 100, servingLabel: '1 yemek kaşığı (20 g)', meals: _bs, icon: Icons.emoji_food_beverage_rounded, category: _kahvalti),
+  FoodItem(name: 'Müsli', brand: 'Meyveli', caloriesPer100g: 370 * 50 / 100, proteinG: 10 * 50 / 100, carbsG: 66 * 50 / 100, fatG: 6 * 50 / 100, servingLabel: '1 kase (50 g)', meals: _bs, icon: Icons.grain_rounded, category: _kahvalti),
 
   // Çorbalar.
   FoodItem(name: 'Düğün Çorbası', brand: 'Ev yapımı', caloriesPer100g: 112, proteinG: 5.4, carbsG: 4.5, fatG: 7.9, servingLabel: '1 kase (250 g)', meals: _ld, icon: Icons.soup_kitchen_rounded, category: _corba),
@@ -129,6 +129,6 @@ const moreFoods = <FoodItem>[
   FoodItem(name: 'Kuru İncir', brand: 'Aydın', nutritionSourceId: 174665, caloriesPer100g: 249 * 40 / 100, proteinG: 3.3 * 40 / 100, carbsG: 63.87 * 40 / 100, fatG: 0.93 * 40 / 100, servingLabel: '3 adet (40 g)', meals: _bs, icon: Icons.spa_rounded, category: _meyve),
   FoodItem(name: 'Fındık', brand: 'Giresun', nutritionSourceId: 170581, caloriesPer100g: 628 * 30 / 100, proteinG: 14.95 * 30 / 100, carbsG: 16.7 * 30 / 100, fatG: 60.75 * 30 / 100, servingLabel: '1 avuç (30 g)', meals: _bs, icon: Icons.spa_rounded, category: _meyve),
   FoodItem(name: 'Badem', brand: 'Çiğ', nutritionSourceId: 170567, caloriesPer100g: 579 * 30 / 100, proteinG: 21.15 * 30 / 100, carbsG: 21.55 * 30 / 100, fatG: 49.93 * 30 / 100, servingLabel: '1 avuç (30 g)', meals: _bs, icon: Icons.spa_rounded, category: _meyve),
-  FoodItem(name: 'Leblebi', brand: 'Sarı', caloriesPer100g: 380, proteinG: 22, carbsG: 58, fatG: 6, servingLabel: '1 avuç (40 g)', meals: {MealType.snack}, icon: Icons.spa_rounded, category: _meyve),
+  FoodItem(name: 'Leblebi', brand: 'Sarı', caloriesPer100g: 380 * 40 / 100, proteinG: 22 * 40 / 100, carbsG: 58 * 40 / 100, fatG: 6 * 40 / 100, servingLabel: '1 avuç (40 g)', meals: {MealType.snack}, icon: Icons.spa_rounded, category: _meyve),
   FoodItem(name: 'Kabak Çekirdeği', brand: 'Kavrulmuş', nutritionSourceId: 170557, caloriesPer100g: 574 * 30 / 100, proteinG: 29.84 * 30 / 100, carbsG: 14.71 * 30 / 100, fatG: 49.05 * 30 / 100, servingLabel: '1 avuç (30 g)', meals: {MealType.snack}, icon: Icons.spa_rounded, category: _meyve),
 ];
