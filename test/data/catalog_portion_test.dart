@@ -24,7 +24,7 @@ void main() {
     expect(wrong, isEmpty);
   });
 
-  test('small portions use portion values, not per-100 g values', () {
+  test('foods use portion values, not per-100 g values', () {
     int kcal(String name) => MockData.searchResults
         .singleWhere((food) => food.name == name)
         .caloriesPer100g
@@ -35,5 +35,10 @@ void main() {
     expect(kcal('Sucuk (Izgara)'), 175);
     expect(kcal('Baklava'), 257);
     expect(kcal('Fıstık Ezmesi'), 94);
+    expect(kcal('Zeytin (Siyah)'), 35);
+    expect(kcal('Yeşil Zeytin'), 58);
+    expect(kcal('Hellim Peyniri (Izgara)'), 192);
+    // Portions above 100 g were too low for the same reason.
+    expect(kcal('Menemen'), 240);
   });
 }

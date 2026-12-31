@@ -2,7 +2,7 @@
 
 Bu inceleme yiyecek aramasındaki 222 kalemi ve yerel örnek barkod kataloğundaki 5 kaydı kapsar. Tarif ekranındaki ayrı tarif kataloğu kapsam dışındadır.
 
-Bu turda 14 kalem kaynakla eşleştirildi. Önceki 20 kayıtla birlikte 34 kalem kaynak referansı kullanıyor. Kalan 188 kalemin mevcut değerleri korundu. Bunlardan dokuz çorbanın değeri sonradan güncellendi (bkz. Çorba değerleri). 21 kalemin değeri de porsiyon ağırlığına çevrildi (bkz. Porsiyona çevrilen değerler). İlk incelemedeki beş örnek barkod kayıtlı ürünle doğrulanamadı. Bu kodlar daha sonra yerel ürün kataloğundan çıkarıldı ve üç belgeli ambalaj eklendi.
+Bu turda 14 kalem kaynakla eşleştirildi. Önceki 20 kayıtla birlikte 34 kalem kaynak referansı kullanıyor. Kalan 188 kalemin mevcut değerleri korundu. Bunlardan dokuz çorbanın değeri sonradan güncellendi (bkz. Çorba değerleri). 25 kalemin değeri de porsiyon ağırlığına çevrildi (bkz. Porsiyona çevrilen değerler). İlk incelemedeki beş örnek barkod kayıtlı ürünle doğrulanamadı. Bu kodlar daha sonra yerel ürün kataloğundan çıkarıldı ve üç belgeli ambalaj eklendi.
 
 ## Bu turda güncellenenler
 
@@ -73,6 +73,15 @@ Bakanlık değerleri tencerenin altıda biri içindir. Malzemelerin toplam ağı
 | Tahin Pekmez | 2 yemek kaşığı (40 g) | 450 | 180 |
 | Tulum Peyniri | 1 dilim (30 g) | 360 | 108 |
 | Üzüm Pekmezi | 1 yemek kaşığı (20 g) | 293 | 59 |
+
+Aynı hata dört kalemde daha düzeltildi. Bunlarda makro toplamı porsiyon ağırlığını aşmıyordu; eski değerler bu yiyeceklerin bilinen 100 gram değerleriyle örtüştüğü için porsiyona oranlandı. Menemenin yeni değeri, uygulamadaki tarifin porsiyon değeriyle (280 kcal) de uyumlu.
+
+| Katalog kaydı | Porsiyon | Eski kcal | Yeni kcal |
+| --- | --- | --- | --- |
+| Hellim Peyniri (Izgara) | 2 dilim (60 g) | 320 | 192 |
+| Menemen | 1 porsiyon (200 g) | 120 | 240 |
+| Yeşil Zeytin | 10 adet (40 g) | 145 | 58 |
+| Zeytin (Siyah) | 10 adet (30 g) | 115 | 35 |
 
 ## Doğrulaması açık katalog kalemleri
 
