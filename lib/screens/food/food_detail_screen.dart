@@ -237,9 +237,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final screenInset = theme.brightness == Brightness.dark
-        ? AppSpacing.pageInset(context)
-        : 18.0;
+    const screenInset = AppSpacing.pageInset;
     final scheme = theme.colorScheme;
     final colors = context.dengeColors;
     final editing = widget.editing;

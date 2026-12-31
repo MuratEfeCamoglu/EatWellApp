@@ -60,7 +60,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       final position = _dayScroll.position;
       if (!position.hasContentDimensions) return;
 
-      final inset = AppSpacing.pageInset(context);
+      final inset = AppSpacing.pageInset;
       final start = inset + (_selectedDate.weekday - 1) * (_dayWidth + _dayGap);
       final end = start + _dayWidth;
       final visibleStart = position.pixels + inset;
@@ -261,11 +261,11 @@ class _DiaryScreenState extends State<DiaryScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildHeader(context),
-              SizedBox(height: AppSpacing.sectionGap(context)),
+              SizedBox(height: AppSpacing.sectionGap),
               _buildWeekNav(context),
               const SizedBox(height: 8),
               _buildDayStrip(context),
-              SizedBox(height: AppSpacing.sectionGap(context)),
+              SizedBox(height: AppSpacing.sectionGap),
               if (isToday)
                 dayContent(
                   _hiddenIds.isEmpty
@@ -306,9 +306,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final theme = Theme.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.pageInset(context),
+        AppSpacing.pageInset,
         8,
-        AppSpacing.pageInset(context),
+        AppSpacing.pageInset,
         0,
       ),
       child: Row(
@@ -343,7 +343,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final label =
         '${_monthNames[_selectedDate.month - 1]} ${_selectedDate.year}';
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.pageInset(context)),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.pageInset),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -376,7 +376,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       child: ListView.separated(
         controller: _dayScroll,
         padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.pageInset(context),
+          horizontal: AppSpacing.pageInset,
           vertical: 4,
         ),
         scrollDirection: Axis.horizontal,
@@ -474,9 +474,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.pageInset(context),
+        AppSpacing.pageInset,
         0,
-        AppSpacing.pageInset(context),
+        AppSpacing.pageInset,
         0,
       ),
       child: Column(
@@ -569,10 +569,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
               ],
             ),
           ),
-          SizedBox(height: AppSpacing.sectionGap(context)),
+          SizedBox(height: AppSpacing.sectionGap),
           for (final type in MealType.values) ...[
             _buildMealCard(context, theme, colors, summary.meal(type)),
-            SizedBox(height: AppSpacing.sectionGap(context)),
+            SizedBox(height: AppSpacing.sectionGap),
           ],
         ],
       ),

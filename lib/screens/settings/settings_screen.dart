@@ -204,9 +204,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   8,
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   0,
                 ),
                 child: Row(
@@ -225,9 +225,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   24,
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   0,
                 ),
                 child: Column(
@@ -250,7 +250,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(height: AppSpacing.sectionGap(context, light: 24)),
+                    SizedBox(height: AppSpacing.sectionGap),
                     _SectionHeader('GÖRÜNÜM'),
                     const SizedBox(height: 8),
                     SectionCard(
@@ -280,7 +280,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(height: AppSpacing.sectionGap(context, light: 24)),
+                    SizedBox(height: AppSpacing.sectionGap),
                     _SectionHeader('HESAP VE VERİLER'),
                     const SizedBox(height: 8),
                     SectionCard(
@@ -313,7 +313,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ),
-                    SizedBox(height: AppSpacing.sectionGap(context, light: 24)),
+                    SizedBox(height: AppSpacing.sectionGap),
                     Consumer<AppState>(
                       builder: (context, state, _) {
                         final account = state.account;
@@ -336,7 +336,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ).push(AppRoutes.pushCloudConsent()),
                                 ),
                               ),
-                              SizedBox(height: AppSpacing.sectionGap(context)),
+                              SizedBox(height: AppSpacing.sectionGap),
                               Text(
                                 'Giriş yapıldı: ${account.email}',
                                 textAlign: TextAlign.center,
@@ -392,7 +392,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         );
                       },
                     ),
-                    SizedBox(height: AppSpacing.sectionGap(context)),
+                    SizedBox(height: AppSpacing.sectionGap),
                     Center(
                       child: Text(
                         'Denge · Sürüm 1.0.0',

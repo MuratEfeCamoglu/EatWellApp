@@ -136,9 +136,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   AppSpacing.md,
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   0,
                 ),
                 child: Row(
@@ -163,9 +163,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   20,
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   4,
                 ),
                 child: SectionCard(
@@ -208,9 +208,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
                 child: _searching
                     ? Padding(
                         padding: EdgeInsets.fromLTRB(
-                          AppSpacing.pageInset(context),
+                          AppSpacing.pageInset,
                           AppSpacing.lg,
-                          AppSpacing.pageInset(context),
+                          AppSpacing.pageInset,
                           0,
                         ),
                         child: LiquidGlassSurface(
@@ -231,12 +231,12 @@ class _RecipesScreenState extends State<RecipesScreen> {
             ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 48 + AppSpacing.sectionGap(context) * 2,
+                height: 48 + AppSpacing.sectionGap * 2,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.pageInset(context),
-                    vertical: AppSpacing.sectionGap(context),
+                    horizontal: AppSpacing.pageInset,
+                    vertical: AppSpacing.sectionGap,
                   ),
                   itemCount: tags.length,
                   separatorBuilder: (_, __) =>
@@ -261,7 +261,7 @@ class _RecipesScreenState extends State<RecipesScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.pageInset(context),
+                    horizontal: AppSpacing.pageInset,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,14 +287,14 @@ class _RecipesScreenState extends State<RecipesScreen> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: EdgeInsets.fromLTRB(
-                      AppSpacing.pageInset(context),
+                      AppSpacing.pageInset,
                       AppSpacing.md,
-                      AppSpacing.pageInset(context),
+                      AppSpacing.pageInset,
                       AppSpacing.sm,
                     ),
                     itemCount: forYou.length,
                     separatorBuilder: (_, __) =>
-                        SizedBox(width: AppSpacing.sectionGap(context)),
+                        SizedBox(width: AppSpacing.sectionGap),
                     itemBuilder: (context, i) {
                       final recipe = forYou[i];
                       final heroTag = 'foryou-${recipe.title}';
@@ -311,9 +311,9 @@ class _RecipesScreenState extends State<RecipesScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   AppSpacing.lg,
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   AppSpacing.md,
                 ),
                 child: Row(
@@ -345,17 +345,17 @@ class _RecipesScreenState extends State<RecipesScreen> {
             else
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   0,
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   120,
                 ),
                 sliver: SliverGrid.builder(
                   itemCount: filtered.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    mainAxisSpacing: AppSpacing.sectionGap(context),
-                    crossAxisSpacing: AppSpacing.sectionGap(context),
+                    mainAxisSpacing: AppSpacing.sectionGap,
+                    crossAxisSpacing: AppSpacing.sectionGap,
                     childAspectRatio: 0.74,
                   ),
                   itemBuilder: (context, i) {
@@ -797,9 +797,9 @@ class _EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.pageInset(context),
+        AppSpacing.pageInset,
         AppSpacing.xl,
-        AppSpacing.pageInset(context),
+        AppSpacing.pageInset,
         120,
       ),
       child: Column(

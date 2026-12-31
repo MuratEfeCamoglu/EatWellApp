@@ -22,11 +22,12 @@ class AppSpacing {
   static const xl = 24.0;
   static const xxl = 32.0;
 
-  static double pageInset(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? 14 : xl;
+  /// Side margin of every page. The same in light and dark mode, so switching
+  /// the theme only changes colors and never moves anything.
+  static const pageInset = 14.0;
 
-  static double sectionGap(BuildContext context, {double light = lg}) =>
-      Theme.of(context).brightness == Brightness.dark ? 10 : light;
+  /// Gap between the cards of a page, also shared by both modes.
+  static const sectionGap = 10.0;
 }
 
 class AppTheme {

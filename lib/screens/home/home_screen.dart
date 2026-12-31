@@ -94,10 +94,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = context.dengeColors;
-    final compact = theme.brightness == Brightness.dark;
-    final screenInset = AppSpacing.pageInset(context);
-    final cardGap = AppSpacing.sectionGap(context);
-    final cardPadding = EdgeInsets.all(compact ? 16 : 20);
+    final isDark = theme.brightness == Brightness.dark;
+    const screenInset = AppSpacing.pageInset;
+    const cardGap = AppSpacing.sectionGap;
+    const cardPadding = EdgeInsets.all(16);
     final state = context.watch<AppState>();
     final now = state.clock();
     final dateLabel =
@@ -145,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     LiquidGlassSurface(
                       duration: glassDuration,
                       pressScale: reduceMotion ? 1 : 0.96,
-                      tint: compact ? colors.streak : null,
+                      tint: isDark ? colors.streak : null,
                       child: Tooltip(
                         message: 'İlerlemeyi aç',
                         child: InkWell(
@@ -174,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w800,
-                                        color: compact
+                                        color: isDark
                                             ? colors.streakOnContainer
                                             : scheme.onSurface,
                                       ),
@@ -191,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     LiquidGlassSurface(
                       duration: glassDuration,
                       pressScale: reduceMotion ? 1 : 0.96,
-                      tint: compact ? scheme.primary : null,
+                      tint: isDark ? scheme.primary : null,
                       child: Tooltip(
                         message: 'Profil',
                         child: InkWell(
@@ -199,10 +199,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           onTap: widget.onOpenProfile,
                           child: CircleAvatar(
                             radius: 24,
-                            backgroundColor: compact
+                            backgroundColor: isDark
                                 ? scheme.primary.withValues(alpha: 0.12)
                                 : Colors.transparent,
-                            child: compact && state.user.initials.trim().isEmpty
+                            child: state.user.initials.trim().isEmpty
                                 ? Icon(
                                     Icons.person_rounded,
                                     color: scheme.onPrimaryContainer,
@@ -223,12 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(
-                  screenInset,
-                  compact ? 14 : 24,
-                  screenInset,
-                  0,
-                ),
+                padding: EdgeInsets.fromLTRB(screenInset, 14, screenInset, 0),
                 child: Column(
                   children: [
                     LiquidGlassSurface(
@@ -277,9 +272,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = context.dengeColors;
-    final compact = theme.brightness == Brightness.dark;
-    final ringSize = compact ? 180.0 : 208.0;
-    final sectionGap = compact ? 12.0 : 20.0;
+    const ringSize = 180.0;
+    const sectionGap = 12.0;
     final goal = state.user.calorieGoal;
     final consumed = state.caloriesConsumedToday;
     final over = goal > 0 && consumed > goal;
@@ -338,7 +332,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         : const Duration(milliseconds: 300),
                     builder: (context, color, _) => CircularProgressIndicator(
                       value: progress,
-                      strokeWidth: compact ? 17 : 20,
+                      strokeWidth: 17,
                       strokeCap: StrokeCap.round,
                       backgroundColor: colors.trackBackground,
                       color: color,
@@ -367,7 +361,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        SizedBox(height: compact ? 10 : 16),
+        const SizedBox(height: 10),
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 16,

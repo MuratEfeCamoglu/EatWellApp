@@ -377,9 +377,9 @@ class _SearchScreenState extends State<SearchScreen> {
             // Changing the meal keeps the search text and resets the category.
             Padding(
               padding: EdgeInsets.fromLTRB(
-                AppSpacing.pageInset(context),
+                AppSpacing.pageInset,
                 compact ? 0 : 12,
-                AppSpacing.pageInset(context),
+                AppSpacing.pageInset,
                 0,
               ),
               child: Row(
@@ -439,9 +439,9 @@ class _SearchScreenState extends State<SearchScreen> {
             // Search field + barcode + photo-recognition buttons.
             Padding(
               padding: EdgeInsets.fromLTRB(
-                AppSpacing.pageInset(context),
-                compact ? 4 : AppSpacing.sectionGap(context),
-                AppSpacing.pageInset(context),
+                AppSpacing.pageInset,
+                compact ? 4 : AppSpacing.sectionGap,
+                AppSpacing.pageInset,
                 0,
               ),
               child: Row(
@@ -495,9 +495,9 @@ class _SearchScreenState extends State<SearchScreen> {
             if (!compact)
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   10,
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   2,
                 ),
                 child: LiquidGlassSurface(
@@ -539,9 +539,9 @@ class _SearchScreenState extends State<SearchScreen> {
               // Popular suggestion chips.
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   16,
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   0,
                 ),
                 child: Row(
@@ -592,9 +592,9 @@ class _SearchScreenState extends State<SearchScreen> {
                 height: 56,
                 child: ListView.separated(
                   padding: EdgeInsets.fromLTRB(
-                    AppSpacing.pageInset(context),
+                    AppSpacing.pageInset,
                     12,
-                    AppSpacing.pageInset(context),
+                    AppSpacing.pageInset,
                     4,
                   ),
                   scrollDirection: Axis.horizontal,
@@ -685,9 +685,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   : ListView.builder(
                       key: const ValueKey('food-search-results'),
                       padding: EdgeInsets.fromLTRB(
-                        AppSpacing.pageInset(context),
+                        AppSpacing.pageInset,
                         0,
-                        AppSpacing.pageInset(context),
+                        AppSpacing.pageInset,
                         88,
                       ),
                       keyboardDismissBehavior:
@@ -1021,9 +1021,9 @@ class _SearchEmptyState extends StatelessWidget {
     final colors = context.dengeColors;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.pageInset(context),
+        AppSpacing.pageInset,
         24,
-        AppSpacing.pageInset(context),
+        AppSpacing.pageInset,
         24,
       ),
       child: Column(
@@ -1101,9 +1101,9 @@ class _PhotoMatchSheet extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.pageInset(context),
+          AppSpacing.pageInset,
           16,
-          AppSpacing.pageInset(context),
+          AppSpacing.pageInset,
           24,
         ),
         child: Column(

@@ -101,9 +101,9 @@ class ProfileScreen extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   8,
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   0,
                 ),
                 child: Row(
@@ -124,9 +124,9 @@ class ProfileScreen extends StatelessWidget {
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   16,
-                  AppSpacing.pageInset(context),
+                  AppSpacing.pageInset,
                   0,
                 ),
                 child: Column(
@@ -213,7 +213,7 @@ class ProfileScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(height: AppSpacing.sectionGap(context)),
+                    SizedBox(height: AppSpacing.sectionGap),
 
                     // Weight-goal progress card.
                     SectionCard(
@@ -256,7 +256,7 @@ class ProfileScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          SizedBox(height: AppSpacing.sectionGap(context)),
+                          SizedBox(height: AppSpacing.sectionGap),
                           Wrap(
                             alignment: WrapAlignment.spaceBetween,
                             crossAxisAlignment: WrapCrossAlignment.center,
@@ -309,7 +309,7 @@ class ProfileScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(height: AppSpacing.sectionGap(context)),
+                    SizedBox(height: AppSpacing.sectionGap),
 
                     // Badges card.
                     SectionCard(
@@ -358,7 +358,7 @@ class ProfileScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(height: AppSpacing.sectionGap(context)),
+                    SizedBox(height: AppSpacing.sectionGap),
 
                     // Menu list.
                     SectionCard(

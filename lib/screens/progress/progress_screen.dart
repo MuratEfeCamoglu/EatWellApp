@@ -109,9 +109,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
         bottom: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.pageInset(context),
+            AppSpacing.pageInset,
             AppSpacing.sm,
-            AppSpacing.pageInset(context),
+            AppSpacing.pageInset,
             120,
           ),
           child: Column(
@@ -119,12 +119,12 @@ class _ProgressScreenState extends State<ProgressScreen> {
             children: [
               const SizedBox(height: AppSpacing.md),
               Text('İlerleme', style: theme.textTheme.headlineLarge),
-              SizedBox(height: AppSpacing.sectionGap(context)),
+              SizedBox(height: AppSpacing.sectionGap),
               _SegmentedTabs(
                 weekly: _weekly,
                 onChanged: (weekly) => setState(() => _weekly = weekly),
               ),
-              SizedBox(height: AppSpacing.sectionGap(context)),
+              SizedBox(height: AppSpacing.sectionGap),
               SectionCardLike(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,7 +204,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         Text(changeLabel, style: theme.textTheme.bodySmall),
                       ],
                     ),
-                    SizedBox(height: AppSpacing.sectionGap(context)),
+                    SizedBox(height: AppSpacing.sectionGap),
                     SizedBox(
                       height: 180,
                       child: _WeightChart(
@@ -220,7 +220,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ],
                 ),
               ),
-              SizedBox(height: AppSpacing.sectionGap(context)),
+              SizedBox(height: AppSpacing.sectionGap),
               SectionCardLike(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,7 +282,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ],
                 ),
               ),
-              SizedBox(height: AppSpacing.sectionGap(context)),
+              SizedBox(height: AppSpacing.sectionGap),
               Row(
                 children: [
                   Expanded(
