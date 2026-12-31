@@ -24,7 +24,7 @@ Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hede
 </p>
 
 ### Günlük ve kalori takibi
-- Ana sayfada o gün aldığın ve kalan kaloriyi bir halka grafikte, makroları ilerleme çubuklarında görürsün. Haftalık seri işaretleri gerçek günlük kayıtlarına göre değişir; Günlük, İlerleme ve Profil kısayolları ilgili sekmeyi açar.
+- Ana sayfada o gün aldığın ve kalan kaloriyi bir halka grafikte, makroları ilerleme çubuklarında görürsün. Haftalık seri işaretleri gerçek günlük kayıtlarına göre değişir; Alt menüden Günlük, İlerleme ve Tarifler sekmelerine, sağ üstteki baş harflerinden Profil ekranına geçersin.
 - **Günlük** ekranında kahvaltı, öğle yemeği, akşam yemeği ve ara öğün ayrı ayrı listelenir. Her öğündeki yiyecekler porsiyonu ve kalorisiyle tek tek görünür.
 - Yanlış eklediğin bir yiyeceği **sola kaydırarak silersin**; 4 saniye boyunca **"Geri al"** ile geri getirebilirsin. Bir yiyeceğe dokunarak porsiyonunu ya da öğününü değiştirirsin, kalori ve makrolar buna göre yeniden hesaplanır.
 - Geçmiş günler arasında gezinince o günün kayıtlarını görürsün. Bütün kayıtlar cihazdaki veritabanında saklanır; uygulamayı kapatıp açınca hiçbir şey kaybolmaz.
@@ -38,11 +38,11 @@ Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hede
 </p>
 
 ### Yiyecek ekleme: arama, barkod ve fotoğraf
-- **Arama:** Kategorilere ayrılmış (çorbalar, et yemekleri, kahvaltılıklar, tatlılar…) 200'ü aşkın Türk mutfağı yiyeceği ve içecek, fotoğraflarıyla birlikte.
+- **Arama:** Kategorilere ayrılmış (çorbalar, et yemekleri, kahvaltılıklar, tatlılar…) 222 yiyecek ve içecek, fotoğraflarıyla birlikte. Değeri bir kaynağa dayanmayan yiyecekler **Tahmini** olarak işaretlenir; ayrıntılar [besin değerleri doğrulama belgesinde](docs/katalog-besin-dogrulama.md).
 - **Barkod tarama:** Kamerayla ürünün barkodunu okutursun. Ürün önce yerel katalogda, bulunamazsa [Open Food Facts](https://world.openfoodfacts.org/) veritabanında aranır. Ürün kayıtlı ama kalori değeri yoksa bunu ayrıca söyler.
 - **Fotoğrafla tanıma:** Yemeğinin fotoğrafını çekersin. Google ML Kit görüntüyü etiketler, Denge en olası eşleşmeleri önerir ve hangisi olduğunu sen onaylarsın.
 - **Kendi yiyeceğini ekle:** Aramada sonuç bulunamadığında "Yiyeceği kendin ekle" ile ad, marka, porsiyon, kalori, makrolar ve kategori girip kaydedersin. Arama metni ve seçtiğin öğün forma taşınır. Kaydetmek yiyeceği kendi listene ekler; günlüğe kaydetmek için detay ekranında porsiyon ve öğünü onaylarsın. Kendi yiyeceklerin sonraki aramalarda en üstte çıkar; üzerine basılı tutarak düzenleyebilir ya da silebilirsin. Barkodu tanınmayan bir ürünü de barkoduyla birlikte kaydedebilirsin; bir sonraki taramada doğrudan bulunur.
-- Yiyecek detayında porsiyonu ayarlar, toplam kaloriyi ve makro dağılımını görür, hangi öğüne ekleneceğini seçersin.
+- Yiyecek detayında miktarı porsiyon ya da gram olarak ayarlar, toplam kaloriyi ve makro dağılımını görür, hangi öğüne ekleneceğini seçersin.
 
 ### Tarifler
 Hepsi fotoğraflı 51 sağlıklı Türk tarifi var. Tarifleri kahvaltı, çorba, ana yemek gibi kategorilere göre süzebilir, favorilerine ekleyebilirsin. **Sana özel** bölümü, o gün kalan kalorine sığan ve proteini en yüksek tarifleri öne çıkarır. Her tarifte süre, porsiyon, zorluk ve besin değerleri yer alır. Malzeme listesini işaretleyerek, hazırlanış adımlarını tamamladıkça dokunarak ilerlersin. Tek dokunuşla bir porsiyonu günlüğüne ekleyebilirsin.
@@ -68,7 +68,7 @@ Hepsi fotoğraflı 51 sağlıklı Türk tarifi var. Tarifleri kahvaltı, çorba,
 ### Ayarlar ve erişilebilirlik
 - Açık ve koyu tema
 - Kartlar, onay pencereleri ve alt panellerde ortak Liquid Glass görünümü
-- Bildirim saatini saat ve dakika sütunlarını kaydırarak seçme
+- **Hatırlatıcılar:** Öğün saatlerinde, gün içinde su için ve pazar akşamı haftalık özet için bildirim alabilirsin. Üçünü de ayrı ayrı açıp kapatır, öğün saatlerini kendin seçersin.
 - Dört kademeli yazı boyutu (Küçük, Normal, Büyük, Çok büyük)
 - Animasyonları azaltma seçeneği
 - Profilin, hedeflerin, tercihlerin ve favori tariflerin cihazda saklanır; uygulama yeniden açıldığında kaldığın yerden devam edersin.
@@ -85,6 +85,7 @@ Hepsi fotoğraflı 51 sağlıklı Türk tarifi var. Tarifleri kahvaltı, çorba,
 | Yerel veritabanı (günlük, su, kilo, kendi yiyeceklerin) | `drift` + SQLite (`drift_flutter`) |
 | Basit ayarlar ve profil | `shared_preferences` |
 | İsteğe bağlı hesap ve bulut yedekleme | `supabase_flutter` |
+| Hatırlatıcılar | `flutter_local_notifications` |
 | Grafikler | `fl_chart` |
 | Barkod tarama | `mobile_scanner` |
 | Fotoğraf çekme / seçme | `image_picker` |
@@ -93,12 +94,43 @@ Hepsi fotoğraflı 51 sağlıklı Türk tarifi var. Tarifleri kahvaltı, çorba,
 
 ## Çalıştırma
 
+Flutter SDK (Dart 3.9.2 veya üzeri) gerekir.
+
 ```bash
 flutter pub get
 flutter run
 ```
 
+Bu komut uygulamayı yalnızca yerel kayıtlarla açar; hesap ve bulut yedekleme seçenekleri görünmez.
+
+### Hesap ve bulut yedekleme ile çalıştırma
+
+1. `env/example.json` dosyasını `env/dev.json` adıyla kopyala.
+2. Supabase projenin adresini ve **publishable** anahtarını yaz. Gizli (`sb_secret_...`) anahtarı buraya koyma. `env/dev.json` git'e eklenmez.
+3. Sunucu şemasını `supabase/migrations/` altındaki dosyalarla kur.
+4. Supabase panelinde **Authentication → URL Configuration → Redirect URLs** listesine `com.denge.denge://login-callback` adresini ekle.
+5. Uygulamayı bu ayarlarla başlat:
+
+```bash
+flutter run --dart-define-from-file=env/dev.json
+```
+
 Barkod tarama ve fotoğrafla tanıma kamera kullandığı için bu özellikleri gerçek bir Android ya da iOS cihazda denemen önerilir.
+
+## Geliştirme
+
+```bash
+flutter analyze
+flutter test
+```
+
+Veritabanı tablolarını veya sorgularını değiştirdiğinde Drift kodunu yeniden üret:
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+Mimari kararlar, şema değişikliği ve test kuralları [CLAUDE.md](CLAUDE.md) dosyasındadır.
 
 ## Proje yapısı
 
@@ -108,14 +140,18 @@ Güncel tablo ilişkileri, alan listeleri ve sunuma uygun görseller için
 ```
 lib/
 ├── data/       # Modeller, uygulama durumu, yiyecek ve tarif verileri, barkod ve fotoğraf tanıma
+│   ├── backend/       # Supabase hesap ve senkron bağlantısı
 │   ├── db/            # Drift veritabanı, tablolar ve DAO'lar
 │   ├── repositories/  # Veritabanı satırları ile uygulama modelleri arasındaki katman
-│   └── stats/         # Günlük özet, seri ve kilo serisi hesapları
-├── screens/    # Karşılama, kurulum, ana sayfa, günlük, arama, tarifler, ilerleme, profil, ayarlar
+│   ├── stats/         # Günlük özet, seri ve kilo serisi hesapları
+│   └── sync/          # Gönderme ve çekme mantığı
+├── screens/    # Karşılama, hesap, kurulum, ana sayfa, günlük, arama, tarifler, ilerleme, profil, ayarlar
 ├── theme/      # Renkler ve açık/koyu tema
 └── widgets/    # Ortak bileşenler
 assets/
 ├── foods/      # Yiyecek fotoğrafları
 ├── recipes/    # Tarif fotoğrafları
 └── fonts/      # Nunito yazı tipi
+supabase/       # Sunucu şeması ve erişim kuralı testleri
+test/           # lib/ yapısını izleyen testler
 ```
