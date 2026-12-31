@@ -1,3 +1,4 @@
+import 'package:denge/screens/diary/diary_screen.dart';
 import 'package:denge/data/app_state.dart';
 import 'package:denge/data/mock_data.dart';
 import 'package:denge/data/models.dart';
@@ -51,6 +52,70 @@ void main() {
       ),
     );
   }
+
+  testWidgets('home greeting uses the local hour, including on resume', (
+    tester,
+  ) async {
+    var hour = 8;
+    state.clock = () => DateTime(2026, 10, 21, hour);
+    state.user = state.user.copyWith(name: 'Deniz Test');
+    await pumpHome(tester, const HomeScreen());
+    expect(find.text('Günaydın, Deniz'), findsOneWidget);
+
+    for (final (nextHour, greeting) in [
+      (12, 'İyi günler, Deniz'),
+      (18, 'İyi akşamlar, Deniz'),
+      (23, 'İyi geceler, Deniz'),
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      hour = nextHour;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text(greeting), findsOneWidget);
+    }
+  });
+
+  for (final dark in [false, true]) {
+    testWidgets('Tabs keep the same app theme (dark=$dark)', (tester) async {
+      await pumpHome(tester, const MainShell(), dark: dark);
+      final expectedBackground = dark
+          ? const Color(0xFF0C0C0E)
+          : const Color(0xFFF5F8F4);
+      final navigation = find.byType(LiquidGlassNavigationBar);
+
+      void expectPalette(Finder screen) {
+        expect(
+          Theme.of(tester.element(screen)).scaffoldBackgroundColor,
+          expectedBackground,
+        );
+        expect(
+          Theme.of(tester.element(navigation)).scaffoldBackgroundColor,
+          expectedBackground,
+        );
+      }
+
+      expectPalette(find.text('Bugünkü kaloriler'));
+      await tester.tap(find.byTooltip('Günlük'));
+      await tester.pumpAndSettle();
+      expectPalette(find.byType(DiaryScreen, skipOffstage: false));
+    });
+  }
+
+  testWidgets('the streak text follows what is logged', (tester) async {
+    var now = DateTime(2026, 10, 21, 12);
+    state.clock = () => now;
+    await pumpHome(tester, const HomeScreen());
+    expect(find.text('Bugün bir yemek kaydet, serini başlat.'), findsOneWidget);
+
+    await state.addFoodToMeal(MealType.breakfast, MockData.searchResults.first, 1);
+    await tester.pumpAndSettle();
+    expect(find.text('Bugünü kaydettin, serin devam ediyor.'), findsOneWidget);
+
+    now = DateTime(2026, 10, 22, 12);
+    await state.rollOverDayIfNeeded();
+    await tester.pumpAndSettle();
+    expect(find.text('Bugünü de kaydet, seriyi koru.'), findsOneWidget);
+  });
 
   testWidgets('the water goal accepts typed litres and 250 ml steps', (
     tester,
@@ -279,6 +344,12 @@ void main() {
     ]) {
       expect(find.byTooltip(label), findsOneWidget);
     }
+    final homeLabel = tester.getRect(find.text('Ana Sayfa'));
+    final glass = tester.getRect(
+      find.byKey(const ValueKey('navigation-glass-indicator')),
+    );
+    expect(homeLabel.left - glass.left, greaterThanOrEqualTo(6));
+    expect(glass.right - homeLabel.right, greaterThanOrEqualTo(6));
     expect(tester.takeException(), isNull);
   });
 

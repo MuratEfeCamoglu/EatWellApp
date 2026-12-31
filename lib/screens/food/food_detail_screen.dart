@@ -1,24 +1,32 @@
+import '../../theme/app_theme.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
+import '../../data/barcode_history.dart';
+import '../../data/mock_data.dart';
+import '../../data/product_lookup.dart';
+import '../../widgets/glass_choice_bar.dart';
 import '../../data/models.dart';
-import '../search/search_screen.dart' show defaultMealForNow;
+import '../../data/food_measure.dart';
+import '../../widgets/portion_picker.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
 import '../../widgets/food_image.dart';
-import '../../widgets/section_card.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/liquid_glass_surface.dart';
+import '../../widgets/section_card.dart';
+import '../search/search_screen.dart' show defaultMealForNow;
 
-/// Ports project/FoodDetail.dc.html (light, theme-aware for
-/// FoodDetail-dark.dc.html). A serving-size stepper live-recalculates
-/// calories/macros from [food]'s per-100g values.
+/// Amounts stay relative to the food's stored serving across unit changes.
 class FoodDetailScreen extends StatefulWidget {
   const FoodDetailScreen({
     super.key,
     required this.food,
+    this.initialAmount = 1,
+    this.day,
     this.initialMeal,
     this.source = FoodLogSource.catalog,
     this.sourceRef,
@@ -38,6 +46,8 @@ class FoodDetailScreen extends StatefulWidget {
   /// The meal to add to; defaults to whichever meal fits the current time
   /// of day when this screen is opened without a specific target (e.g. a
   /// standalone search).
+  final double initialAmount;
+  final DateTime? day;
   final MealType? initialMeal;
 
   @override
@@ -64,18 +74,98 @@ const _mealCtas = {
 };
 
 class _FoodDetailScreenState extends State<FoodDetailScreen> {
-  late double _amount = widget.editing?.amount ?? 1;
+  late double _amount = widget.editing?.amount ?? widget.initialAmount;
   late MealType _meal =
       widget.editing?.meal ?? widget.initialMeal ?? defaultMealForNow();
-  bool _isFavorite = true;
+  bool _saving = false;
+  bool _favoriting = false;
+  FoodLogSource get _source => widget.editing?.source ?? widget.source;
+  String? get _ref => widget.editing?.sourceRef ?? widget.sourceRef;
+  String? _photo;
+  @override
+  void initState() {
+    super.initState();
+    final entry = widget.editing;
+    final food = entry == null
+        ? widget.food
+        : context.read<AppState>().entryFoodBasis(entry) ?? widget.food;
+    _photo = food.imageUrl;
+    // Products saved before image URLs were included still work offline.
+    if (_source == FoodLogSource.barcode && _photo == null && _ref != null) {
+      _loadLegacyPhoto(_ref!, food);
+    }
+  }
 
-  void _dec() => setState(() => _amount = math.max(0.5, _amount - 0.5));
-  void _inc() => setState(() => _amount = math.min(10, _amount + 0.5));
+  Future<void> _loadLegacyPhoto(String code, FoodItem food) async {
+    try {
+      final result = await lookupBarcode(code);
+      if (mounted &&
+          result is ProductFound &&
+          result.food.name == food.name &&
+          result.food.imageUrl != null) {
+        setState(() => _photo = result.food.imageUrl);
+      }
+    } catch (_) {
+      // A picture must never block a local portion edit.
+    }
+  }
 
-  String _fmtAmount(double x) {
-    final rounded = (x * 10).round() / 10;
-    if (rounded == rounded.roundToDouble()) return rounded.toInt().toString();
-    return rounded.toStringAsFixed(1).replaceAll('.', ',');
+  FoodItem _withPhoto(FoodItem food) =>
+      _photo == null || _photo == food.imageUrl
+      ? food
+      : food.withImage(_photo!);
+
+  Future<void> _toggleFavorite(RecentProduct item) async {
+    if (_favoriting) return;
+    final state = context.read<AppState>();
+    final messenger = ScaffoldMessenger.of(context);
+    _favoriting = true;
+    try {
+      if (_source == FoodLogSource.recipe) {
+        state.toggleFavoriteRecipeTitle(item.food.name);
+      } else {
+        await state.toggleFavoriteFood(item);
+      }
+      if (!mounted) return;
+      final active = _source == FoodLogSource.recipe
+          ? state.favoriteRecipes.contains(item.food.name)
+          : state.isFavoriteFood(item);
+      messenger
+        ..removeCurrentSnackBar()
+        ..showSnackBar(
+          glassNotice(
+            content: Text(
+              active ? 'Favorilere eklendi' : 'Favorilerden çıkarıldı',
+            ),
+          ),
+        );
+    } catch (_) {
+      if (mounted) {
+        messenger.showSnackBar(
+          glassNotice(
+            error: true,
+            content: const Text('Favoriler güncellenemedi.'),
+          ),
+        );
+      }
+    } finally {
+      _favoriting = false;
+    }
+  }
+
+  Future<void> _submit() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      final editing = widget.editing;
+      if (editing == null) {
+        await _add();
+      } else {
+        await _save(editing);
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   String _fmt1(double x) {
@@ -85,15 +175,18 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
   }
 
   Future<void> _add() async {
-    final food = widget.food;
+    final food = _withPhoto(widget.food);
     final meal = _meal;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final state = context.read<AppState>();
+    late final FoodLogEntry saved;
     try {
-      await context.read<AppState>().addFoodToMeal(
+      saved = await state.addFoodToMeal(
         meal,
         food,
         _amount,
+        day: widget.day,
         source: widget.source,
         sourceRef: widget.sourceRef,
       );
@@ -101,19 +194,14 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          glassNotice(
+            error: true,
             content: Text('Yiyecek kaydedilemedi, lütfen tekrar dene.'),
           ),
         );
       return;
     }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('${food.name} ${_mealLabels[meal]} listesine eklendi'),
-        ),
-      );
+    showFoodAdded(messenger, state, saved);
     if (mounted) navigator.pop();
   }
 
@@ -123,6 +211,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     try {
       await context.read<AppState>().updateEntry(
         editing.id,
+        original: editing,
         amount: _amount,
         meal: _meal,
       );
@@ -130,7 +219,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          glassNotice(
+            error: true,
             content: Text('Değişiklik kaydedilemedi, lütfen tekrar dene.'),
           ),
         );
@@ -139,7 +229,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('${editing.foodName} güncellendi')),
+        glassNotice(content: Text('${editing.foodName} güncellendi')),
       );
     if (mounted) navigator.pop();
   }
@@ -147,15 +237,39 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final screenInset = theme.brightness == Brightness.dark
+        ? AppSpacing.pageInset(context)
+        : 18.0;
     final scheme = theme.colorScheme;
     final colors = context.dengeColors;
-    final food = widget.food;
     final editing = widget.editing;
+    final basis = editing == null
+        ? null
+        : context.read<AppState>().entryFoodBasis(editing);
+    final food = _withPhoto(basis ?? widget.food);
+    final estimatedNutrition =
+        editing == null &&
+        _source == FoodLogSource.catalog &&
+        food.nutritionSourceId == null;
+    final state = context.watch<AppState>();
+    final item = RecentProduct(
+      _source == FoodLogSource.barcode ? _ref ?? '' : '',
+      food,
+      customId: _source == FoodLogSource.custom ? _ref : null,
+    );
+    final retiredBarcode =
+        _source == FoodLogSource.barcode &&
+        MockData.isRetiredBarcodeSample(item.code, food);
+    final favorite = _source == FoodLogSource.recipe
+        ? state.favoriteRecipes.contains(food.name)
+        : state.isFavoriteFood(item);
 
     // An edited entry scales from its own stored totals (exactly what the
     // database does on save), not from the rounded per-serving value.
     final edited = editing?.withAmount(_amount);
-    final kcal = edited?.kcal ?? (food.caloriesPer100g * _amount).round();
+    final kcal = basis == null && edited != null
+        ? edited.kcal
+        : food.kcalFor(_amount);
     final protein = edited?.proteinG ?? food.proteinG * _amount;
     final carbs = edited?.carbsG ?? food.carbsG * _amount;
     final fat = edited?.fatG ?? food.fatG * _amount;
@@ -169,144 +283,161 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
         totalMacroKcal <= 0 ? '%0' : '%${(v / totalMacroKcal * 100).round()}';
 
     return Scaffold(
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(screenInset, 6, screenInset, 10),
+          child: LiquidGlassSurface(
+            droplet: true,
+            tint: scheme.primary,
+            pressScale: 0.98,
+            child: Ink(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(60),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  stops: const [0, 0.22, 0.68, 1],
+                  colors: [
+                    Color.lerp(scheme.primary, Colors.white, 0.20)!,
+                    scheme.primary.withValues(alpha: 0.94),
+                    Color.lerp(scheme.primary, Colors.black, 0.1)!,
+                    scheme.primary.withValues(alpha: 0.84),
+                  ],
+                ),
+              ),
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size.fromHeight(54),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  foregroundColor: scheme.onPrimary,
+                ),
+                onPressed: _saving ? null : _submit,
+                icon: Icon(
+                  editing == null ? Icons.add_rounded : Icons.check_rounded,
+                ),
+                label: Text(
+                  editing == null
+                      ? '${_mealCtas[_meal]} · $kcal kcal'
+                      : 'Kaydet · $kcal kcal',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontFamily: 'Nunito',
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               child: Row(
                 children: [
-                  AppBackButton(),
-                  const Spacer(),
-                  LiquidGlassSurface(
-                    borderRadius: 16,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => setState(() => _isFavorite = !_isFavorite),
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Icon(
-                          _isFavorite
+                  const AppBackButton(),
+                  Expanded(
+                    child: Text(
+                      'Porsiyon',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  if (retiredBarcode)
+                    const SizedBox(width: 48)
+                  else
+                    LiquidGlassSurface(
+                      borderRadius: 24,
+                      pressScale: 0.92,
+                      child: IconButton(
+                        tooltip: favorite
+                            ? 'Favorilerden çıkar'
+                            : 'Favorilere ekle',
+                        onPressed: () => _toggleFavorite(item),
+                        icon: Icon(
+                          favorite
                               ? Icons.favorite_rounded
                               : Icons.favorite_border_rounded,
-                          color: colors.streak,
+                          color: favorite ? colors.streak : scheme.onSurface,
                         ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                padding: EdgeInsets.fromLTRB(screenInset, 8, screenInset, 10),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Title row.
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         FoodImage(
                           food: food,
-                          size: 88,
-                          radius: 20,
+                          size: 64,
+                          radius: 17,
                           bg: colors.streakContainer,
                           fg: colors.streak,
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 food.name,
-                                style: theme.textTheme.headlineMedium?.copyWith(
-                                  fontSize: 24,
-                                  color: scheme.onSurface,
-                                  letterSpacing: -0.3,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.check_circle_rounded,
-                                    size: 16,
-                                    color: scheme.primary,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      'Doğrulanmış · ${food.brand}',
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(fontSize: 14),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              if (food.brand.isNotEmpty)
+                                Text(
+                                  food.brand,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
                             ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
-                    // Porsiyon stepper.
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Porsiyon',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14,
-                            color: scheme.onSurface,
-                          ),
+                    const SizedBox(height: 10),
+                    if (widget.day case final day?)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'Kayıt tarihi · ${day.day}.${day.month}.${day.year}',
+                          style: theme.textTheme.titleSmall,
                         ),
-                        LiquidGlassSurface(
-                          borderRadius: 24,
-                          child: Container(
-                            padding: const EdgeInsets.all(2),
-                            child: Row(
-                              children: [
-                                _StepperButton(
-                                  icon: Icons.remove_rounded,
-                                  onTap: _dec,
-                                ),
-                                SizedBox(
-                                  width: 56,
-                                  child: Center(
-                                    child: Text(
-                                      _fmtAmount(_amount),
-                                      style: const TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w800,
-                                        fontFeatures: [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                _StepperButton(
-                                  icon: Icons.add_rounded,
-                                  onTap: _inc,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                      ),
+                    GlassChoiceBar(
+                      labels: [
+                        for (final meal in _mealOrder) _mealLabels[meal]!,
                       ],
+                      index: _mealOrder.indexOf(_meal),
+                      onChanged: (i) => setState(() => _meal = _mealOrder[i]),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '× ${food.servingLabel}',
-                      style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13),
+                    const SizedBox(height: 10),
+                    PortionPicker(
+                      food: food,
+                      amount: _amount,
+                      onChanged: (next) => setState(() => _amount = next),
                     ),
-                    const SizedBox(height: 16),
-                    // Macro summary card.
+                    const SizedBox(height: 10),
                     SectionCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       child: Column(
                         children: [
                           Row(
@@ -327,7 +458,8 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Toplam · ${_fmtAmount(_amount)} × ${food.servingLabel}',
+                                      '${estimatedNutrition ? 'Tahmini toplam' : 'Toplam'}'
+                                      ' · ${servingText(food.servingLabel, _amount)}',
                                       style: theme.textTheme.bodySmall
                                           ?.copyWith(
                                             fontWeight: FontWeight.w800,
@@ -338,7 +470,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                                       TextSpan(
                                         text: '$kcal',
                                         style: TextStyle(
-                                          fontSize: 40,
+                                          fontSize: 32,
                                           fontWeight: FontWeight.w800,
                                           letterSpacing: -1,
                                           height: 1.1,
@@ -358,12 +490,13 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 7),
                           Divider(height: 1, color: colors.divider),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 7),
                           Row(
                             children: [
                               Expanded(
+                                flex: 2,
                                 child: _MacroStat(
                                   color: colors.protein,
                                   label: 'Protein',
@@ -372,6 +505,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                                 ),
                               ),
                               Expanded(
+                                flex: 3,
                                 child: _MacroStat(
                                   color: colors.carbs,
                                   label: 'Karbonhidrat',
@@ -380,6 +514,7 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                                 ),
                               ),
                               Expanded(
+                                flex: 2,
                                 child: _MacroStat(
                                   color: colors.fat,
                                   label: 'Yağ',
@@ -392,134 +527,11 @@ class _FoodDetailScreenState extends State<FoodDetailScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    // Öğün (meal) selector.
-                    Text(
-                      'Öğün',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: _mealOrder
-                          .map(
-                            (id) => Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                  right: id == _mealOrder.last ? 0 : 8,
-                                ),
-                                child: _MealChip(
-                                  label: _mealLabels[id]!,
-                                  selected: _meal == id,
-                                  onTap: () => setState(() => _meal = id),
-                                ),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                    const SizedBox(height: 16),
                   ],
                 ),
               ),
             ),
-            // Sticky bottom CTA.
-            Container(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: colors.divider)),
-              ),
-              child: ElevatedButton.icon(
-                onPressed: editing == null ? _add : () => _save(editing),
-                icon: Icon(
-                  editing == null ? Icons.add_rounded : Icons.check_rounded,
-                ),
-                label: Text(
-                  editing == null
-                      ? '${_mealCtas[_meal]} · $kcal kcal'
-                      : 'Kaydet · $kcal kcal',
-                ),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                ),
-              ),
-            ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StepperButton extends StatelessWidget {
-  const _StepperButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return LiquidGlassSurface(
-      borderRadius: 14,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Icon(
-            icon,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MealChip extends StatelessWidget {
-  const _MealChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final colors = context.dengeColors;
-    return LiquidGlassSurface(
-      borderRadius: 12,
-      tint: selected ? Theme.of(context).colorScheme.primary : null,
-      droplet: selected,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Container(
-          height: 48,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? scheme.primary : colors.divider,
-              width: 1.5,
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
-            ),
-          ),
         ),
       ),
     );
@@ -543,9 +555,10 @@ class _MacroStat extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
               width: 8,
@@ -555,8 +568,11 @@ class _MacroStat extends StatelessWidget {
             const SizedBox(width: 6),
             Flexible(
               child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
+                label == 'Karbonhidrat' &&
+                        MediaQuery.textScalerOf(context).scale(12) > 14
+                    ? 'Karb.'
+                    : label,
+                textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w800,
                   fontSize: 12,
@@ -570,7 +586,7 @@ class _MacroStat extends StatelessWidget {
           TextSpan(
             text: grams,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 18,
               fontWeight: FontWeight.w800,
               color: theme.colorScheme.onSurface,
             ),
@@ -616,8 +632,8 @@ class _MacroRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 88,
-      height: 88,
+      width: 56,
+      height: 56,
       child: CustomPaint(
         painter: _MacroRingPainter(
           segments: [proteinKcal, carbsKcal, fatKcal],
@@ -642,7 +658,7 @@ class _MacroRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const strokeWidth = 12.0;
+    const strokeWidth = 8.0;
     final rect = Offset.zero & size;
     final circleRect = rect.deflate(strokeWidth / 2);
 
@@ -667,7 +683,7 @@ class _MacroRingPainter extends CustomPainter {
         ..color = colors[i]
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round;
+        ..strokeCap = StrokeCap.butt;
       canvas.drawArc(circleRect, start, sweep, false, paint);
       start += sweepFull;
     }

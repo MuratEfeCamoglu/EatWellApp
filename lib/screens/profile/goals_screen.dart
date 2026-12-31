@@ -7,6 +7,7 @@ import '../../data/nutrition_targets.dart';
 import '../../data/profile_validation.dart';
 import '../../router.dart';
 import '../../widgets/form_parts.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/section_card.dart';
 
 const _paceOptions = [0.25, 0.5, 0.75];
@@ -108,14 +109,15 @@ class _GoalsScreenState extends State<GoalsScreen> {
     } catch (_) {
       if (mounted) setState(() => _saving = false);
       messenger.showSnackBar(
-        const SnackBar(
+        glassNotice(
+          error: true,
           content: Text('Hedefler kaydedilemedi, lütfen tekrar dene.'),
         ),
       );
       return;
     }
     messenger.showSnackBar(
-      const SnackBar(content: Text('Hedeflerin güncellendi')),
+      glassNotice(content: Text('Hedeflerin güncellendi')),
     );
     navigator.pop();
   }

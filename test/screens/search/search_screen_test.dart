@@ -57,6 +57,33 @@ void main() {
     matching: find.byType(TextFormField),
   );
 
+  testWidgets('unverified catalog nutrition is marked in search and portion', (
+    tester,
+  ) async {
+    await pump(tester, dark: true, textScale: 1.35, size: const Size(360, 800));
+    final query = find.byType(TextField);
+    final estimate = find.textContaining('· Tahmini', findRichText: true);
+
+    await tester.enterText(query, 'Izgara Tavuk Göğsü');
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: results, matching: find.text('Izgara Tavuk Göğsü')),
+      findsOneWidget,
+    );
+    expect(estimate, findsNothing);
+
+    await tester.enterText(query, 'Mercimek Çorbası');
+    await tester.pumpAndSettle();
+    expect(estimate, findsOneWidget);
+    await tester.tap(
+      find.descendant(of: results, matching: find.text('Mercimek Çorbası')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tahmini toplam'), findsOneWidget);
+    expect(state.todayEntries, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('create action opens without searching and writes nothing', (
     tester,
   ) async {
@@ -133,14 +160,17 @@ void main() {
   );
 
   testWidgets(
-    'scrolling results leaves the create action fixed below the list',
+    'scrolling results leaves the create action fixed above the list',
     (tester) async {
       await pump(tester);
       final actionRect = tester.getRect(create);
       await tester.drag(results, const Offset(0, -4000));
       await tester.pumpAndSettle();
       expect(tester.getRect(create), actionRect);
-      expect(tester.getRect(results).bottom, lessThanOrEqualTo(actionRect.top));
+      expect(
+        tester.getRect(results).top,
+        greaterThanOrEqualTo(actionRect.bottom),
+      );
       expect(create.hitTestable(), findsOneWidget);
     },
   );
@@ -167,4 +197,93 @@ void main() {
       });
     }
   }
+
+  testWidgets('meal switch, quick add, undo, live tray and quantity changes', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('Öğle yemeğine ekle'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kahvaltı'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'menemen');
+    await tester.pumpAndSettle();
+    final add = find.byTooltip('Menemen ekle');
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+    }
+    expect(state.todayEntries.length, 3);
+    expect(
+      state.todayEntries.every((e) => e.meal == MealType.breakfast),
+      isTrue,
+    );
+    expect(find.text('Menemen ×3'), findsOneWidget);
+    await tester.tap(find.text('Geri al'));
+    await tester.pumpAndSettle();
+    expect(state.todayEntries.length, 2);
+    await tester.drag(
+      find.byKey(const ValueKey('meal-tray')),
+      const Offset(0, -140),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('×2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Menemen artır'));
+    await tester.pumpAndSettle();
+    expect(find.text('×3'), findsOneWidget);
+    await tester.tap(find.byTooltip('Menemen azalt'));
+    await tester.pumpAndSettle();
+    expect(find.text('×2'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kahvaltıya ekle'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Akşam yemeği'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('meal-tray')), findsNothing);
+    expect(find.text('Akşam yemeğine ekle'), findsOneWidget);
+  });
+  testWidgets(
+    'first photo tap explains what to photograph without opening camera',
+    (tester) async {
+      await pump(tester);
+      await tester.tap(find.byTooltip('Fotoğrafla tanı'));
+      await tester.pumpAndSettle();
+      expect(find.text('Fotoğraf çek'), findsOneWidget);
+      expect(state.todayEntries, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'tray and recipe action stay usable above keyboard after adding food',
+    (tester) async {
+      await pump(
+        tester,
+        keyboard: true,
+        textScale: 1.6,
+        size: const Size(320, 640),
+      );
+      await state.addFoodToMeal(
+        MealType.lunch,
+        const FoodItem(
+          name: 'Pilav',
+          brand: 'Ev',
+          servingLabel: '1 porsiyon',
+          caloriesPer100g: 120,
+          proteinG: 2,
+          carbsG: 20,
+          fatG: 3,
+        ),
+        1,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byKey(const ValueKey('meal-tray')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(create.hitTestable(), findsOneWidget);
+      expect(tester.getSize(results).height, greaterThan(40));
+    },
+  );
 }

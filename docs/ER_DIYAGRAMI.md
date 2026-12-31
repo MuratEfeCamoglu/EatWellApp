@@ -118,7 +118,7 @@ göredir.
 | `updated_at` | Her değişiklikte yenilenir. `updated_at > synced_at` yerel değişikliği gönderilecek olarak seçer; sunucu eski güncellemeyi reddeder. | Mevcut senkronizasyon için gerekli. |
 | `deleted_at` | Kayıt silinince doldurulur; aktif sorgular bu satırı gizler. Silmenin buluta iletilmesini ve geri almayı sağlar. | Mevcut yumuşak silme akışı için gerekli. |
 | `synced_at` | Yerelde buluta gönderilmiş son `updated_at` sürümünü tutar; bulut tablosunda bulunmaz. | Mevcut gönderim ve güvenli temizleme için gerekli. |
-| `server_updated_at` | Sunucudaki trigger yazar; cihaz yerel kopyasını da saklar. | Bulutta gerçek; çoklu cihazdan değişiklik **çekme** imleci için hazırlanmış, tam çekme akışı henüz uygulanmamış. |
+| `server_updated_at` | Sunucudaki trigger yazar; cihaz yerel kopyasını da saklar. | Bulutta gerçek; çoklu cihazdan değişiklik **çekme** imleci buna dayanır. |
 | `logged_at` / `measured_at` | Yemeğin kaydedildiği veya kilonun ölçüldüğü kesin anı tutar. | Kullanıcı olayını ve gün içi sıralamayı temsil eder; `created_at` ile aynı kavram değildir. |
 
 `auth.users.created_at` Supabase'in yönettiği ayrı bir hesap alanıdır. Buradaki
@@ -230,11 +230,11 @@ RPC'si `auth.users` satırını siler ve FK cascade ile bağlı satırlar kaldı
 
 ## Uygulama durumu ve sınırlar
 
-Bulut şeması, push senkronizasyonuna hazırdır ve mevcut kod yerel değişiklikleri
-buluta **gönderir**. Profil için ayrı bir karşılaştırma/çekme yolu vardır.
-`SyncEngine.pull()` ile günlük, su, kilo ve özel yiyecek satırlarının tam çoklu
-cihaz çekme akışı ise henüz uygulanmamıştır (proje planında B5). `sync_state`
-tablosunun varlığı, bu özelliğin tamamlandığı anlamına gelmez.
+Mevcut kod yerel değişiklikleri buluta **gönderir** (`SyncEngine.push()`) ve diğer
+cihazlardan gelen günlük, su, kilo ve özel yiyecek satırlarını **çeker**
+(`SyncEngine.pull()`). `sync_state`, her tablo için nereye kadar çekildiğini tutar.
+Profil için ayrı bir karşılaştırma/çekme yolu vardır. Çekme akışı sahte bulutla test
+edilmiştir; iki gerçek telefonla deneme beklemektedir.
 
 Önceki ["mevcut"](archive/er_mevcut.png) ve
 ["hedef"](archive/er_hedef.png) görselleri eski geliştirme aşamasını anlatır;

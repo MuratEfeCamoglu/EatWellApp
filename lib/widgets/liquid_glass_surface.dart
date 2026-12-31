@@ -1,3 +1,4 @@
+import '../theme/app_colors.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -272,7 +273,13 @@ class _LiquidGlassSurfaceState extends State<LiquidGlassSurface> {
                         : Colors.white.withValues(
                             alpha: widget.droplet
                                 ? (dark ? 0.62 : 0.96)
-                                : (_pressed ? 0.85 : (dark ? 0.32 : 0.72)),
+                                : (_pressed
+                                      ? 0.85
+                                      : (dark
+                                            ? context
+                                                  .dengeColors
+                                                  .darkGlassRimOpacity
+                                            : 0.72)),
                           ),
                   ),
                 ),

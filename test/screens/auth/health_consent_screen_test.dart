@@ -42,6 +42,22 @@ void main() {
       ..consent = null;
   });
 
+  testWidgets('the notice separates local data and cloud backup', (
+    tester,
+  ) async {
+    await _pumpScreen(tester, textScale: 1.8);
+    final notice = find.text('Aydınlatma metnini oku');
+    await tester.ensureVisible(notice);
+    await tester.tap(notice);
+    await tester.pumpAndSettle();
+
+    expect(find.text(kPrivacyNotice), findsOneWidget);
+    expect(find.textContaining('ayrı bulut yedekleme onayı'), findsOneWidget);
+    expect(find.textContaining('YER TUTUCU'), findsNothing);
+    expect(AppState.instance.hasConsent, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Devam is disabled until consent is ticked', (tester) async {
     await _pumpScreen(tester);
     expect(_continueButton(tester).onPressed, isNull);

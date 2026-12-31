@@ -21,6 +21,12 @@ class AppSpacing {
   static const lg = 16.0;
   static const xl = 24.0;
   static const xxl = 32.0;
+
+  static double pageInset(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? 14 : xl;
+
+  static double sectionGap(BuildContext context, {double light = lg}) =>
+      Theme.of(context).brightness == Brightness.dark ? 10 : light;
 }
 
 class AppTheme {
@@ -35,17 +41,16 @@ class AppTheme {
   static const _lightTextSecondary = Color(0xFF55655B);
   static const _lightRing = Color(0xFF35A866);
 
-  static const _darkPrimary = Color(0xFF4CC27F);
-  static const _darkPrimaryText = Color(0xFF6FD49B);
-  static const _darkPrimaryContainer = Color(0xFF173726);
-  static const _darkBackground = Color(0xFF0D1410);
-  static const _darkSurface = Color(0xFF161F1A);
-  static const _darkTextPrimary = Color(0xFFECF3EE);
-  static const _darkTextSecondary = Color(0xFFA3B3A9);
-  static const _darkRing = Color(0xFF4CC27F);
+  static const _darkPrimary = Color(0xFF52D68A);
+  static const _darkPrimaryText = Color(0xFF83DFA9);
+  static const _scannerPrimaryContainer = Color(0xFF173726);
+  static const _scannerBackground = Color(0xFF0D1410);
+  static const _scannerSurface = Color(0xFF161F1A);
+  static const _scannerTextPrimary = Color(0xFFECF3EE);
+  static const _scannerTextSecondary = Color(0xFFA3B3A9);
 
   static Color ring(Brightness b) =>
-      b == Brightness.dark ? _darkRing : _lightRing;
+      b == Brightness.dark ? _darkPrimary : _lightRing;
 
   static Color primaryText(Brightness b) =>
       b == Brightness.dark ? _darkPrimaryText : _lightPrimaryText;
@@ -107,12 +112,49 @@ class AppTheme {
   // app to rebuild.
   static final _lightCache = <bool, ThemeData>{};
   static final _darkCache = <bool, ThemeData>{};
+  static final _scannerCache = <bool, ThemeData>{};
 
   static ThemeData light({bool reduceMotion = false}) =>
       _lightCache.putIfAbsent(reduceMotion, () => _buildLight(reduceMotion));
 
   static ThemeData dark({bool reduceMotion = false}) =>
       _darkCache.putIfAbsent(reduceMotion, () => _buildDark(reduceMotion));
+
+  // Maintain a dark camera overlay when the app is in light mode.
+  static ThemeData scanner({bool reduceMotion = false}) => _scannerCache
+      .putIfAbsent(reduceMotion, () => _buildScanner(reduceMotion));
+
+  static ThemeData _buildDark(bool reduceMotion) {
+    const background = Color(0xFF0C0C0E);
+    const text = Color(0xFFF5F5F7);
+    const secondaryText = Color(0xFFABABB2);
+    const scheme = ColorScheme.dark(
+      primary: _darkPrimary,
+      onPrimary: Color(0xFF081910),
+      primaryContainer: Color(0xFF20362B),
+      onPrimaryContainer: _darkPrimaryText,
+      surface: Color(0xFF242428),
+      surfaceContainerLowest: background,
+      onSurface: text,
+      onSurfaceVariant: secondaryText,
+      outline: Color(0xFF777780),
+      outlineVariant: Color(0xFF35353B),
+      error: Color(0xFFFFB4AB),
+      onError: Color(0xFF690005),
+    );
+    return _build(
+      scheme,
+      background,
+      text,
+      secondaryText,
+      DengeColors.dark.copyWith(
+        divider: const Color(0xFF414147),
+        trackBackground: const Color(0xFF35353C),
+        darkGlassRimOpacity: 0.16,
+      ),
+      reduceMotion,
+    );
+  }
 
   static ThemeData _buildLight(bool reduceMotion) {
     const scheme = ColorScheme.light(
@@ -138,25 +180,25 @@ class AppTheme {
     );
   }
 
-  static ThemeData _buildDark(bool reduceMotion) {
+  static ThemeData _buildScanner(bool reduceMotion) {
     const scheme = ColorScheme.dark(
       brightness: Brightness.dark,
-      primary: _darkPrimary,
+      primary: Color(0xFF4CC27F),
       onPrimary: Color(0xFF06170F),
-      primaryContainer: _darkPrimaryContainer,
-      onPrimaryContainer: _darkPrimaryText,
-      surface: _darkSurface,
-      onSurface: _darkTextPrimary,
-      surfaceContainerLowest: _darkBackground,
+      primaryContainer: _scannerPrimaryContainer,
+      onPrimaryContainer: Color(0xFF6FD49B),
+      surface: _scannerSurface,
+      onSurface: _scannerTextPrimary,
+      surfaceContainerLowest: _scannerBackground,
       error: Color(0xFFFFB4AB),
       onError: Color(0xFF690005),
       outline: Color(0xFF27342C),
     );
     return _build(
       scheme,
-      _darkBackground,
-      _darkTextPrimary,
-      _darkTextSecondary,
+      _scannerBackground,
+      _scannerTextPrimary,
+      _scannerTextSecondary,
       DengeColors.dark,
       reduceMotion,
     );

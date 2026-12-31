@@ -34,6 +34,20 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   static const _weekdayNames = [
     'Pazartesi',
     'Salı',
@@ -80,6 +94,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = context.dengeColors;
+    final compact = theme.brightness == Brightness.dark;
+    final screenInset = AppSpacing.pageInset(context);
+    final cardGap = AppSpacing.sectionGap(context);
+    final cardPadding = EdgeInsets.all(compact ? 16 : 20);
     final state = context.watch<AppState>();
     final now = state.clock();
     final dateLabel =
@@ -87,7 +105,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final firstName = state.user.name.isEmpty
         ? ''
         : state.user.name.split(' ').first;
-    final greeting = firstName.isEmpty ? 'Günaydın' : 'Günaydın, $firstName';
+    final salutation = switch (now.hour) {
+      >= 5 && < 12 => 'Günaydın',
+      >= 12 && < 18 => 'İyi günler',
+      >= 18 && < 23 => 'İyi akşamlar',
+      _ => 'İyi geceler',
+    };
+    final greeting = firstName.isEmpty ? salutation : '$salutation, $firstName';
     final reduceMotion =
         state.reduceMotion || MediaQuery.disableAnimationsOf(context);
     final glassDuration = reduceMotion
@@ -103,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                padding: EdgeInsets.fromLTRB(screenInset, 8, screenInset, 0),
                 child: Row(
                   children: [
                     Expanded(
@@ -121,6 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     LiquidGlassSurface(
                       duration: glassDuration,
                       pressScale: reduceMotion ? 1 : 0.96,
+                      tint: compact ? colors.streak : null,
                       child: Tooltip(
                         message: 'İlerlemeyi aç',
                         child: InkWell(
@@ -149,7 +174,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w800,
-                                        color: scheme.onSurface,
+                                        color: compact
+                                            ? colors.streakOnContainer
+                                            : scheme.onSurface,
                                       ),
                                     ),
                                   ],
@@ -164,6 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     LiquidGlassSurface(
                       duration: glassDuration,
                       pressScale: reduceMotion ? 1 : 0.96,
+                      tint: compact ? scheme.primary : null,
                       child: Tooltip(
                         message: 'Profil',
                         child: InkWell(
@@ -171,15 +199,22 @@ class _HomeScreenState extends State<HomeScreen> {
                           onTap: widget.onOpenProfile,
                           child: CircleAvatar(
                             radius: 24,
-                            backgroundColor: Colors.transparent,
-                            child: Text(
-                              state.user.initials,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.primaryText(scheme.brightness),
-                              ),
-                            ),
+                            backgroundColor: compact
+                                ? scheme.primary.withValues(alpha: 0.12)
+                                : Colors.transparent,
+                            child: compact && state.user.initials.trim().isEmpty
+                                ? Icon(
+                                    Icons.person_rounded,
+                                    color: scheme.onPrimaryContainer,
+                                  )
+                                : Text(
+                                    state.user.initials,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: scheme.onPrimaryContainer,
+                                    ),
+                                  ),
                           ),
                         ),
                       ),
@@ -188,34 +223,39 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                padding: EdgeInsets.fromLTRB(
+                  screenInset,
+                  compact ? 14 : 24,
+                  screenInset,
+                  0,
+                ),
                 child: Column(
                   children: [
                     LiquidGlassSurface(
                       duration: glassDuration,
                       borderRadius: 24,
                       child: Padding(
-                        padding: const EdgeInsets.all(20),
+                        padding: cardPadding,
                         child: _buildCalorieCard(context, state, glassDuration),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const WaterTrackerCard(),
-                    const SizedBox(height: 16),
+                    SizedBox(height: cardGap),
+                    WaterTrackerCard(padding: cardPadding),
+                    SizedBox(height: cardGap),
                     LiquidGlassSurface(
                       duration: glassDuration,
                       borderRadius: 24,
                       child: Padding(
-                        padding: const EdgeInsets.all(20),
+                        padding: cardPadding,
                         child: _buildStreakCard(context, state, glassDuration),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: cardGap),
                     LiquidGlassSurface(
                       duration: glassDuration,
                       borderRadius: 24,
                       child: Padding(
-                        padding: const EdgeInsets.all(20),
+                        padding: cardPadding,
                         child: _buildMealsCard(context, state, glassDuration),
                       ),
                     ),
@@ -237,11 +277,18 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final colors = context.dengeColors;
+    final compact = theme.brightness == Brightness.dark;
+    final ringSize = compact ? 180.0 : 208.0;
+    final sectionGap = compact ? 12.0 : 20.0;
     final goal = state.user.calorieGoal;
     final consumed = state.caloriesConsumedToday;
-    final remaining = goal == 0 ? 0 : (goal - consumed).clamp(0, goal);
+    final over = goal > 0 && consumed > goal;
+    final remaining = goal <= 0 ? 0 : (goal - consumed).abs();
+    final accent = theme.brightness == Brightness.dark
+        ? const Color(0xFFFFB66C)
+        : const Color(0xFFC4510C);
     final progress = goal == 0 ? 0.0 : (consumed / goal).clamp(0.0, 1.0);
-    final ringColor = AppTheme.ring(theme.brightness);
+    final ringColor = over ? accent : AppTheme.ring(theme.brightness);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -266,30 +313,36 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.primaryText(scheme.brightness),
+                    color: scheme.onPrimaryContainer,
                   ),
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: sectionGap),
         Center(
           child: SizedBox(
-            width: 208,
-            height: 208,
+            width: ringSize,
+            height: ringSize,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 SizedBox(
-                  width: 208,
-                  height: 208,
-                  child: CircularProgressIndicator(
-                    value: progress,
-                    strokeWidth: 20,
-                    strokeCap: StrokeCap.round,
-                    backgroundColor: colors.trackBackground,
-                    valueColor: AlwaysStoppedAnimation(ringColor),
+                  width: ringSize,
+                  height: ringSize,
+                  child: TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(end: ringColor),
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 300),
+                    builder: (context, color, _) => CircularProgressIndicator(
+                      value: progress,
+                      strokeWidth: compact ? 17 : 20,
+                      strokeCap: StrokeCap.round,
+                      backgroundColor: colors.trackBackground,
+                      color: color,
+                    ),
                   ),
                 ),
                 Column(
@@ -314,19 +367,28 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: compact ? 10 : 16),
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 16,
           runSpacing: 8,
           children: [
             _legendDot(context, ringColor, 'Alınan', consumed),
-            _legendDot(context, colors.trackBackground, 'Kalan', remaining),
+            if (over)
+              Text(
+                '${_thousands(remaining)} kcal aşıldı',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: accent,
+                  fontWeight: FontWeight.w800,
+                ),
+              )
+            else
+              _legendDot(context, colors.trackBackground, 'Kalan', remaining),
           ],
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: sectionGap),
         Divider(height: 1, color: colors.divider),
-        const SizedBox(height: 20),
+        SizedBox(height: sectionGap),
         Row(
           children: [
             Expanded(
@@ -427,7 +489,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: theme.textTheme.titleMedium,
                   ),
                   Text(
-                    'Bugünü de kaydet, seriyi koru.',
+                    state.hasFoodLogOn(state.clock())
+                        ? 'Bugünü kaydettin, serin devam ediyor.'
+                        : state.streakDays == 0
+                        ? 'Bugün bir yemek kaydet, serini başlat.'
+                        : 'Bugünü de kaydet, seriyi koru.',
                     style: theme.textTheme.bodyMedium,
                   ),
                 ],
@@ -549,7 +615,7 @@ class _HomeScreenState extends State<HomeScreen> {
               pressScale: glassDuration == Duration.zero ? 1 : 0.96,
               child: TextButton(
                 style: TextButton.styleFrom(
-                  foregroundColor: AppTheme.primaryText(scheme.brightness),
+                  foregroundColor: scheme.onPrimaryContainer,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
                 onPressed: widget.onOpenDiary,
@@ -590,7 +656,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Icon(
                     _mealIcons[meals[i].type],
                     color: meals[i].logged
-                        ? AppTheme.primaryText(scheme.brightness)
+                        ? scheme.onPrimaryContainer
                         : scheme.onSurfaceVariant,
                     size: 22,
                   ),
@@ -617,7 +683,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.primaryText(scheme.brightness),
+                        color: scheme.onPrimaryContainer,
                       ),
                       children: [
                         TextSpan(text: '${meals[i].calories}'),
@@ -639,9 +705,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: IconButton(
                         tooltip: '${meals[i].title} öğününe yiyecek ekle',
                         style: IconButton.styleFrom(
-                          foregroundColor: AppTheme.primaryText(
-                            scheme.brightness,
-                          ),
+                          foregroundColor: scheme.onPrimaryContainer,
                         ),
                         onPressed: () => Navigator.of(context).push(
                           AppRoutes.pushSearch(initialMeal: meals[i].type),

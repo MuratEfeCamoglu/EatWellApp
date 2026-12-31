@@ -138,11 +138,14 @@ class FoodItem {
   const FoodItem({
     required this.name,
     required this.brand,
-    required this.caloriesPer100g,
+    required num caloriesPer100g,
+    this.nutritionSourceId,
     required this.proteinG,
     required this.carbsG,
     required this.fatG,
     this.servingLabel = '100 g',
+    this.portionSize,
+    this.imageUrl,
     this.meals = const {
       MealType.breakfast,
       MealType.lunch,
@@ -151,15 +154,53 @@ class FoodItem {
     },
     this.icon = Icons.restaurant_rounded,
     this.category = FoodCategory.atistirmalik,
-  });
+  }) : kcalPerServing = caloriesPer100g;
 
   final String name;
   final String brand;
-  final int caloriesPer100g;
+  // The constructor keeps the legacy argument name. Nutrition here uses
+  // one servingLabel, which can represent 100 g, 100 ml or a named portion.
+  final num kcalPerServing;
+  int get caloriesPer100g => kcalFor(1);
+  int kcalFor(double amount) => (kcalPerServing * amount).round();
+
+  /// USDA FoodData Central record used as the catalogue nutrition reference.
+  final int? nutritionSourceId;
   final double proteinG;
   final double carbsG;
   final double fatG;
   final String servingLabel;
+
+  /// Matching the saved totals lets clients reuse the precise serving basis
+  /// without applying revised catalogue data to legacy diary entries.
+  bool matchesLoggedServing(FoodLogEntry entry) =>
+      name == entry.foodName &&
+      brand == entry.brand &&
+      servingLabel == entry.servingLabel &&
+      kcalFor(entry.amount) == entry.kcal &&
+      (proteinG * entry.amount - entry.proteinG).abs() <= 0.00001 &&
+      (carbsG * entry.amount - entry.carbsG).abs() <= 0.00001 &&
+      (fatG * entry.amount - entry.fatG).abs() <= 0.00001;
+
+  /// Manufacturer's portion in the same metric unit as the nutrition basis.
+  final double? portionSize;
+  final String? imageUrl;
+
+  FoodItem withImage(String url) => FoodItem(
+    name: name,
+    brand: brand,
+    caloriesPer100g: kcalPerServing,
+    nutritionSourceId: nutritionSourceId,
+    proteinG: proteinG,
+    carbsG: carbsG,
+    fatG: fatG,
+    servingLabel: servingLabel,
+    portionSize: portionSize,
+    imageUrl: url,
+    meals: meals,
+    icon: icon,
+    category: category,
+  );
 
   /// Which meals this item makes sense for, so e.g. searching "kahvaltı"
   /// only surfaces breakfast-appropriate foods instead of the whole catalog.
@@ -181,11 +222,24 @@ class FoodItem {
 /// Kept in sync with tool/fetch_food_images.py.
 String foodImageSlug(String name) {
   const map = {
-    'ç': 'c', 'Ç': 'c', 'ğ': 'g', 'Ğ': 'g', 'ı': 'i', 'I': 'i', 'İ': 'i',
-    'ö': 'o', 'Ö': 'o', 'ş': 's', 'Ş': 's', 'ü': 'u', 'Ü': 'u',
+    'ç': 'c',
+    'Ç': 'c',
+    'ğ': 'g',
+    'Ğ': 'g',
+    'ı': 'i',
+    'I': 'i',
+    'İ': 'i',
+    'ö': 'o',
+    'Ö': 'o',
+    'ş': 's',
+    'Ş': 's',
+    'ü': 'u',
+    'Ü': 'u',
   };
   final ascii = name.split('').map((c) => map[c] ?? c).join().toLowerCase();
-  return ascii.replaceAll(RegExp('[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_+|_+$'), '');
+  return ascii
+      .replaceAll(RegExp('[^a-z0-9]+'), '_')
+      .replaceAll(RegExp(r'^_+|_+$'), '');
 }
 
 enum RecipeDifficulty {
@@ -235,14 +289,14 @@ class Recipe {
   /// One serving of this recipe as a loggable food, so it can be added to
   /// a meal through the same path as catalog foods.
   FoodItem get asServing => FoodItem(
-        name: title,
-        brand: 'Tarif',
-        caloriesPer100g: calories,
-        proteinG: proteinG,
-        carbsG: carbsG,
-        fatG: fatG,
-        servingLabel: '1 porsiyon',
-      );
+    name: title,
+    brand: 'Tarif',
+    caloriesPer100g: calories,
+    proteinG: proteinG,
+    carbsG: carbsG,
+    fatG: fatG,
+    servingLabel: '1 porsiyon',
+  );
 }
 
 class WeightEntry {
@@ -294,7 +348,7 @@ class FoodLogEntry {
       brand: food.brand,
       servingLabel: food.servingLabel,
       amount: amount,
-      kcal: (food.caloriesPer100g * amount).round(),
+      kcal: food.kcalFor(amount),
       proteinG: food.proteinG * amount,
       carbsG: food.carbsG * amount,
       fatG: food.fatG * amount,
@@ -333,14 +387,14 @@ class FoodLogEntry {
   /// One serving's worth as a [FoodItem], so the food detail screen's
   /// serving picker can edit this entry.
   FoodItem get asServingFood => FoodItem(
-        name: foodName,
-        brand: brand,
-        caloriesPer100g: (kcal / amount).round(),
-        proteinG: proteinG / amount,
-        carbsG: carbsG / amount,
-        fatG: fatG / amount,
-        servingLabel: servingLabel,
-      );
+    name: foodName,
+    brand: brand,
+    caloriesPer100g: (kcal / amount).round(),
+    proteinG: proteinG / amount,
+    carbsG: carbsG / amount,
+    fatG: fatG / amount,
+    servingLabel: servingLabel,
+  );
 
   /// This entry with [newAmount] servings; kcal and macros scale by
   /// `newAmount / amount`, mirroring `FoodLogDao.updateAmount`.
@@ -356,6 +410,8 @@ class FoodLogEntry {
   }
 
   FoodLogEntry copyWith({
+    String? date,
+    DateTime? loggedAt,
     String? id,
     MealType? meal,
     double? amount,
@@ -366,7 +422,7 @@ class FoodLogEntry {
   }) {
     return FoodLogEntry(
       id: id ?? this.id,
-      date: date,
+      date: date ?? this.date,
       meal: meal ?? this.meal,
       foodName: foodName,
       brand: brand,
@@ -378,7 +434,7 @@ class FoodLogEntry {
       fatG: fatG ?? this.fatG,
       source: source,
       sourceRef: sourceRef,
-      loggedAt: loggedAt,
+      loggedAt: loggedAt ?? this.loggedAt,
     );
   }
 }

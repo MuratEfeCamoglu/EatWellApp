@@ -45,10 +45,17 @@ class FoodLogRepository {
       _db.foodLogDao.restore(id, now);
 
   /// Applies a new serving count and/or meal in one transaction.
-  Future<void> update(String id, DateTime now,
-      {double? amount, MealType? meal}) {
+  Future<void> update(
+    String id,
+    DateTime now, {
+    double? amount,
+    MealType? meal,
+    int? kcal,
+  }) {
     return _db.transaction(() async {
-      if (amount != null) await _db.foodLogDao.updateAmount(id, amount, now);
+      if (amount != null) {
+        await _db.foodLogDao.updateAmount(id, amount, now, kcal: kcal);
+      }
       if (meal != null) await _db.foodLogDao.updateMeal(id, meal.name, now);
     });
   }

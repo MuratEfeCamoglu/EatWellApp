@@ -7,9 +7,10 @@ import '../../data/models.dart';
 import '../../data/stats/weight_series.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/weight_input_dialog.dart';
-import '../../widgets/liquid_glass_surface.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/liquid_glass_segment.dart';
+import '../../widgets/liquid_glass_surface.dart';
+import '../../widgets/weight_input_dialog.dart';
 
 /// İlerleme (Progress) tab: weight trend chart, goal progress and a couple
 /// of streak/water stat tiles, driven by [AppState]'s stored weight log
@@ -54,11 +55,17 @@ class _ProgressScreenState extends State<ProgressScreen> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await context.read<AppState>().logWeight(result);
+      if (messenger.mounted) {
+        messenger
+          ..removeCurrentSnackBar()
+          ..showSnackBar(glassNotice(content: const Text('Kilon güncellendi')));
+      }
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          glassNotice(
+            error: true,
             content: Text('Kilo kaydedilemedi, lütfen tekrar dene.'),
           ),
         );
@@ -78,7 +85,11 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ? [WeightEntry(now, user.weightKg)]
         : latestPerDay(state.weightHistory);
     final history = lastDays(daily, now, _weekly ? 7 : 30);
-    final startWeight = daily.first.kg;
+    // The very first measurement, as on the profile screen; [daily] keeps only
+    // the last one of each day.
+    final startWeight = state.weightHistory.isEmpty
+        ? user.weightKg
+        : state.weightHistory.first.kg;
     final currentWeight = daily.last.kg;
     final goalWeight = user.goalWeightKg;
     final remainingKg = (currentWeight - goalWeight).clamp(0, double.infinity);
@@ -97,32 +108,23 @@ class _ProgressScreenState extends State<ProgressScreen> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.pageInset(context),
             AppSpacing.sm,
-            AppSpacing.xl,
+            AppSpacing.pageInset(context),
             120,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('İlerleme', style: theme.textTheme.headlineLarge),
-                  _RoundIconButton(
-                    icon: Icons.calendar_month_rounded,
-                    onTap: () {},
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
+              Text('İlerleme', style: theme.textTheme.headlineLarge),
+              SizedBox(height: AppSpacing.sectionGap(context)),
               _SegmentedTabs(
                 weekly: _weekly,
                 onChanged: (weekly) => setState(() => _weekly = weekly),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              SizedBox(height: AppSpacing.sectionGap(context)),
               SectionCardLike(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,7 +204,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         Text(changeLabel, style: theme.textTheme.bodySmall),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    SizedBox(height: AppSpacing.sectionGap(context)),
                     SizedBox(
                       height: 180,
                       child: _WeightChart(
@@ -218,7 +220,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              SizedBox(height: AppSpacing.sectionGap(context)),
               SectionCardLike(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,7 +282,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              SizedBox(height: AppSpacing.sectionGap(context)),
               Row(
                 children: [
                   Expanded(
@@ -326,30 +328,6 @@ class SectionCardLike extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         child: child,
-      ),
-    );
-  }
-}
-
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return LiquidGlassSurface(
-      borderRadius: 16,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: Icon(icon, size: 20, color: scheme.onSurface),
-        ),
       ),
     );
   }
@@ -524,6 +502,9 @@ class _WeightChart extends StatelessWidget {
     final maxKg = history.map((e) => e.kg).reduce((a, b) => a > b ? a : b);
     final pad = ((maxKg - minKg).abs() < 1 ? 1.0 : (maxKg - minKg) * 0.3);
 
+    final interval = (maxKg - minKg + 2 * pad) / 3;
+    final labelDecimals = interval < 1 ? 1 : 0;
+
     final labelStyle = TextStyle(
       fontSize: 11,
       fontWeight: FontWeight.w700,
@@ -537,7 +518,7 @@ class _WeightChart extends StatelessWidget {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          horizontalInterval: ((maxKg + pad) - (minKg - pad)) / 3,
+          horizontalInterval: interval,
           getDrawingHorizontalLine: (_) =>
               FlLine(color: gridColor, strokeWidth: 1),
         ),
@@ -553,9 +534,13 @@ class _WeightChart extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 34,
-              interval: ((maxKg + pad) - (minKg - pad)) / 3,
-              getTitlesWidget: (value, meta) =>
-                  Text(value.toStringAsFixed(0), style: labelStyle),
+              interval: interval,
+              minIncluded: false,
+              maxIncluded: false,
+              getTitlesWidget: (value, meta) => Text(
+                value.toStringAsFixed(labelDecimals).replaceAll('.', ','),
+                style: labelStyle,
+              ),
             ),
           ),
           bottomTitles: AxisTitles(

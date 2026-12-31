@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
 
@@ -10,15 +12,17 @@ import '../../data/product_lookup.dart';
 import '../../router.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_back_button.dart';
-import '../search/search_screen.dart' show defaultMealForNow;
+import '../../widgets/liquid_glass_dialog.dart';
 import '../../widgets/liquid_glass_surface.dart';
+import '../search/search_screen.dart' show defaultMealForNow;
 
 /// Real camera + barcode scanning (via `mobile_scanner`). Detected codes are
-/// resolved by [lookupBarcode]: the bundled sample catalog first, then the
+/// resolved by [lookupBarcode]: the bundled verified catalog first, then the
 /// Open Food Facts product database over the network.
 class BarcodeScreen extends StatefulWidget {
-  const BarcodeScreen({super.key, this.initialMeal});
+  const BarcodeScreen({super.key, this.day, this.initialMeal});
 
+  final DateTime? day;
   final MealType? initialMeal;
 
   @override
@@ -29,7 +33,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
   late final MealType _meal = widget.initialMeal ?? defaultMealForNow();
   final MobileScannerController _controller = MobileScannerController(
     torchEnabled: false,
-    detectionSpeed: DetectionSpeed.noDuplicates,
+    detectionSpeed: DetectionSpeed.normal,
   );
   StreamSubscription<BarcodeCapture>? _subscription;
 
@@ -53,19 +57,38 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
     super.dispose();
   }
 
+  bool _entering = false;
+  Future<void>? _stopping;
   void _onDetect(BarcodeCapture capture) {
-    if (_locked) return;
+    if (!mounted || _locked || _entering) return;
     for (final barcode in capture.barcodes) {
-      final code = barcode.rawValue;
-      if (code == null || code.isEmpty) continue;
-      setState(() {
-        _scannedCode = code;
-        _locked = true;
-      });
-      unawaited(_controller.stop());
-      unawaited(_lookup(code));
-      return;
+      final code = barcode.rawValue?.trim();
+      if (code != null && validProductCode(code)) {
+        unawaited(HapticFeedback.lightImpact());
+        _accept(code);
+        return;
+      }
     }
+  }
+
+  void _accept(String code) {
+    setState(() {
+      _scannedCode = code;
+      _locked = true;
+    });
+    if (_controller.value.isRunning) _stopping = _controller.stop();
+    unawaited(_lookup(code));
+  }
+
+  Future<void> _enterCode() async {
+    if (_entering || _locked) return;
+    _entering = true;
+    final code = await showLiquidGlassBottomSheet<String>(
+      context: context,
+      builder: (_) => const BarcodeInput(),
+    );
+    _entering = false;
+    if (mounted && code != null) _accept(code);
   }
 
   /// Set when the scanned code matched one of the user's own foods, so the
@@ -92,13 +115,15 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
     setState(() => _result = result);
   }
 
-  void _rescan() {
+  Future<void> _rescan() async {
+    await _stopping;
+    if (!mounted || !_locked) return;
     setState(() {
       _scannedCode = null;
       _result = null;
       _locked = false;
     });
-    unawaited(_controller.start());
+    if (!_controller.value.isRunning) await _controller.start();
   }
 
   /// Opens the regular food detail so the user picks how many servings they
@@ -108,6 +133,7 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
     Navigator.of(context).pushReplacement(
       AppRoutes.pushFoodDetail(
         product,
+        day: widget.day,
         initialMeal: _meal,
         source: _customFoodId == null
             ? FoodLogSource.barcode
@@ -119,150 +145,176 @@ class _BarcodeScreenState extends State<BarcodeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Theme(
-      data: AppTheme.dark(
-        reduceMotion: MediaQuery.disableAnimationsOf(context),
-      ),
+      data: theme.brightness == Brightness.dark
+          ? theme
+          : AppTheme.scanner(
+              reduceMotion: MediaQuery.disableAnimationsOf(context),
+            ),
       child: Scaffold(
         backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              MobileScanner(
-                controller: _controller,
-                errorBuilder: (context, error) =>
-                    _ScannerErrorView(error: error, meal: _meal),
-              ),
-
-              // Dimmed regions above/below/around the scan frame.
-              IgnorePointer(
-                child: Column(
-                  children: [
-                    const Expanded(
-                      flex: 5,
-                      child: ColoredBox(color: Color(0xB30A100C)),
-                    ),
-                    SizedBox(
-                      height: 240,
-                      child: Row(
-                        children: [
-                          const SizedBox(
-                            width: 24,
-                            child: ColoredBox(color: Color(0xB30A100C)),
+        resizeToAvoidBottomInset: false,
+        body: LayoutBuilder(
+          builder: (context, box) {
+            final size = box.biggest;
+            final w = math.min(size.width * 0.84, 440.0);
+            final frame = Rect.fromCenter(
+              center: Offset(size.width / 2, size.height * 0.49),
+              width: w,
+              height: math.min(w * 0.57, size.height * 0.36),
+            );
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                MobileScanner(
+                  controller: _controller,
+                  scanWindow: frame,
+                  overlayBuilder: (_, constraints) => _locked
+                      ? const SizedBox.shrink()
+                      : _ScannerOverlay(frame: frame),
+                  errorBuilder: (context, error) => _ScannerErrorView(
+                    day: widget.day,
+                    error: error,
+                    meal: _meal,
+                  ),
+                ),
+                if (_locked) const ColoredBox(color: Color(0x9908100C)),
+                SafeArea(
+                  child: Stack(
+                    children: [
+                      Align(
+                        alignment: Alignment.topCenter,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                          child: Row(
+                            children: [
+                              AppBackButton(
+                                icon: Icons.close_rounded,
+                                onPressed: () =>
+                                    Navigator.of(context).maybePop(),
+                              ),
+                              const Expanded(
+                                child: Text(
+                                  'Barkod tara',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              ValueListenableBuilder<MobileScannerState>(
+                                valueListenable: _controller,
+                                builder: (context, state, _) {
+                                  final torchOn =
+                                      state.torchState == TorchState.on;
+                                  return _RoundIconButton(
+                                    icon: torchOn
+                                        ? Icons.flash_off_rounded
+                                        : Icons.flash_on_rounded,
+                                    label: torchOn ? 'Flaşı kapat' : 'Flaşı aç',
+                                    onTap: () =>
+                                        unawaited(_controller.toggleTorch()),
+                                  );
+                                },
+                              ),
+                            ],
                           ),
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: CustomPaint(painter: _ScanFramePainter()),
+                        ),
+                      ),
+                      if (!_locked)
+                        Positioned(
+                          left: 16,
+                          right: 16,
+                          bottom: 16,
+                          child: Center(
+                            child: LiquidGlassSurface(
+                              borderRadius: 26,
+                              child: TextButton.icon(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                    vertical: 14,
+                                  ),
+                                ),
+                                onPressed: _enterCode,
+                                icon: const Icon(Icons.keyboard_alt_outlined),
+                                label: const Text('Barkodu elle gir'),
+                              ),
                             ),
                           ),
-                          const SizedBox(
-                            width: 24,
-                            child: ColoredBox(color: Color(0xB30A100C)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Expanded(
-                      flex: 4,
-                      child: ColoredBox(color: Color(0xB30A100C)),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Top bar.
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                child: Row(
-                  children: [
-                    AppBackButton(
-                      icon: Icons.close_rounded,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                    ),
-                    const Expanded(
-                      child: Text(
-                        'Barkod tara',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
                         ),
-                      ),
-                    ),
-                    ValueListenableBuilder<MobileScannerState>(
-                      valueListenable: _controller,
-                      builder: (context, state, _) {
-                        final torchOn = state.torchState == TorchState.on;
-                        return _RoundIconButton(
-                          icon: torchOn
-                              ? Icons.flash_off_rounded
-                              : Icons.flash_on_rounded,
-                          label: torchOn ? 'Flaşı kapat' : 'Flaşı aç',
-                          onTap: () => unawaited(_controller.toggleTorch()),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-
-              // Instruction caption.
-              if (!_locked)
-                const Positioned(
-                  left: 24,
-                  right: 24,
-                  top: 300,
-                  child: Text(
-                    'Barkodu çerçevenin içine hizala',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-
-              // Bottom "found"/"not found" sheet, once a code was scanned.
-              if (_locked)
-                Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: 16,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    child: switch (_result) {
-                      null => _LookingUpSheet(code: _scannedCode!),
-                      ProductFound(:final food, :final imageUrl) =>
-                        _ProductFoundSheet(
-                          product: food,
-                          imageUrl: imageUrl,
-                          onChooseAmount: () => _chooseAmount(food),
-                          onRescan: _rescan,
-                        ),
-                      ProductNotFound() => _ProductNotFoundSheet(
-                        code: _scannedCode!,
-                        onRescan: _rescan,
-                        onAddOwn: () => Navigator.of(context).pushReplacement(
-                          AppRoutes.pushCustomFood(
-                            barcode: _scannedCode,
-                            initialMeal: _meal,
+                      // Bottom "found"/"not found" sheet, once a code was scanned.
+                      if (_locked)
+                        Positioned(
+                          left: 16,
+                          right: 16,
+                          bottom: 16,
+                          top: 72,
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Theme(
+                              data: theme,
+                              child: SingleChildScrollView(
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  child: switch (_result) {
+                                    null => _LookingUpSheet(
+                                      code: _scannedCode!,
+                                    ),
+                                    ProductFound(
+                                      :final food,
+                                      :final imageUrl,
+                                    ) =>
+                                      _ProductFoundSheet(
+                                        product: food,
+                                        imageUrl: imageUrl,
+                                        onChooseAmount: () =>
+                                            _chooseAmount(food),
+                                        onRescan: _rescan,
+                                      ),
+                                    ProductNotFound() ||
+                                    ProductWithoutNutrition() =>
+                                      _ProductNotFoundSheet(
+                                        code: _scannedCode!,
+                                        nameWithoutNutrition: switch (_result) {
+                                          ProductWithoutNutrition(
+                                            :final name,
+                                          ) =>
+                                            name,
+                                          _ => null,
+                                        },
+                                        onRescan: _rescan,
+                                        onAddOwn: () => Navigator.of(context)
+                                            .pushReplacement(
+                                              AppRoutes.pushCustomFood(
+                                                barcode: _scannedCode,
+                                                day: widget.day,
+                                                initialMeal: _meal,
+                                              ),
+                                            ),
+                                      ),
+                                    ProductLookupFailed(:final message) =>
+                                      _LookupFailedSheet(
+                                        message: message,
+                                        onRetry: () => _lookup(_scannedCode!),
+                                        onRescan: _rescan,
+                                      ),
+                                  },
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                      ProductLookupFailed(:final message) => _LookupFailedSheet(
-                        message: message,
-                        onRetry: () => _lookup(_scannedCode!),
-                        onRescan: _rescan,
-                      ),
-                    },
+                    ],
                   ),
                 ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -305,7 +357,8 @@ class _RoundIconButton extends StatelessWidget {
 /// Shown by [MobileScanner]'s `errorBuilder` when the camera can't start —
 /// most commonly because the camera permission was denied.
 class _ScannerErrorView extends StatelessWidget {
-  const _ScannerErrorView({required this.error, required this.meal});
+  const _ScannerErrorView({required this.error, required this.meal, this.day});
+  final DateTime? day;
 
   final MobileScannerException error;
   final MealType meal;
@@ -318,53 +371,55 @@ class _ScannerErrorView extends StatelessWidget {
       color: const Color(0xFF2B2F2C),
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isPermission
-                    ? Icons.no_photography_rounded
-                    : Icons.error_outline_rounded,
-                color: Colors.white,
-                size: 56,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                isPermission
-                    ? 'Barkod taramak için kamera izni gerekiyor'
-                    : 'Kamera başlatılamadı',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
+          padding: const EdgeInsets.fromLTRB(32, 80, 32, 84),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isPermission
+                      ? Icons.no_photography_rounded
+                      : Icons.error_outline_rounded,
                   color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  size: 56,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                isPermission
-                    ? 'Ayarlar > Uygulamalar > Denge > İzinler bölümünden kamera iznini açtıktan sonra tekrar dene.'
-                    : error.errorCode.message,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.75),
-                  fontSize: 14,
+                const SizedBox(height: 16),
+                Text(
+                  isPermission
+                      ? 'Barkod taramak için kamera izni gerekiyor'
+                      : 'Kamera başlatılamadı',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                onPressed: () => Navigator.of(
-                  context,
-                ).pushReplacement(AppRoutes.pushSearch(initialMeal: meal)),
-                icon: const Icon(Icons.keyboard_rounded),
-                label: const Text('Elle ara'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white54),
+                const SizedBox(height: 8),
+                Text(
+                  isPermission
+                      ? 'Ayarlar > Uygulamalar > Denge > İzinler bölümünden kamera iznini açtıktan sonra tekrar dene.'
+                      : error.errorCode.message,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.75),
+                    fontSize: 14,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 24),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).pushReplacement(
+                    AppRoutes.pushSearch(initialMeal: meal, day: day),
+                  ),
+                  icon: const Icon(Icons.keyboard_rounded),
+                  label: const Text('Elle ara'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white54),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -375,6 +430,8 @@ class _ScannerErrorView extends StatelessWidget {
 /// Draws the four rounded corner brackets of the scan frame plus a thin
 /// center "laser" line, matching the design's overlay SVG.
 class _ScanFramePainter extends CustomPainter {
+  _ScanFramePainter(this.sweep) : super(repaint: sweep);
+  final Animation<double> sweep;
   @override
   void paint(Canvas canvas, Size size) {
     final bracket = Paint()
@@ -389,10 +446,7 @@ class _ScanFramePainter extends CustomPainter {
       final path = Path()
         ..moveTo(origin.dx, origin.dy + dy * len)
         ..lineTo(origin.dx, origin.dy + dy * r)
-        ..arcToPoint(
-          Offset(origin.dx + dx * r, origin.dy),
-          radius: const Radius.circular(r),
-        )
+        ..quadraticBezierTo(origin.dx, origin.dy, origin.dx + dx * r, origin.dy)
         ..lineTo(origin.dx + dx * len, origin.dy);
       canvas.drawPath(path, bracket);
     }
@@ -403,7 +457,7 @@ class _ScanFramePainter extends CustomPainter {
     corner(Offset(0, size.height), 1, -1);
 
     final line = Paint()..color = const Color(0xFF4CC27F);
-    final center = size.height / 2;
+    final center = 16 + (size.height - 32) * sweep.value;
     canvas.drawRect(
       Rect.fromLTWH(20, center - 7, size.width - 40, 15),
       line..color = const Color(0x404CC27F),
@@ -415,10 +469,11 @@ class _ScanFramePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_ScanFramePainter oldDelegate) =>
+      oldDelegate.sweep != sweep;
 }
 
-/// Glass result card. Product text uses the light palette for camera contrast.
+/// Glass result card using the app theme over the dimmed camera.
 class _SheetCard extends StatelessWidget {
   const _SheetCard({required this.child});
 
@@ -426,15 +481,10 @@ class _SheetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: AppTheme.light(
-        reduceMotion: MediaQuery.disableAnimationsOf(context),
-      ),
-      child: LiquidGlassSurface(
-        blursBackdrop: true,
-        borderRadius: 24,
-        child: Padding(padding: const EdgeInsets.all(16), child: child),
-      ),
+    return LiquidGlassSurface(
+      blursBackdrop: true,
+      borderRadius: 24,
+      child: Padding(padding: const EdgeInsets.all(16), child: child),
     );
   }
 }
@@ -475,16 +525,19 @@ class _SheetHeader extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF14201A),
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(fontSize: 13, color: Color(0xFF55655B)),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                ),
               ),
             ],
           ),
@@ -503,12 +556,12 @@ class _LookingUpSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return _SheetCard(
       child: _SheetHeader(
-        leading: const SizedBox(
+        leading: SizedBox(
           width: 24,
           height: 24,
           child: CircularProgressIndicator(
             strokeWidth: 3,
-            color: Color(0xFF1D7445),
+            color: Theme.of(context).colorScheme.onPrimaryContainer,
           ),
         ),
         leadingBg: const Color(0xFFE4F3EA),
@@ -540,7 +593,10 @@ class _ProductFoundSheet extends StatelessWidget {
         child: Icon(Icons.inventory_2_rounded, color: Color(0xFF2B97D6)),
       ),
     );
-    const muted = TextStyle(fontSize: 13, color: Color(0xFF55655B));
+    final muted = TextStyle(
+      fontSize: 13,
+      color: Theme.of(context).textTheme.bodyMedium?.color,
+    );
     return _SheetCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -570,20 +626,26 @@ class _ProductFoundSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.check_circle_rounded,
                           size: 14,
-                          color: Color(0xFF1D7445),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onPrimaryContainer,
                         ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Ürün bulundu',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1D7445),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'Ürün bulundu',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onPrimaryContainer,
+                            ),
                           ),
                         ),
                       ],
@@ -593,10 +655,10 @@ class _ProductFoundSheet extends StatelessWidget {
                       product.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF14201A),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     Text(product.brand, style: muted),
@@ -609,7 +671,9 @@ class _ProductFoundSheet extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F6F4),
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Theme.of(context).colorScheme.surfaceContainerHigh
+                  : const Color(0xFFF3F6F4),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -634,12 +698,17 @@ class _ProductFoundSheet extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: onRescan,
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE4F3EA),
-                    foregroundColor: const Color(0xFF1D7445),
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.primaryContainer,
+                    foregroundColor: Theme.of(
+                      context,
+                    ).colorScheme.onPrimaryContainer,
                     side: BorderSide.none,
                     minimumSize: const Size.fromHeight(56),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
-                  child: const Text('Tekrar tara'),
+                  child: const Text('Tekrar tara', textAlign: TextAlign.center),
                 ),
               ),
               const SizedBox(width: 8),
@@ -675,15 +744,18 @@ class _Nutrient extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF14201A),
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF55655B)),
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).textTheme.bodyMedium?.color,
+            ),
           ),
         ],
       ),
@@ -694,11 +766,15 @@ class _Nutrient extends StatelessWidget {
 class _ProductNotFoundSheet extends StatelessWidget {
   const _ProductNotFoundSheet({
     required this.code,
+    required this.nameWithoutNutrition,
     required this.onRescan,
     required this.onAddOwn,
   });
 
   final String code;
+
+  /// Set when the product is listed but has no energy value.
+  final String? nameWithoutNutrition;
   final VoidCallback onRescan;
   final VoidCallback onAddOwn;
 
@@ -715,8 +791,13 @@ class _ProductNotFoundSheet extends StatelessWidget {
               color: Color(0xFFB5651D),
             ),
             leadingBg: const Color(0xFFFDEBE3),
-            title: 'Ürün bulunamadı',
-            subtitle: 'Barkod: $code\nBu ürün veritabanında kayıtlı değil.',
+            title: nameWithoutNutrition == null
+                ? 'Ürün bulunamadı'
+                : 'Kalori bilgisi yok',
+            subtitle: nameWithoutNutrition == null
+                ? 'Barkod: $code\nBu ürün veritabanında kayıtlı değil.'
+                : '$nameWithoutNutrition\nÜrün kayıtlı ama kalori değeri '
+                      'girilmemiş. Paketteki değerleri kendin ekleyebilirsin.',
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
@@ -813,4 +894,146 @@ class _LookupFailedSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+bool validProductCode(String value) =>
+    RegExp(r'^(?:[0-9]{8}|[0-9]{12,14})$').hasMatch(value);
+
+class BarcodeInput extends StatefulWidget {
+  const BarcodeInput({super.key});
+  @override
+  State<BarcodeInput> createState() => _BarcodeInputState();
+}
+
+class _BarcodeInputState extends State<BarcodeInput> {
+  final form = GlobalKey<FormState>();
+  String code = '';
+  void submit() {
+    if (form.currentState!.validate()) Navigator.pop(context, code);
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(20),
+    child: Form(
+      key: form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Barkodu elle gir',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 14),
+          TextFormField(
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(
+              labelText: 'Barkod numarası',
+              hintText: 'Ambalajdaki rakamlar',
+              errorMaxLines: 2,
+            ),
+            validator: (s) => validProductCode(s ?? '')
+                ? null
+                : '8, 12, 13 veya 14 rakam gir.',
+            onChanged: (s) => code = s,
+            onFieldSubmitted: (_) => submit(),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(onPressed: submit, child: const Text('Ürünü bul')),
+        ],
+      ),
+    ),
+  );
+}
+
+class _ScannerOverlay extends StatefulWidget {
+  const _ScannerOverlay({required this.frame});
+  final Rect frame;
+  @override
+  State<_ScannerOverlay> createState() => _ScannerOverlayState();
+}
+
+class _ScannerOverlayState extends State<_ScannerOverlay>
+    with SingleTickerProviderStateMixin {
+  late final sweep = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1700),
+  );
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      sweep.stop();
+      sweep.value = 0.5;
+    } else if (!sweep.isAnimating) {
+      sweep.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    sweep.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final frame = widget.frame;
+    return IgnorePointer(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CustomPaint(painter: _DimOutside(frame)),
+          Positioned.fromRect(
+            rect: frame,
+            child: CustomPaint(painter: _ScanFramePainter(sweep)),
+          ),
+          if (frame.top > 145)
+            Positioned(
+              left: 16,
+              right: 16,
+              top: frame.top - 62,
+              child: const Text(
+                'Barkodu çerçeveye hizala',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          if (frame.top > 165)
+            Positioned(
+              left: 16,
+              right: 16,
+              top: frame.bottom + 20,
+              child: const Text(
+                'Barkod otomatik okunur',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DimOutside extends CustomPainter {
+  _DimOutside(this.frame);
+  final Rect frame;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final mask = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size)
+      ..addRRect(RRect.fromRectAndRadius(frame, const Radius.circular(16)));
+    canvas.drawPath(mask, Paint()..color = const Color(0xAA08150F));
+  }
+
+  @override
+  bool shouldRepaint(_DimOutside oldDelegate) => oldDelegate.frame != frame;
 }

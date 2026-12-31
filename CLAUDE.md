@@ -49,7 +49,7 @@ Ortamda `flutter` yoksa komutu çalıştırmış gibi davranma, çalıştırıla
    Gece 23:30'da eklenen yemek o güne ait olur.
 7. **Silme:** Kayıtlar fiziksel olarak silinmez, `deleted_at` doldurulur (yumuşak silme). Tüm
    okuma sorguları `deleted_at IS NULL` filtresi uygular. Böylece silme işlemi de diğer cihazlara
-   senkronlanır. İstisnalar: "Tüm verilerimi sil" ve 30 günden eski silinmiş satırların temizliği.
+   senkronlanır. İstisnalar: veri/hesap silme ve 30 günden eski silinmiş satırların temizliği.
 
 ---
 
@@ -185,10 +185,11 @@ bugünkü gibi tamamen yerel çalışmaya devam eder.
 5. **Çakışma kuralı:** Son yazan kazanır (`updated_at` büyük olan). Sunucuda bir trigger, gelen
    satırın `updated_at` değeri mevcuttan küçükse güncellemeyi yok sayar; böylece eski bir cihaz
    yeni veriyi ezemez.
-6. **Hesap ve cihaz:** Bir cihazda aynı anda tek hesap. Hesapsız kullanırken biriken kayıtlar ilk
-   girişte (rıza verilince) o hesaba yüklenir. Hedef (B6): oturum kapatılırken önce bekleyen her
-   şey gönderilir, sonra yerel veritabanı temizlenir. **Şu an** çıkış yalnızca oturumu kapatır,
-   yerel kayıtlar telefonda kalır.
+6. **Hesap ve cihaz:** Aynı anda tek oturum. Her hesabın ve hesapsız kullanımın kendi veritabanı ve
+   ayarları vardır (`AccountPreferences`); hesapsız kayıtlar bir hesaba taşınmaz. Çıkışta önce
+   bekleyen kayıtlar gönderilir, gönderilemeyen varsa kullanıcı uyarılır. **Yerel kayıtlar çıkışta
+   silinmez:** hesaplar zaten ayrı durur; silmek bulut rızası vermeyenin tek kopyasını, herkesin de
+   buluta gitmeyen tercihlerini (favoriler, su hedefi) yok ederdi.
 7. **Gönderilmeyenler:** Yemek kataloğu ve tarifler (kodda), tema / yazı boyutu / hareket azaltma,
    bildirim tercihleri (cihaza özgü), tarif favorileri (şimdilik).
 
@@ -224,7 +225,7 @@ Aşama B1–B3 tamamlandı (ayrıntılar git geçmişinde). Alınan ve korunmas�
   açar; bu adres Supabase panelinde Authentication → URL Configuration → Redirect URLs listesinde
   olmalı.
 - Profil senkronu `decideProfileSync` (son yazan kazanır, hedefsiz bulut profili gerçek profili
-  ezmez); kilo geçmişinin kendisi B5'te gelir.
+  ezmez); kilo geçmişinin kendisi çekmeyle gelir.
 
 ### 13.4 Senkron algoritması (`lib/data/sync/sync_engine.dart`)
 
@@ -235,21 +236,32 @@ Bir senkron turu sırayla: **profil → gönder → çek**. Aynı anda tek tur �
   `synced_at = gönderilen updated_at` ve `server_updated_at` yazılır; satır bu arada değiştiyse
   işaretlenmez (B4 kararı). Su RPC'si farklı bir `id` dönerse yerel satır o `id` ile değiştirilir
   (aynı gün için tek satır kuralı korunur).
-- **Çek:** `server_updated_at > pulled_until` olan satırlar `server_updated_at` sırasıyla, 500'lük
-  sayfalarla alınır. Her satır için:
-  - Yerelde yoksa eklenir.
+- **Çek:** Satırlar `(server_updated_at, id)` sırasıyla, 500'lük sayfalarla alınır. Tur,
+  `pulled_until`'in 15 sn gerisinden (`SyncEngine.pullOverlap`) başlar: damgasını önce alıp geç
+  görünen satır kaçmasın diye. Sayfa sınırında `id` de karşılaştırılır; aynı milisaniyedeki
+  satırlar kaybolmaz. Her satır için:
+  - Yerelde yoksa eklenir; silinmiş olarak geliyorsa atlanır.
+  - Yerelde aynı sürüm varsa dokunulmaz (yoksa her tur ekranları ve zamanlayıcıyı uyandırır).
+  - Su satırı `id` ile değil `date` ile eşlenir, sunucunun `id`'si benimsenir.
   - Yerelde varsa ve gelen `updated_at` ≥ yerel `updated_at` ise üzerine yazılır; yerel satır daha
     yeniyse dokunulmaz (bir sonraki gönderimde o kazanır).
   - `deleted_at` dolu gelen satır yerelde de yumuşak silinir.
   - Yazılan her satırda `synced_at = updated_at` olur, böylece geri gönderilmez.
   - Sayfa bitince `pulled_until` güncellenir. Hepsi tek `transaction` içinde (§9).
+  - İstekten sonra hesap ve rıza yeniden kontrol edilir; değiştiyse sayfa atılır.
+- **Saat farkı:** Düzenlemeler `updated_at`'i `stampEdit` ile yazar (şimdi veya eski değer + 1,
+  hangisi büyükse). Saati geri kalmış telefondaki düzenleme böylece eski sayılmaz.
+- **Ekranlar:** Tur bitince `AppState._showSyncedRows` su, kilo, kendi yiyecekleri ve seriyi
+  yeniden okur. `_serializeAccountWork` içine alınmaz (hesap değişimi orada turun bitmesini bekler,
+  kilitlenir). Profil kilosu son ölçümden alınır.
 - **Ne zaman:** uygulama açılınca, öne gelince, her yazmadan 5 sn sonra (art arda yazmalar
   birleşir) ve Ayarlar → Bulut yedekleme'deki **"Şimdi eşitle"** ile. Ağ hatasında artan
   aralıklarla (30 sn, 1 dk, 2 dk … en fazla 15 dk) tekrar denenir.
 - **Durum:** `AppState.syncStatus` (`off / pending / syncing / upToDate / error`; ekranda
-  Kapalı / Açık / Eşitleniyor… / Güncel / Eşitlenemedi) ve `lastSyncedAt`.
+  Kapalı / Açık / Eşitleniyor… / Güncel / Eşitlenemedi) ve `lastSyncedAt`. Sunucu bir satırı
+  reddederse veya profil gönderilemezse durum "Güncel" olmaz, tur yeniden denenir.
 - Repository'ler değişmez: senkron, `SyncDao`'daki ayrı sorguları kullanır (`dirtyRows`,
-  `markSynced`, `adoptServerWater`; çekme için B5'te `applyRemote`).
+  `markSynced`, `adoptServerWater`, `applyRemote`).
 
 ### 13.5 KVKK
 
@@ -257,10 +269,15 @@ Bir senkron turu sırayla: **profil → gönder → çek**. Aynı anda tek tur �
   gerekir: `CloudConsentScreen`, sürümü `AppState.kCloudConsentVersion` (sağlık verisi rızasının
   `kConsentVersion`'ından ayrı; metin önemli ölçüde değişirse bu sürüm artırılır). Rıza verilmeden
   **hiçbir veri gönderilmez**; kullanıcı hesap açsa bile reddederse uygulama yerel çalışmaya devam eder.
-- Rıza Ayarlar → Bulut yedekleme'den geri alınabilir; senkron durur. Buluttaki verinin silinmesi
-  hesap silmeyle gelir (B6).
-- "Tüm verilerimi sil", oturum açıksa önce `delete_my_account()` çağırır, sonra yereli siler.
-  Sunucu silmesi başarısız olursa yerel silme yapılmaz ve kullanıcıya söylenir.
+- Rıza Ayarlar → Bulut yedekleme'den geri alınabilir; senkron durur, yedek bulutta kalır.
+- **"Hesabımı sil"** (`AppState.deleteAccount`): önce `delete_my_account()`, sonra o hesabın yerel
+  kopyası (`wipeAllData` ardından `VACUUM`: SQLite silinen satırları dosyada okunur bırakır), en
+  son oturum. Sunucu onaylamazsa yerelde hiçbir şey silinmez ve kullanıcıya söylenir.
+  Oturum en son kapanır ki yarıda kalan silme tekrarlanabilsin (RPC tekrar çağrılabilir). Bulut
+  rızası geri alınmış olsa da çalışır.
+- **"Bu cihazdaki verileri sil"** (`deleteAllData`): yalnızca açık profilin yerel kopyası; hesap ve
+  bulut yedeği durur, rıza yeniden verilirse kayıtlar geri gelir. Pencere bunu söyler.
+- Sınır: hesap silinince başka telefonlardaki yerel kopya o telefonda kalır.
 - Gizlilik metninde: hangi veriler, nerede (Supabase, AB), ne kadar süre, nasıl silinir.
 
 ### 13.6 Aşamalar
@@ -287,25 +304,27 @@ Her aşama kendi başına çalışır durumda biter (§7'deki kurallarla aynı):
 
 #### Aşama B5: Çekme ve çoklu cihaz
 
-- [ ] `SyncEngine.pull()`, `sync_state`, sayfalama.
-- [ ] Silmelerin yayılması; 30 gün temizliğinin `synced_at` koşulu.
-- [ ] **Testler:** yeni satır ekleniyor; eski `updated_at` yerel yeni veriyi ezmiyor; silme
+- [x] `SyncEngine.pull()`, `sync_state`, sayfalama.
+- [x] Silmelerin yayılması; 30 gün temizliğinin `synced_at` koşulu.
+- [x] **Testler:** yeni satır ekleniyor; eski `updated_at` yerel yeni veriyi ezmiyor; silme
       yayılıyor; yarıda kesilen çekme bir sonraki turda kaldığı yerden devam ediyor; aynı gün iki
       cihazdan su tek satıra iniyor.
 
 **Kabul:** İki telefonda aynı hesap: birinde eklenen, düzenlenen ve silinen yiyecek diğerinde de
-aynı oluyor; su ve kilo da eşitleniyor.
+aynı oluyor; su ve kilo da eşitleniyor. (Sahte bulutla test edildi; iki gerçek telefon ve canlı
+Supabase ile deneme bekliyor.)
 
 #### Aşama B6: Oturum kapatma ve hesap silme
 
-- [ ] Çıkış: önce gönder, sonra yereli temizle; gönderilemeyen veri varsa uyar.
-- [ ] "Tüm verilerimi sil" ve "Hesabımı sil": `delete_my_account()` + yerel silme (§13.5).
-- [ ] README ve gizlilik metni güncellenir.
-- [ ] **Testler:** gönderilmemiş veri varken çıkış uyarısı; sunucu silmesi başarısızsa yerel veri
+- [x] Çıkış: önce gönder, gönderilemeyen veri varsa uyar; yerel kayıtlar kalır (§13.1.6).
+- [x] "Hesabımı sil": `delete_my_account()` + yerel silme (§13.5).
+- [x] README ve gizlilik metni güncellenir (`kConsentVersion` = `health-data-v3`).
+- [x] **Testler:** gönderilmemiş veri varken çıkış uyarısı; sunucu silmesi başarısızsa yerel veri
       duruyor.
 
-**Kabul:** Hesap silinince Supabase'te o kullanıcıya ait satır kalmıyor ve uygulama karşılama
-ekranına dönüyor.
+**Kabul:** Hesap silinince Supabase'te o kullanıcıya ait satır kalmıyor ve uygulama hesapsız profile
+(kurulmamışsa karşılama ekranına) dönüyor. (Sahte bulutla test edildi; canlı Supabase'te deneme
+hesabıyla deneme bekliyor.)
 
 ### 13.7 Tuzaklar
 
@@ -314,6 +333,9 @@ ekranına dönüyor.
 - `server_updated_at`'i istemci yazamaz; çekme imleci istemcinin saatine **asla** dayanmaz.
 - `date` sütunları cihazın yerel gününe göre (§4.6). Kullanıcı saat dilimi değiştirince geçmiş
   günler kaymaz; bu bilinçli bir karardır.
-- Senkron turu "Tüm verilerimi sil" veya çıkış sırasında çalışmamalı: `deleteAllData` ve `signOut`
-  önce zamanlayıcıyı iptal eder, sonra süren turun bitmesini bekler.
+- Senkron turu veri silme, hesap silme veya çıkış sırasında çalışmamalı: `deleteAllData`,
+  `deleteAccount` ve `signOut` önce zamanlayıcıyı iptal eder, sonra süren turun bitmesini bekler.
+  Bu yüzden istekler 30 sn ile sınırlıdır (`SupabaseAuthService.initialize`).
+- Çıkıştan önceki gönderme (`sendBeforeSignOut`) `_changeAccount`'tan **önce** çalışmalı; içeride
+  senkron kapalıdır.
 - Supabase istemcisi testlerde gerçek ağa çıkmaz (§10); senkron testleri sahte `SyncBackend` ile.

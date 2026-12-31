@@ -23,19 +23,37 @@ class FoodImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
+    final remote = Uri.tryParse(food.imageUrl ?? '');
+    final local = Image.asset(
+      food.imageAsset,
+      fit: BoxFit.cover,
+      cacheWidth: (size * dpr).round(),
+      errorBuilder: (context, _, _) =>
+          Icon(food.icon, color: fg, size: size * 0.5),
+    );
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: Container(
         width: size,
         height: size,
         color: bg,
-        child: Image.asset(
-          food.imageAsset,
-          fit: BoxFit.cover,
-          cacheWidth: (size * dpr).round(),
-          errorBuilder: (context, _, __) =>
-              Icon(food.icon, color: fg, size: size * 0.5),
-        ),
+        child:
+            remote != null && remote.scheme == 'https' && remote.host.isNotEmpty
+            ? ColoredBox(
+                color: Colors.white,
+                child: Image.network(
+                  remote.toString(),
+                  fit: BoxFit.contain,
+                  cacheWidth: (size * dpr).round(),
+                  errorBuilder: (context, _, _) =>
+                      ColoredBox(color: bg, child: local),
+                  frameBuilder: (context, image, frame, sync) =>
+                      sync || frame != null
+                      ? image
+                      : ColoredBox(color: bg, child: local),
+                ),
+              )
+            : local,
       ),
     );
   }

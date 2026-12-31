@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../app_database.dart';
+import '../edit_stamp.dart';
 import '../tables.dart';
 
 part 'water_dao.g.dart';
@@ -34,10 +35,13 @@ class WaterDao extends DatabaseAccessor<AppDatabase> with _$WaterDaoMixin {
         glasses: glasses,
       ),
       onConflict: DoUpdate(
-        (_) => WaterLogsCompanion(
-          glasses: Value(glasses),
-          updatedAt: Value(ms),
-          deletedAt: const Value(null),
+        (old) => stampEdit(
+          WaterLogsCompanion(
+            glasses: Value(glasses),
+            deletedAt: const Value(null),
+          ),
+          old.updatedAt,
+          ms,
         ),
         target: [waterLogs.date],
       ),

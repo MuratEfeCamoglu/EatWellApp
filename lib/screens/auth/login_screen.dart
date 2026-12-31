@@ -5,6 +5,7 @@ import '../../data/app_state.dart';
 import '../../data/auth.dart';
 import '../../router.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/liquid_glass_surface.dart';
 
 /// Port of project/Login.dc.html.
@@ -58,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) setState(() => _busy = false);
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(f.message)));
+        ..showSnackBar(glassNotice(error: true, content: Text(f.message)));
       return;
     }
     if (!mounted) return;
@@ -178,34 +179,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: const Text('Giriş yap'),
                         ),
                       ),
-                      const SizedBox(height: 24),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Divider(
-                              color: Theme.of(context).dividerColor,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text('veya', style: textTheme.bodyMedium),
-                          ),
-                          Expanded(
-                            child: Divider(
-                              color: Theme.of(context).dividerColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: () {},
-                          icon: const _GoogleGlyph(),
-                          label: const Text('Google ile devam et'),
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -238,32 +211,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _GoogleGlyph extends StatelessWidget {
-  const _GoogleGlyph();
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurface;
-    return Container(
-      width: 24,
-      height: 24,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color, width: 2),
-      ),
-      child: Text(
-        'G',
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w800,
-          color: color,
         ),
       ),
     );

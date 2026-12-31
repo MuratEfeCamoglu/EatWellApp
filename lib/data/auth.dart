@@ -34,6 +34,9 @@ enum AuthFailureCode {
   rateLimited,
   network,
   unavailable,
+
+  /// The account is gone but this phone's copy could not be erased.
+  localCleanup,
   unknown,
 }
 
@@ -60,6 +63,8 @@ class AuthFailure implements Exception {
           'İnternet bağlantısı yok. Bağlanıp tekrar dene.',
         AuthFailureCode.unavailable =>
           'Hesap sistemi şu anda kullanılamıyor. Uygulamayı hesapsız kullanmaya devam edebilirsin.',
+        AuthFailureCode.localCleanup =>
+          'Hesabın buluttan silindi ama bu telefondaki kayıtlar temizlenemedi. Lütfen tekrar dene.',
         AuthFailureCode.unknown =>
           'Bir şeyler ters gitti. Lütfen tekrar dene.',
       };

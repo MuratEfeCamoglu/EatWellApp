@@ -15,7 +15,7 @@ Flutter ile geliştirilmiştir.
 ### Kişiye özel plan
 Kayıt formunda alerjenlerini seçebilirsin. Yanıtların sağlık verisi onayında özetlenir; gerekirse düzenleyebilirsin. Yalnızca açık rıza verdikten sonra kaydedilir.
 
-Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hedefini (kilo vermek, korumak ya da almak) sorar. Kilo verme veya alma hedefinde hedef kilonu ve haftalık tempoyu seçersin; koruma hedefinde mevcut kilon kullanılır. Denge, Mifflin-St Jeor formülüyle bazal metabolizmanı hesaplar, aktivite düzeyine göre günlük enerji ihtiyacını bulur ve buna göre günlük kalori, protein, karbonhidrat ve yağ hedeflerini belirler. Kilo verme veya alma hedefinde hedef kilona tahminen hangi tarihte ulaşacağını da gösterir.
+Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hedefini (kilo vermek, korumak ya da almak) sorar. Kilo adımında vücut kitle indeksini ve olması gereken aralığı gösterir. Kilo verme veya alma hedefinde hedef kilonu ve haftalık tempoyu seçersin; koruma hedefinde mevcut kilon kullanılır. Denge, Mifflin-St Jeor formülüyle bazal metabolizmanı hesaplar, aktivite düzeyine göre günlük enerji ihtiyacını bulur ve buna göre günlük kalori, protein, karbonhidrat ve yağ hedeflerini belirler. Kilo verme veya alma hedefinde hedef kilona tahminen hangi tarihte ulaşacağını da gösterir.
 
 <p align="center">
   <img src="docs/screenshots/setup_goal.png" width="240" alt="Hedef seçimi">
@@ -39,7 +39,7 @@ Kısa bir kurulum sihirbazı cinsiyet, yaş, boy, kilo, aktivite düzeyi ve hede
 
 ### Yiyecek ekleme: arama, barkod ve fotoğraf
 - **Arama:** Kategorilere ayrılmış (çorbalar, et yemekleri, kahvaltılıklar, tatlılar…) 200'ü aşkın Türk mutfağı yiyeceği ve içecek, fotoğraflarıyla birlikte.
-- **Barkod tarama:** Kamerayla ürünün barkodunu okutursun. Ürün önce yerel katalogda, bulunamazsa [Open Food Facts](https://world.openfoodfacts.org/) veritabanında aranır.
+- **Barkod tarama:** Kamerayla ürünün barkodunu okutursun. Ürün önce yerel katalogda, bulunamazsa [Open Food Facts](https://world.openfoodfacts.org/) veritabanında aranır. Ürün kayıtlı ama kalori değeri yoksa bunu ayrıca söyler.
 - **Fotoğrafla tanıma:** Yemeğinin fotoğrafını çekersin. Google ML Kit görüntüyü etiketler, Denge en olası eşleşmeleri önerir ve hangisi olduğunu sen onaylarsın.
 - **Kendi yiyeceğini ekle:** Aramada sonuç bulunamadığında "Yiyeceği kendin ekle" ile ad, marka, porsiyon, kalori, makrolar ve kategori girip kaydedersin. Arama metni ve seçtiğin öğün forma taşınır. Kaydetmek yiyeceği kendi listene ekler; günlüğe kaydetmek için detay ekranında porsiyon ve öğünü onaylarsın. Kendi yiyeceklerin sonraki aramalarda en üstte çıkar; üzerine basılı tutarak düzenleyebilir ya da silebilirsin. Barkodu tanınmayan bir ürünü de barkoduyla birlikte kaydedebilirsin; bir sonraki taramada doğrudan bulunur.
 - Yiyecek detayında porsiyonu ayarlar, toplam kaloriyi ve makro dağılımını görür, hangi öğüne ekleneceğini seçersin.
@@ -72,8 +72,10 @@ Hepsi fotoğraflı 51 sağlıklı Türk tarifi var. Tarifleri kahvaltı, çorba,
 - Dört kademeli yazı boyutu (Küçük, Normal, Büyük, Çok büyük)
 - Animasyonları azaltma seçeneği
 - Profilin, hedeflerin, tercihlerin ve favori tariflerin cihazda saklanır; uygulama yeniden açıldığında kaldığın yerden devam edersin.
-- **Tüm verilerimi sil:** Yerel kayıtları ve ayarları temizler. Oturum açıkken bulut hesabını ve buluttaki verileri silme akışı henüz geliştirme aşamasındadır.
-- Hesap açmadan kullandığında sağlık ve beslenme verilerin cihazda kalır. Hesap açıp ayrıca bulut rızası verirsen profil ve yerel kayıtların Supabase'e yedeklenir. Kayıtların başka cihazdan geri çekilmesi henüz geliştirme aşamasındadır.
+- **Bu cihazdaki verileri sil:** Yerel kayıtları ve ayarları temizler; hesabın ve buluttaki yedeğin kalır.
+- **Hesabımı sil:** Hesabını, buluttaki yedeğini ve bu telefondaki kopyasını kalıcı olarak siler. Sunucu silmeyi onaylamazsa telefondaki kayıtlara dokunulmaz.
+- **Çıkış yap:** Bulut yedekleme açıksa önce son kayıtlar gönderilir, gönderilemezse uyarılırsın. Kayıtların telefonda hesabına bağlı kalır.
+- Hesap açmadan kullandığında sağlık ve beslenme verilerin cihazda kalır. Hesap açıp ayrıca bulut rızası verirsen profil ve yerel kayıtların Supabase'e yedeklenir. Başka bir cihazda aynı hesapla girip bulut rızası verince günlük, su, kilo ve kendi yiyeceklerin geri gelir; ekleme, düzenleme ve silmeler cihazlar arasında eşitlenir. Aynı kayıt iki yerde değiştiyse son değişiklik geçerli olur.
 
 ## Kullanılan teknolojiler
 

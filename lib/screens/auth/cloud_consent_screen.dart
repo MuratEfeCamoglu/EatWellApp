@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
 import '../../widgets/form_parts.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/section_card.dart';
 
 /// Settings row / status line wording for each [SyncStatus].
@@ -62,9 +63,14 @@ class _CloudConsentScreenState extends State<CloudConsentScreen> {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     await context.read<AppState>().revokeCloudConsent();
-    messenger.showSnackBar(const SnackBar(
-        content: Text('Bulut yedekleme kapatıldı. Yeni değişiklikler '
-            'yalnızca bu telefonda kalacak.')));
+    messenger.showSnackBar(
+      glassNotice(
+        content: Text(
+          'Bulut yedekleme kapatıldı. Yeni değişiklikler '
+          'yalnızca bu telefonda kalacak.',
+        ),
+      ),
+    );
     navigator.pop(false);
   }
 
@@ -161,10 +167,10 @@ class _CloudConsentScreenState extends State<CloudConsentScreen> {
                       point(
                         Icons.inventory_2_outlined,
                         'Ne yedeklenir?',
-                        'Profilin, hedeflerin ve alerjilerin; sonraki '
-                            'güncellemelerle günlük, su ve kilo kayıtların ile '
-                            'kendi eklediğin yiyecekler. Bunların bir kısmı '
-                            'sağlık verisi sayılır.',
+                        'Profilin, hedeflerin ve alerjilerin; günlük, '
+                            'su ve kilo kayıtların ile kendi eklediğin '
+                            'yiyecekler. Bunların bir kısmı sağlık verisi '
+                            'sayılır.',
                       ),
                       point(
                         Icons.public_rounded,

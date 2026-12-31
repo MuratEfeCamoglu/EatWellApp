@@ -60,7 +60,7 @@ class _HealthConsentScreenState extends State<HealthConsentScreen> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +71,7 @@ class _HealthConsentScreenState extends State<HealthConsentScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                kPrivacyNoticePlaceholder,
+                kPrivacyNotice,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ],

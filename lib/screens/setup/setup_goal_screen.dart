@@ -4,8 +4,9 @@ import '../../data/app_state.dart';
 import '../../router.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_back_button.dart';
-import '../../widgets/weight_input_dialog.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/liquid_glass_surface.dart';
+import '../../widgets/weight_input_dialog.dart';
 
 class _GoalOption {
   const _GoalOption(this.goal, this.title, this.subtitle, this.icon);
@@ -113,7 +114,8 @@ class _SetupGoalScreenState extends State<SetupGoalScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        glassNotice(
+          error: true,
           content: Text('Planın kaydedilemedi, lütfen tekrar dene.'),
         ),
       );

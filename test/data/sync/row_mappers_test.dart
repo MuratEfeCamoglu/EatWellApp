@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:denge/data/db/app_database.dart';
 import 'package:denge/data/sync/row_mappers.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Column names of `create table public.<table> (...)` across all
@@ -51,5 +53,41 @@ void main() {
     }).keys) {
       expect(sql, contains(p), reason: p);
     }
+  });
+
+  test('server rows survive the way to the phone and back', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    const f = FoodLogRow(
+        id: 'f', createdAt: 1, updatedAt: 2, deletedAt: 3, syncedAt: 2,
+        serverUpdatedAt: 9, date: '2026-10-08', meal: 'snack', foodName: 'Ayran',
+        brand: 'B', servingLabel: '1 bardak', amount: 1.5, kcal: 90,
+        proteinG: 4, carbsG: 6.5, fatG: 5, source: 'barcode',
+        sourceRef: '869', loggedAt: 7);
+    await db.into(db.foodLogEntries).insert(
+        foodLogFromServer({...foodLogToServer(f), 'server_updated_at': 9}));
+    expect((await db.select(db.foodLogEntries).get()).single, f);
+
+    const c = CustomFoodRow(
+        id: 'c', createdAt: 1, updatedAt: 2, syncedAt: 2, serverUpdatedAt: 9,
+        name: 'Börek', brand: 'B', servingLabel: '1 dilim', kcalPerServing: 310,
+        proteinG: 9, carbsG: 30, fatG: 17, category: 'hamurIsi');
+    await db.into(db.customFoods).insert(customFoodFromServer(
+        {...customFoodToServer(c), 'server_updated_at': 9}));
+    expect((await db.select(db.customFoods).get()).single, c);
+
+    const k = WeightRow(
+        id: 'k', createdAt: 1, updatedAt: 2, syncedAt: 2, serverUpdatedAt: 9,
+        date: '2026-10-08', kg: 70.5, measuredAt: 4);
+    await db.into(db.weightEntries).insert(
+        weightFromServer({...weightToServer(k), 'server_updated_at': 9}));
+    expect((await db.select(db.weightEntries).get()).single, k);
+
+    const w = WaterLogRow(
+        id: 'w', createdAt: 1, updatedAt: 2, syncedAt: 2, serverUpdatedAt: 9,
+        date: '2026-10-08', glasses: 5);
+    await db.into(db.waterLogs).insert(
+        waterFromServer({...waterToServer(w), 'server_updated_at': 9}));
+    expect((await db.select(db.waterLogs).get()).single, w);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../app_database.dart';
+import '../edit_stamp.dart';
 import '../tables.dart';
 
 part 'custom_food_dao.g.dart';
@@ -14,15 +15,20 @@ class CustomFoodDao extends DatabaseAccessor<AppDatabase>
   Future<void> insertFood(CustomFoodsCompanion food) =>
       into(customFoods).insert(food);
 
-  /// Writes [changes] onto the row with [id].
-  Future<void> updateFood(String id, CustomFoodsCompanion changes) =>
-      (update(customFoods)..where((t) => t.id.equals(id))).write(changes);
+  /// Writes [changes] onto the row with [id]; [now] stamps `updated_at`.
+  Future<void> updateFood(
+          String id, CustomFoodsCompanion changes, DateTime now) =>
+      (update(customFoods)..where((t) => t.id.equals(id))).write(stampEdit(
+          changes,
+          customFoods.updatedAt,
+          now.toUtc().millisecondsSinceEpoch));
 
   Future<void> softDelete(String id, DateTime now) {
     final ms = now.toUtc().millisecondsSinceEpoch;
     return updateFood(
       id,
-      CustomFoodsCompanion(deletedAt: Value(ms), updatedAt: Value(ms)),
+      CustomFoodsCompanion(deletedAt: Value(ms)),
+      now,
     );
   }
 

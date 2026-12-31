@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/app_state.dart';
 
 import '../../router.dart';
 import '../../theme/app_colors.dart';
@@ -46,6 +49,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final accountsAvailable = context.watch<AppState>().accountsAvailable;
     final textTheme = Theme.of(context).textTheme;
     final illustrationScheme = AppTheme.light().colorScheme;
 
@@ -98,7 +102,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     pageIndex: 0,
                     heading: 'Öğünlerini saniyeler içinde kaydet',
                     body:
-                        'Binlerce Türk mutfağı yemeği, barkod tarama ve favorilerinle ne yediğini zahmetsizce not al.',
+                        'Yiyecek arama, barkod tarama ve favorilerinle öğünlerini kaydet.',
                   ),
                   _OnboardingPage(
                     illustration: _Page2Illustration(
@@ -133,7 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: Text(_page == 2 ? 'Başla' : 'İleri'),
                     ),
                   ),
-                  if (_page == 2)
+                  if (_page == 2 && accountsAvailable)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: SizedBox(

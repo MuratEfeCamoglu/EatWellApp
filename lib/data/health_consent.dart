@@ -6,21 +6,27 @@ library;
 /// Version of the consent wording the user agreed to. Bump it whenever the
 /// consent text or privacy notice changes, so we can tell which text a stored
 /// consent refers to (F20: "onay tarihi ve metin sürümü").
-const String kConsentVersion = '2026-10-placeholder';
+const String kConsentVersion = 'health-data-v3';
 
-/// Exact wording of the explicit-consent checkbox, as specified in ISKELET
-/// F20. Legal wording — do not edit without the user's approval.
 const String kConsentCheckboxText =
-    'Sağlık verilerimin (kilo, beslenme) işlenmesine ve yurt dışındaki '
-    'sunucularda saklanmasına açık rıza veriyorum';
+    'Kilo, beslenme ve alerji bilgilerimin Denge’de hedeflerimi ve '
+    'kayıtlarımı takip edebilmem için işlenmesine açık rıza veriyorum.';
 
-/// Placeholder shown where the privacy notice (aydınlatma metni) will go.
-/// The legal text itself is supplied by the user / a lawyer (ISKELET F20).
-const String kPrivacyNoticePlaceholder =
-    'Aydınlatma metni henüz eklenmedi.\n\n'
-    '[YER TUTUCU] Bu alana KVKK kapsamındaki aydınlatma metni gelecek: '
-    'veri sorumlusu, işlenen veriler, işleme amaçları, aktarım ve '
-    'saklama süresi, ilgili kişinin hakları.';
+const String kPrivacyNotice =
+    'Denge, kayıt ve kullanım sırasında girdiğin kilo, beslenme ve alerji '
+    'bilgilerini hedeflerini hesaplamak, günlük ve ilerleme ekranlarını '
+    'göstermek ve alerjen uyarıları sunmak için kullanır. Sağlık bilgilerin '
+    'açık rıza verdiğinde kaydedilir.\n\n'
+    'Hesapsız kullanımda bu bilgiler cihazda tutulur. Hesabın varsa sağlık '
+    'kayıtların ancak ayrı bulut yedekleme onayını verdiğinde Supabase '
+    'altyapısına gönderilir. Bu ekrandaki onay tek başına bulut yedeklemeyi '
+    'başlatmaz.\n\n'
+    'Cihazdaki kayıtlarını Ayarlar’daki “Bu cihazdaki verileri sil” '
+    'seçeneğiyle silebilirsin. Bulut yedekleme onayını Ayarlar’daki '
+    'Bulut yedekleme ekranından geri alabilirsin; o ana kadar yedeklenenler '
+    'hesabını silene kadar bulutta kalır. Hesabını, buluttaki kayıtlarını ve bu telefondaki '
+    'kopyasını Ayarlar’daki “Hesabımı sil” seçeneğiyle kalıcı olarak '
+    'silebilirsin.';
 
 /// The most common food allergens (based on the EU's 14 regulated
 /// allergens, trimmed to those relevant to the Turkish catalogue).

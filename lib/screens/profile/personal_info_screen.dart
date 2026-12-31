@@ -5,6 +5,7 @@ import '../../data/app_state.dart';
 import '../../data/custom_food.dart' show parseNutritionNumber;
 import '../../data/profile_validation.dart';
 import '../../widgets/form_parts.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/weight_input_dialog.dart';
 
@@ -57,8 +58,12 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     try {
       await _state.logWeight(result);
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Kilo kaydedilemedi, lütfen tekrar dene.')));
+      messenger.showSnackBar(
+        glassNotice(
+          error: true,
+          content: Text('Kilo kaydedilemedi, lütfen tekrar dene.'),
+        ),
+      );
     }
   }
 
@@ -81,12 +86,17 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       );
     } catch (_) {
       if (mounted) setState(() => _saving = false);
-      messenger.showSnackBar(const SnackBar(
-          content: Text('Bilgiler kaydedilemedi, lütfen tekrar dene.')));
+      messenger.showSnackBar(
+        glassNotice(
+          error: true,
+          content: Text('Bilgiler kaydedilemedi, lütfen tekrar dene.'),
+        ),
+      );
       return;
     }
     messenger.showSnackBar(
-        const SnackBar(content: Text('Kişisel bilgilerin kaydedildi')));
+      glassNotice(content: Text('Kişisel bilgilerin kaydedildi')),
+    );
     navigator.pop();
   }
 
@@ -145,7 +155,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                       ChoiceChipGroup<ActivityLevel>(
                         label: 'Aktivite düzeyi',
                         options: [
-                          for (final a in ActivityLevel.values) (a, a.label)
+                          for (final a in ActivityLevel.values) (a, a.label),
                         ],
                         selected: _activity,
                         onSelected: (a) => setState(() => _activity = a),
@@ -182,7 +192,8 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                               // The theme's full-width minimum size can't
                               // lay out inside a Row.
                               style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(0, 48)),
+                                minimumSize: const Size(0, 48),
+                              ),
                               child: const Text('Güncelle'),
                             ),
                           ],
@@ -200,7 +211,8 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
                 icon: const Icon(Icons.check_rounded),
                 label: const Text('Kaydet'),
                 style: ElevatedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56)),
+                  minimumSize: const Size.fromHeight(56),
+                ),
               ),
             ),
           ],

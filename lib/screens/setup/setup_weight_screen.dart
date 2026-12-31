@@ -36,6 +36,12 @@ class _SetupWeightScreenState extends State<SetupWeightScreen> {
     return _weightKg / (heightM * heightM);
   }
 
+  /// The WHO range only holds for adults; younger users get a note instead of
+  /// a target that would be wrong for them.
+  String get _bmiRangeText => AppState.instance.draft.age >= 18
+      ? 'Olması gereken aralık: 18,5 – 24,9'
+      : '18 yaşından küçüklerde uygun aralık yaşa ve cinsiyete göre değişir.';
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -129,13 +135,30 @@ class _SetupWeightScreenState extends State<SetupWeightScreen> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(
-                            'Vücut kitle indeksin: ${_bmi.toStringAsFixed(1).replaceAll('.', ',')}',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.primaryText(scheme.brightness),
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Vücut kitle indeksin: ${_bmi.toStringAsFixed(1).replaceAll('.', ',')}',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppTheme.primaryText(
+                                    scheme.brightness,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _bmiRangeText,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppTheme.primaryText(
+                                    scheme.brightness,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],

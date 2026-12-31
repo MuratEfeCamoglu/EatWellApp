@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:denge/data/app_state.dart';
+import 'package:denge/data/db/date_key.dart';
 import 'package:denge/data/auth.dart';
 import 'package:denge/data/custom_food.dart';
 import 'package:denge/data/db/app_database.dart';
@@ -8,6 +9,7 @@ import 'package:denge/data/health_consent.dart';
 import 'package:denge/data/models.dart';
 import 'package:denge/data/reminders.dart';
 import 'package:denge/data/sync/profile_snapshot.dart';
+import 'package:drift/drift.dart' show QueryExecutor, QueryInterceptor, ApplyInterceptor;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +42,32 @@ void main() {
     return db;
   }
 
+  for(final useDb in [true,false]){
+    test('past entries stay on their day when copied, moved or undone (db=$useDb)',()async{
+      final state=await loaded(db:useDb?memoryDb():null);
+      final day=DateTime(2026,10,6);
+      final today=await state.addFoodToMeal(MealType.lunch,menemen,1);
+      final entry=await state.addFoodToMeal(MealType.breakfast,menemen,0.15,day:day,source:FoodLogSource.barcode,sourceRef:'3017620422003');
+      expect(state.recentProducts.single.amount,0.15);
+      final copy=await state.copyEntry(entry,MealType.snack);
+      expect(copy.id,isNot(entry.id));
+      expect(copy.date,'2026-10-06');
+      expect(copy.sourceRef,entry.sourceRef);
+      expect(copy.kcal,entry.kcal);
+      expect(copy.proteinG,entry.proteinG);
+      await state.updateEntry(entry.id,meal:MealType.dinner);
+      final rows=await state.watchEntriesForDate(day).first;
+      expect(rows.map((e)=>e.meal),unorderedEquals([MealType.dinner,MealType.snack]));
+      expect(rows.every((e)=>e.amount==0.15),isTrue);
+      await state.deleteEntry(copy.id);
+      expect((await state.watchEntriesForDate(day).first).single.id,entry.id);
+      await state.restoreEntry(copy.id);
+      expect((await state.watchEntriesForDate(day).first).length,2);
+      await expectLater(state.addFoodToMeal(MealType.dinner,menemen,1,day:DateTime(2026,10,8)),throwsArgumentError);
+      expect(state.todayEntries.single.id,today.id);
+    });
+  }
+
   test('loads without a database (existing widget tests rely on this)',
       () async {
     final state = await loaded();
@@ -55,6 +83,28 @@ void main() {
   });
 
   group('diary', () {
+    test('barcode grams retain original calorie basis after database reload',
+        () async {
+      final db = memoryDb();
+      final first = await loaded(db: db, autoDispose: false);
+      const spread = FoodItem(
+        name: 'Nutella', brand: 'Ferrero', caloriesPer100g: 539,
+        proteinG: 6.3, carbsG: 57.5, fatG: 30.9, portionSize: 15,
+      );
+      final entry = await first.addFoodToMeal(
+        MealType.breakfast, spread, 0.15,
+        source: FoodLogSource.barcode, sourceRef: '3017620422003',
+      );
+      expect(entry.kcal, 81);
+      first.dispose();
+      final second = await loaded(db: db);
+      expect(second.recentProducts.single.food.portionSize, 15);
+      await second.updateEntry(entry.id, amount: 1);
+      expect(second.todayEntries.single.kcal, 539);
+      await second.removeRecentProduct('3017620422003');
+      expect(second.todayEntries.single.id, entry.id);
+    });
+
     test('addFoodToMeal raises calories and macros (no database)', () async {
       final state = await loaded();
       await state.addFoodToMeal(MealType.breakfast, menemen, 2);
@@ -685,12 +735,19 @@ void main() {
       );
     });
 
-    test('signing out keeps the local diary (B6 handles cleanup)', () async {
-      final state = await withAuth();
+    test('signing out hides the account diary and signing back in restores it', () async {
+      auth = FakeAuthService();
+      final state = AppState.forTesting(openDatabase: (_) => AppDatabase.forTesting(NativeDatabase.memory()))
+        ..clock = (() => now)
+        ..auth = auth;
+      addTearDown(state.dispose);
+      await state.load();
       auth.addUser('can@ornek.com', 'sifre123');
       await state.signIn(email: 'can@ornek.com', password: 'sifre123');
       await state.addFoodToMeal(MealType.lunch, menemen, 1);
       await state.signOut();
+      expect(state.todayEntries, isEmpty);
+      await state.signIn(email: 'can@ornek.com', password: 'sifre123');
       expect(state.todayEntries, hasLength(1));
     });
   });
@@ -788,7 +845,9 @@ void main() {
       expect(state.allergies.allergens.map((a) => a.name), ['gluten']);
 
       // ...and it survives a restart.
-      final again = await loaded();
+      final again = AppState.forTesting()..auth = auth;
+      addTearDown(again.dispose);
+      await again.load();
       expect(again.setupComplete, isTrue);
       expect(again.user.calorieGoal, 1650);
     });
@@ -844,13 +903,13 @@ void main() {
     Future<AppState> start({bool consent = true}) async {
       auth = FakeAuthService()..addUser('ayse@ornek.com', 'sifre123');
       cloud = FakeSyncBackend();
-      final state = AppState.forTesting()
+      final state = AppState.forTesting(openDatabase: (_) => AppDatabase.forTesting(NativeDatabase.memory()))
         ..clock = (() => now)
         ..auth = auth
         ..syncBackend = cloud
         ..syncDelay = const Duration(milliseconds: 1);
       addTearDown(state.dispose);
-      await state.load(db: memoryDb());
+      await state.load();
       await state.signIn(email: 'ayse@ornek.com', password: 'sifre123');
       if (consent) await state.giveCloudConsent();
       return state;
@@ -876,7 +935,7 @@ void main() {
       expect(cloud.table('weight_entries').values.single['kg'], 70.2);
     });
 
-    test('data logged before signing in is uploaded once consent is given',
+    test('data logged in the account before consent is uploaded once consent is given',
         () async {
       final state = await start(consent: false);
       await state.addFoodToMeal(MealType.dinner, menemen, 2);
@@ -906,11 +965,157 @@ void main() {
       expect(cloud.table('food_log_entries'), hasLength(1));
     });
 
+    test('a record the server rejects is not reported as up to date', () async {
+      final state = await start();
+      final bad = await state.addFoodToMeal(MealType.lunch, menemen, 1);
+      cloud.rejectIds.add(bad.id);
+      await state.logWeight(70.2);
+      await state.syncNow();
+      expect(state.syncStatus, SyncStatus.error);
+      expect(cloud.table('weight_entries'), hasLength(1)); // the rest went out
+
+      cloud.rejectIds.clear();
+      await state.syncNow();
+      expect(state.syncStatus, SyncStatus.upToDate);
+      expect(cloud.table('food_log_entries'), hasLength(1));
+    });
+
     test('signing out turns the status off', () async {
       final state = await start();
       await state.syncNow();
       await state.signOut();
       expect(state.syncStatus, SyncStatus.off);
+    });
+  });
+
+  group('pull sync (B5)', () {
+    late FakeSyncBackend cloud;
+    late int at;
+
+    setUp(() {
+      cloud = FakeSyncBackend();
+      at = now.toUtc().millisecondsSinceEpoch;
+    });
+
+    // A phone with its own database, signed in to the shared account.
+    Future<AppState> phone(
+        {bool consent = true, QueryInterceptor? interceptor}) async {
+      SharedPreferences.setMockInitialValues({});
+      final state = AppState.forTesting(
+          openDatabase: (_) => AppDatabase.forTesting(
+              interceptor == null
+                  ? NativeDatabase.memory()
+                  : NativeDatabase.memory().interceptWith(interceptor)))
+        ..clock = (() => now)
+        ..auth = (FakeAuthService()..addUser('ayse@ornek.com', 'sifre123'))
+        ..syncBackend = cloud;
+      addTearDown(state.dispose);
+      await state.load();
+      await state.signIn(email: 'ayse@ornek.com', password: 'sifre123');
+      if (consent) await state.giveCloudConsent();
+      return state;
+    }
+
+    Map<String, Object?> weight(String id, double kg, int measuredAt) => {
+          'id': id, 'created_at': at, 'updated_at': at, 'deleted_at': null,
+          'date': dateKey(now), 'kg': kg, 'measured_at': measuredAt,
+        };
+    Map<String, Object?> water(int glasses, int updatedAt) => {
+          'id': 'w1', 'created_at': at, 'updated_at': updatedAt,
+          'deleted_at': null, 'date': dateKey(now), 'glasses': glasses,
+        };
+
+    test('a new phone shows everything the first one saved', () async {
+      final first = await phone();
+      await first.completeSetup();
+      await first.addFoodToMeal(MealType.lunch, menemen, 1);
+      await first.setWaterGlasses(4);
+      await first.logWeight(68.4);
+      await first.addCustomFood(const CustomFood(
+          id: '', name: 'Ev ekmeği', servingLabel: '1 dilim',
+          kcalPerServing: 80, proteinG: 3, carbsG: 16, fatG: 0,
+          category: FoodCategory.hamurIsi, barcode: '869'));
+      await first.syncNow();
+
+      final second = await phone();
+      expect(second.syncStatus, SyncStatus.upToDate);
+      expect(second.setupComplete, isTrue);
+      expect(second.todayEntries.single.foodName, 'Menemen');
+      expect(second.caloriesConsumedToday, first.caloriesConsumedToday);
+      expect(second.streakDays, 1);
+      expect(second.waterGlasses, 4);
+      expect(second.weightHistory, hasLength(first.weightHistory.length));
+      expect(second.user.weightKg, 68.4);
+      expect(second.customFoodForBarcode('869')?.name, 'Ev ekmeği');
+
+      // ...and a deletion there disappears here.
+      await second.deleteEntry(second.todayEntries.single.id);
+      await second.syncNow();
+      await first.syncNow();
+      expect(first.todayEntries, isEmpty);
+      expect(first.streakDays, 0);
+    });
+
+    test('without cloud consent nothing is fetched', () async {
+      cloud.seed('water_logs', water(5, at));
+      final state = await phone(consent: false);
+      await state.syncNow();
+      expect(cloud.reads, isEmpty);
+      expect(state.waterGlasses, 0);
+    });
+
+    test('the profile weight follows the latest measurement', () async {
+      final state = await phone();
+      await state.completeSetup();
+      cloud
+        ..seed('weight_entries', weight('old', 90, at - 1000))
+        ..seed('weight_entries', weight('new', 66.6, at + 1000));
+      await state.syncNow();
+      expect(state.user.weightKg, 66.6);
+      final prefs = await SharedPreferences.getInstance();
+      final key = prefs.getKeys().singleWhere((k) => k.endsWith('user_weight'));
+      expect(prefs.getDouble(key), 66.6);
+      await state.syncNow();
+      expect(state.user.weightKg, 66.6);
+    });
+
+    test('water tapped during a pull stays on screen', () async {
+      final state = await phone();
+      cloud
+        ..seed('water_logs', water(5, at - 1000))
+        ..onFetchRows = (table) async {
+          if (table == 'water_logs') await state.setWaterGlasses(2);
+        };
+      await state.syncNow();
+      expect(state.waterGlasses, 2);
+      cloud.onFetchRows = null;
+      await state.syncNow();
+      expect(state.waterGlasses, 2);
+      expect(cloud.table('water_logs').values.single['glasses'], 2);
+    });
+
+    test('water tapped while the pulled value is being read stays', () async {
+      final reads = _SlowWaterRead();
+      final state = await phone(interceptor: reads);
+      cloud.seed('water_logs', water(5, at - 1000));
+      Future<void>? tap;
+      reads.duringRead = () => tap ??= state.setWaterGlasses(3);
+      await state.syncNow();
+      expect(tap, isNotNull);
+      await tap;
+      expect(state.waterGlasses, 3);
+    });
+
+    test('rows stored before a dropped connection are shown', () async {
+      final state = await phone();
+      cloud
+        ..seed('weight_entries', weight('k', 71, at))
+        ..onFetchRows = (table) async {
+          if (table == 'water_logs') throw Exception('offline');
+        };
+      await state.syncNow();
+      expect(state.syncStatus, SyncStatus.error);
+      expect(state.weightHistory.single.kg, 71);
     });
   });
 
@@ -943,4 +1148,22 @@ void main() {
     expect(state.user.name, '');
     expect((await loaded()).setupComplete, isFalse);
   });
+}
+
+/// Holds back the answer of "glasses of this day" so something else can
+/// happen between the read and its use.
+class _SlowWaterRead extends QueryInterceptor {
+  void Function()? duringRead;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+      QueryExecutor executor, String statement, List<Object?> args) async {
+    final rows = await super.runSelect(executor, statement, args);
+    if (duringRead != null &&
+        statement.startsWith('SELECT * FROM "water_logs"')) {
+      duringRead!();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    return rows;
+  }
 }

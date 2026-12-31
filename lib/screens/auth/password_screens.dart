@@ -5,6 +5,7 @@ import '../../data/app_state.dart';
 import '../../data/auth.dart';
 import '../../data/profile_validation.dart' show validateEmail;
 import '../../widgets/form_parts.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/liquid_glass_surface.dart';
 
 /// "Şifremi unuttum": e-mails a reset link that reopens the app on the
@@ -38,7 +39,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       await context.read<AppState>().sendPasswordReset(_email.text);
       if (mounted) setState(() => _sent = true);
     } on AuthFailure catch (f) {
-      messenger.showSnackBar(SnackBar(content: Text(f.message)));
+      messenger.showSnackBar(
+        glassNotice(error: true, content: Text(f.message)),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -158,10 +161,12 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
       await context.read<AppState>().updatePassword(_password.text);
     } on AuthFailure catch (f) {
       if (mounted) setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(f.message)));
+      messenger.showSnackBar(
+        glassNotice(error: true, content: Text(f.message)),
+      );
       return;
     }
-    messenger.showSnackBar(const SnackBar(content: Text('Şifren güncellendi')));
+    messenger.showSnackBar(glassNotice(content: Text('Şifren güncellendi')));
     navigator.pop();
   }
 

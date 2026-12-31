@@ -7,8 +7,9 @@ import 'package:provider/provider.dart';
 import '../../data/app_state.dart';
 import '../../data/custom_food.dart' show parseNutritionNumber;
 import '../../theme/app_colors.dart';
-import '../../widgets/water_animations.dart';
+import '../../widgets/glass_notice.dart';
 import '../../widgets/liquid_glass_surface.dart';
+import '../../widgets/water_animations.dart';
 
 String _litres(int ml) => (ml / 1000)
     .toStringAsFixed(3)
@@ -16,7 +17,9 @@ String _litres(int ml) => (ml / 1000)
     .replaceAll('.', ',');
 
 class WaterTrackerCard extends StatefulWidget {
-  const WaterTrackerCard({super.key});
+  const WaterTrackerCard({super.key, this.padding = const EdgeInsets.all(20)});
+
+  final EdgeInsetsGeometry padding;
 
   @override
   State<WaterTrackerCard> createState() => _WaterTrackerCardState();
@@ -51,7 +54,20 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
         barrierColor: Colors.black.withValues(alpha: isDark ? 0.48 : 0.28),
         builder: (_) => _WaterGoalDialog(initialMl: state.waterGoalMl),
       );
-      if (goal != null && mounted) await state.setWaterGoalMl(goal);
+      if (goal != null && mounted) {
+        await state.setWaterGoalMl(goal);
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+            ..removeCurrentSnackBar()
+            ..showSnackBar(
+              glassNotice(
+                content: Text(
+                  'Su hedefin ${_litres(goal)} L olarak güncellendi',
+                ),
+              ),
+            );
+        }
+      }
     } catch (_) {
       if (mounted) _showError('Su hedefi kaydedilemedi. Tekrar dene.');
     } finally {
@@ -62,7 +78,7 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
   void _showError(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(glassNotice(error: true, content: Text(message)));
   }
 
   @override
@@ -88,7 +104,7 @@ class _WaterTrackerCardState extends State<WaterTrackerCard> {
       duration: glassDuration,
       borderRadius: 24,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: widget.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

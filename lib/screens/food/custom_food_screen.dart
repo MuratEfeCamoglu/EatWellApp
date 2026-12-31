@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-
-import '../../widgets/liquid_glass_dialog.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/app_state.dart';
@@ -8,6 +6,8 @@ import '../../data/custom_food.dart';
 import '../../data/models.dart';
 import '../../router.dart';
 import '../../widgets/app_back_button.dart';
+import '../../widgets/glass_notice.dart';
+import '../../widgets/liquid_glass_dialog.dart';
 import '../../widgets/liquid_glass_surface.dart';
 
 /// Lets the user add a food that isn't in the catalog (or edit / delete
@@ -18,6 +18,7 @@ class CustomFoodScreen extends StatefulWidget {
     super.key,
     this.initialName = '',
     this.barcode,
+    this.day,
     this.initialMeal,
     this.existing,
   });
@@ -30,6 +31,7 @@ class CustomFoodScreen extends StatefulWidget {
   final String? barcode;
 
   /// Meal pre-selected on the food detail screen after saving.
+  final DateTime? day;
   final MealType? initialMeal;
 
   /// When set, the screen edits this food instead of creating one.
@@ -102,18 +104,19 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
       if (existing != null) {
         await state.updateCustomFood(_draft());
         messenger.showSnackBar(
-          SnackBar(content: Text('${_name.text.trim()} güncellendi')),
+          glassNotice(content: Text('${_name.text.trim()} güncellendi')),
         );
         navigator.pop();
         return;
       }
       final saved = await state.addCustomFood(_draft());
       messenger.showSnackBar(
-        SnackBar(content: Text('${saved.name} kaydedildi')),
+        glassNotice(content: Text('${saved.name} kaydedildi')),
       );
       navigator.pushReplacement(
         AppRoutes.pushFoodDetail(
           saved.asFoodItem,
+          day: widget.day,
           initialMeal: widget.initialMeal,
           source: FoodLogSource.custom,
           sourceRef: saved.id,
@@ -122,7 +125,8 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
     } catch (_) {
       if (mounted) setState(() => _saving = false);
       messenger.showSnackBar(
-        const SnackBar(
+        glassNotice(
+          error: true,
           content: Text('Yiyecek kaydedilemedi, lütfen tekrar dene.'),
         ),
       );
@@ -157,11 +161,14 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
       await context.read<AppState>().deleteCustomFood(food.id);
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Silinemedi, lütfen tekrar dene.')),
+        glassNotice(
+          error: true,
+          content: Text('Silinemedi, lütfen tekrar dene.'),
+        ),
       );
       return;
     }
-    messenger.showSnackBar(SnackBar(content: Text('${food.name} silindi')));
+    messenger.showSnackBar(glassNotice(content: Text('${food.name} silindi')));
     navigator.pop();
   }
 
